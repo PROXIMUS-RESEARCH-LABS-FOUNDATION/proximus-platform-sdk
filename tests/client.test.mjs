@@ -1,0 +1,22 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+const { Proximus, ApiError } = await import(process.env.PROXIMUS_TS_PACKAGE || '../typescript/dist/index.js');
+const client = new Proximus({apiKey:'test-key',baseUrl:process.env.PROXIMUS_TEST_URL});
+const params = content => ({body:{model:'proxy-1',messages:[{role:'user',content}]},idempotency_key:'test-request'});
+test('TypeScript platform transport',async()=>{
+ await assert.rejects(()=>client.chat.complete({ ...params("normal"), body: {...params("normal").body,stream:true} }), /streamChat/);
+ assert.equal((await client.chat.models()).data[0].id,'proxy-1');
+ assert.equal((await client.chat.complete(params('normal'))).choices[0].message.content,'READY');
+ assert.equal((await client.workspace.instances_list({query:{page:0,view:'active'}})).data.instances[0].id,'instance-fixture');
+ assert.equal((await client.workspace.conversation_rename({id:'test-chat',body:{title:'New title'}})).data.title,'New title');
+ await client.tools.list({query:{names:'one&two'}});
+ const events=[];for await(const event of client.streamChat(params('stream')))events.push(event);
+ assert.equal(JSON.parse(events[0].data).choices[0].delta.content,'héllo');
+ for (const mode of ['truncated','stream-error']) await assert.rejects(async()=>{for await(const event of client.streamChat(params(mode)))void event;});
+ await assert.rejects(()=>client.chat.complete(params('error')),error=>error instanceof ApiError && error.status===503 && error.requestId==='fixture-request' && error.retryAfter==='2');
+ await assert.rejects(()=>client.models.get({id:'redirect'}));
+ assert.match(await client.assessments.report_export({id:'test'}),/"complete":true/);
+ const run=[];for await(const event of client.tasks.events({id:'test'}))run.push(event);assert.equal(run[0].id,'5');
+ await client.mcp.request({body:{jsonrpc:'2.0',method:'notifications/initialized'}});
+ const controller=new AbortController();controller.abort();await assert.rejects(()=>client.chat.models({}, {signal:controller.signal}));
+});
