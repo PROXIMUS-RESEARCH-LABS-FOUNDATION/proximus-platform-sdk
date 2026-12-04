@@ -743,6 +743,74 @@ type ModelGetResponse struct {
     OwnedBy string `json:"owned_by"`
 }
 
+type MonitorConfigurationParams struct {
+    Id string `json:"id"`
+}
+
+type MonitorConfigurationResponse = map[string]json.RawMessage
+
+type MonitorEvaluateParamsBodyInputsItem struct {
+    Field string `json:"field"`
+    Value string `json:"value"`
+    Kind *string `json:"kind,omitempty"`
+}
+
+type MonitorEvaluateParamsBodyEdge struct {
+    Country *string `json:"country,omitempty"`
+    Asn *int64 `json:"asn,omitempty"`
+    TlsVersion *string `json:"tls_version,omitempty"`
+    RuleIds []string `json:"rule_ids,omitempty"`
+    Action *string `json:"action,omitempty"`
+    BotScore *int64 `json:"bot_score,omitempty"`
+    WafScore *int64 `json:"waf_score,omitempty"`
+}
+
+type MonitorEvaluateParamsBodyProviderDetectionsItem struct {
+    ModelId string `json:"model_id"`
+    RuleId string `json:"rule_id"`
+    Severity string `json:"severity"`
+}
+
+type MonitorEvaluateParamsBody struct {
+    EventId string `json:"event_id"`
+    RequestId string `json:"request_id"`
+    OccurredAt string `json:"occurred_at"`
+    Phase *string `json:"phase,omitempty"`
+    Source *string `json:"source,omitempty"`
+    Method string `json:"method"`
+    Scheme *string `json:"scheme,omitempty"`
+    Host string `json:"host"`
+    Route string `json:"route"`
+    ClientIp json.RawMessage `json:"client_ip,omitempty"`
+    IpSource *string `json:"ip_source,omitempty"`
+    ActorRef *string `json:"actor_ref,omitempty"`
+    SessionRef *string `json:"session_ref,omitempty"`
+    KeyRef *string `json:"key_ref,omitempty"`
+    EdgeRequestId *string `json:"edge_request_id,omitempty"`
+    TraceId *string `json:"trace_id,omitempty"`
+    Deployment *string `json:"deployment,omitempty"`
+    Status *int64 `json:"status,omitempty"`
+    DurationMs *float64 `json:"duration_ms,omitempty"`
+    RequestBytes *int64 `json:"request_bytes,omitempty"`
+    ResponseBytes *int64 `json:"response_bytes,omitempty"`
+    Inputs []MonitorEvaluateParamsBodyInputsItem `json:"inputs,omitempty"`
+    Signals []string `json:"signals,omitempty"`
+    AuthenticationSubject *string `json:"authentication_subject,omitempty"`
+    Edge *MonitorEvaluateParamsBodyEdge `json:"edge,omitempty"`
+    ProviderDetections []MonitorEvaluateParamsBodyProviderDetectionsItem `json:"provider_detections,omitempty"`
+    Enforcement *string `json:"enforcement,omitempty"`
+    DecisionId *string `json:"decision_id,omitempty"`
+    Inspection *string `json:"inspection,omitempty"`
+    AuthorizedTest *bool `json:"authorized_test,omitempty"`
+}
+
+type MonitorEvaluateParams struct {
+    Id string `json:"id"`
+    Body MonitorEvaluateParamsBody `json:"body"`
+}
+
+type MonitorEvaluateResponse = map[string]json.RawMessage
+
 type MonitorEventParamsBody struct {
     EventId string `json:"event_id"`
     EventType string `json:"event_type"`
@@ -757,6 +825,72 @@ type MonitorEventParams struct {
 }
 
 type MonitorEventResponse = json.RawMessage
+
+type MonitorTrafficParamsBodyEventsItemInputsItem struct {
+    Field string `json:"field"`
+    Value string `json:"value"`
+    Kind *string `json:"kind,omitempty"`
+}
+
+type MonitorTrafficParamsBodyEventsItemEdge struct {
+    Country *string `json:"country,omitempty"`
+    Asn *int64 `json:"asn,omitempty"`
+    TlsVersion *string `json:"tls_version,omitempty"`
+    RuleIds []string `json:"rule_ids,omitempty"`
+    Action *string `json:"action,omitempty"`
+    BotScore *int64 `json:"bot_score,omitempty"`
+    WafScore *int64 `json:"waf_score,omitempty"`
+}
+
+type MonitorTrafficParamsBodyEventsItemProviderDetectionsItem struct {
+    ModelId string `json:"model_id"`
+    RuleId string `json:"rule_id"`
+    Severity string `json:"severity"`
+}
+
+type MonitorTrafficParamsBodyEventsItem struct {
+    EventId string `json:"event_id"`
+    RequestId string `json:"request_id"`
+    OccurredAt string `json:"occurred_at"`
+    Phase *string `json:"phase,omitempty"`
+    Source *string `json:"source,omitempty"`
+    Method string `json:"method"`
+    Scheme *string `json:"scheme,omitempty"`
+    Host string `json:"host"`
+    Route string `json:"route"`
+    ClientIp json.RawMessage `json:"client_ip,omitempty"`
+    IpSource *string `json:"ip_source,omitempty"`
+    ActorRef *string `json:"actor_ref,omitempty"`
+    SessionRef *string `json:"session_ref,omitempty"`
+    KeyRef *string `json:"key_ref,omitempty"`
+    EdgeRequestId *string `json:"edge_request_id,omitempty"`
+    TraceId *string `json:"trace_id,omitempty"`
+    Deployment *string `json:"deployment,omitempty"`
+    Status *int64 `json:"status,omitempty"`
+    DurationMs *float64 `json:"duration_ms,omitempty"`
+    RequestBytes *int64 `json:"request_bytes,omitempty"`
+    ResponseBytes *int64 `json:"response_bytes,omitempty"`
+    Inputs []MonitorTrafficParamsBodyEventsItemInputsItem `json:"inputs,omitempty"`
+    Signals []string `json:"signals,omitempty"`
+    AuthenticationSubject *string `json:"authentication_subject,omitempty"`
+    Edge *MonitorTrafficParamsBodyEventsItemEdge `json:"edge,omitempty"`
+    ProviderDetections []MonitorTrafficParamsBodyEventsItemProviderDetectionsItem `json:"provider_detections,omitempty"`
+    Enforcement *string `json:"enforcement,omitempty"`
+    DecisionId *string `json:"decision_id,omitempty"`
+    Inspection *string `json:"inspection,omitempty"`
+    AuthorizedTest *bool `json:"authorized_test,omitempty"`
+}
+
+type MonitorTrafficParamsBody struct {
+    Events []MonitorTrafficParamsBodyEventsItem `json:"events"`
+}
+
+type MonitorTrafficParams struct {
+    Id string `json:"id"`
+    Body MonitorTrafficParamsBody `json:"body"`
+}
+
+type MonitorTrafficResponse = map[string]json.RawMessage
 
 type PolicyEvaluateParamsBodyProtection struct {
     ExpectedEnvironment string `json:"expected_environment"`

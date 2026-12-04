@@ -1261,6 +1261,126 @@ pub struct ModelGetResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationParams {
+    #[serde(rename = "id")]
+    pub id: String,
+}
+
+pub type MonitorConfigurationResponse = std::collections::BTreeMap<String, serde_json::Value>;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateParamsBodyInputsItem {
+    #[serde(rename = "field")]
+    pub field: String,
+    #[serde(rename = "value")]
+    pub value: String,
+    #[serde(rename = "kind", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateParamsBodyEdge {
+    #[serde(rename = "country", default, skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    #[serde(rename = "asn", default, skip_serializing_if = "Option::is_none")]
+    pub asn: Option<i64>,
+    #[serde(rename = "tls_version", default, skip_serializing_if = "Option::is_none")]
+    pub tls_version: Option<String>,
+    #[serde(rename = "rule_ids", default, skip_serializing_if = "Option::is_none")]
+    pub rule_ids: Option<Vec<String>>,
+    #[serde(rename = "action", default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    #[serde(rename = "bot_score", default, skip_serializing_if = "Option::is_none")]
+    pub bot_score: Option<i64>,
+    #[serde(rename = "waf_score", default, skip_serializing_if = "Option::is_none")]
+    pub waf_score: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateParamsBodyProviderDetectionsItem {
+    #[serde(rename = "model_id")]
+    pub model_id: String,
+    #[serde(rename = "rule_id")]
+    pub rule_id: String,
+    #[serde(rename = "severity")]
+    pub severity: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateParamsBody {
+    #[serde(rename = "event_id")]
+    pub event_id: String,
+    #[serde(rename = "request_id")]
+    pub request_id: String,
+    #[serde(rename = "occurred_at")]
+    pub occurred_at: String,
+    #[serde(rename = "phase", default, skip_serializing_if = "Option::is_none")]
+    pub phase: Option<String>,
+    #[serde(rename = "source", default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    #[serde(rename = "method")]
+    pub method: String,
+    #[serde(rename = "scheme", default, skip_serializing_if = "Option::is_none")]
+    pub scheme: Option<String>,
+    #[serde(rename = "host")]
+    pub host: String,
+    #[serde(rename = "route")]
+    pub route: String,
+    #[serde(rename = "client_ip", default, skip_serializing_if = "Option::is_none")]
+    pub client_ip: Option<serde_json::Value>,
+    #[serde(rename = "ip_source", default, skip_serializing_if = "Option::is_none")]
+    pub ip_source: Option<String>,
+    #[serde(rename = "actor_ref", default, skip_serializing_if = "Option::is_none")]
+    pub actor_ref: Option<String>,
+    #[serde(rename = "session_ref", default, skip_serializing_if = "Option::is_none")]
+    pub session_ref: Option<String>,
+    #[serde(rename = "key_ref", default, skip_serializing_if = "Option::is_none")]
+    pub key_ref: Option<String>,
+    #[serde(rename = "edge_request_id", default, skip_serializing_if = "Option::is_none")]
+    pub edge_request_id: Option<String>,
+    #[serde(rename = "trace_id", default, skip_serializing_if = "Option::is_none")]
+    pub trace_id: Option<String>,
+    #[serde(rename = "deployment", default, skip_serializing_if = "Option::is_none")]
+    pub deployment: Option<String>,
+    #[serde(rename = "status", default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<i64>,
+    #[serde(rename = "duration_ms", default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<f64>,
+    #[serde(rename = "request_bytes", default, skip_serializing_if = "Option::is_none")]
+    pub request_bytes: Option<i64>,
+    #[serde(rename = "response_bytes", default, skip_serializing_if = "Option::is_none")]
+    pub response_bytes: Option<i64>,
+    #[serde(rename = "inputs", default, skip_serializing_if = "Option::is_none")]
+    pub inputs: Option<Vec<MonitorEvaluateParamsBodyInputsItem>>,
+    #[serde(rename = "signals", default, skip_serializing_if = "Option::is_none")]
+    pub signals: Option<Vec<String>>,
+    #[serde(rename = "authentication_subject", default, skip_serializing_if = "Option::is_none")]
+    pub authentication_subject: Option<String>,
+    #[serde(rename = "edge", default, skip_serializing_if = "Option::is_none")]
+    pub edge: Option<MonitorEvaluateParamsBodyEdge>,
+    #[serde(rename = "provider_detections", default, skip_serializing_if = "Option::is_none")]
+    pub provider_detections: Option<Vec<MonitorEvaluateParamsBodyProviderDetectionsItem>>,
+    #[serde(rename = "enforcement", default, skip_serializing_if = "Option::is_none")]
+    pub enforcement: Option<String>,
+    #[serde(rename = "decision_id", default, skip_serializing_if = "Option::is_none")]
+    pub decision_id: Option<String>,
+    #[serde(rename = "inspection", default, skip_serializing_if = "Option::is_none")]
+    pub inspection: Option<String>,
+    #[serde(rename = "authorized_test", default, skip_serializing_if = "Option::is_none")]
+    pub authorized_test: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: MonitorEvaluateParamsBody,
+}
+
+pub type MonitorEvaluateResponse = std::collections::BTreeMap<String, serde_json::Value>;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MonitorEventParamsBody {
     #[serde(rename = "event_id")]
     pub event_id: String,
@@ -1283,6 +1403,124 @@ pub struct MonitorEventParams {
 }
 
 pub type MonitorEventResponse = serde_json::Value;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorTrafficParamsBodyEventsItemInputsItem {
+    #[serde(rename = "field")]
+    pub field: String,
+    #[serde(rename = "value")]
+    pub value: String,
+    #[serde(rename = "kind", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorTrafficParamsBodyEventsItemEdge {
+    #[serde(rename = "country", default, skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    #[serde(rename = "asn", default, skip_serializing_if = "Option::is_none")]
+    pub asn: Option<i64>,
+    #[serde(rename = "tls_version", default, skip_serializing_if = "Option::is_none")]
+    pub tls_version: Option<String>,
+    #[serde(rename = "rule_ids", default, skip_serializing_if = "Option::is_none")]
+    pub rule_ids: Option<Vec<String>>,
+    #[serde(rename = "action", default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    #[serde(rename = "bot_score", default, skip_serializing_if = "Option::is_none")]
+    pub bot_score: Option<i64>,
+    #[serde(rename = "waf_score", default, skip_serializing_if = "Option::is_none")]
+    pub waf_score: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorTrafficParamsBodyEventsItemProviderDetectionsItem {
+    #[serde(rename = "model_id")]
+    pub model_id: String,
+    #[serde(rename = "rule_id")]
+    pub rule_id: String,
+    #[serde(rename = "severity")]
+    pub severity: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorTrafficParamsBodyEventsItem {
+    #[serde(rename = "event_id")]
+    pub event_id: String,
+    #[serde(rename = "request_id")]
+    pub request_id: String,
+    #[serde(rename = "occurred_at")]
+    pub occurred_at: String,
+    #[serde(rename = "phase", default, skip_serializing_if = "Option::is_none")]
+    pub phase: Option<String>,
+    #[serde(rename = "source", default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    #[serde(rename = "method")]
+    pub method: String,
+    #[serde(rename = "scheme", default, skip_serializing_if = "Option::is_none")]
+    pub scheme: Option<String>,
+    #[serde(rename = "host")]
+    pub host: String,
+    #[serde(rename = "route")]
+    pub route: String,
+    #[serde(rename = "client_ip", default, skip_serializing_if = "Option::is_none")]
+    pub client_ip: Option<serde_json::Value>,
+    #[serde(rename = "ip_source", default, skip_serializing_if = "Option::is_none")]
+    pub ip_source: Option<String>,
+    #[serde(rename = "actor_ref", default, skip_serializing_if = "Option::is_none")]
+    pub actor_ref: Option<String>,
+    #[serde(rename = "session_ref", default, skip_serializing_if = "Option::is_none")]
+    pub session_ref: Option<String>,
+    #[serde(rename = "key_ref", default, skip_serializing_if = "Option::is_none")]
+    pub key_ref: Option<String>,
+    #[serde(rename = "edge_request_id", default, skip_serializing_if = "Option::is_none")]
+    pub edge_request_id: Option<String>,
+    #[serde(rename = "trace_id", default, skip_serializing_if = "Option::is_none")]
+    pub trace_id: Option<String>,
+    #[serde(rename = "deployment", default, skip_serializing_if = "Option::is_none")]
+    pub deployment: Option<String>,
+    #[serde(rename = "status", default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<i64>,
+    #[serde(rename = "duration_ms", default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<f64>,
+    #[serde(rename = "request_bytes", default, skip_serializing_if = "Option::is_none")]
+    pub request_bytes: Option<i64>,
+    #[serde(rename = "response_bytes", default, skip_serializing_if = "Option::is_none")]
+    pub response_bytes: Option<i64>,
+    #[serde(rename = "inputs", default, skip_serializing_if = "Option::is_none")]
+    pub inputs: Option<Vec<MonitorTrafficParamsBodyEventsItemInputsItem>>,
+    #[serde(rename = "signals", default, skip_serializing_if = "Option::is_none")]
+    pub signals: Option<Vec<String>>,
+    #[serde(rename = "authentication_subject", default, skip_serializing_if = "Option::is_none")]
+    pub authentication_subject: Option<String>,
+    #[serde(rename = "edge", default, skip_serializing_if = "Option::is_none")]
+    pub edge: Option<MonitorTrafficParamsBodyEventsItemEdge>,
+    #[serde(rename = "provider_detections", default, skip_serializing_if = "Option::is_none")]
+    pub provider_detections: Option<Vec<MonitorTrafficParamsBodyEventsItemProviderDetectionsItem>>,
+    #[serde(rename = "enforcement", default, skip_serializing_if = "Option::is_none")]
+    pub enforcement: Option<String>,
+    #[serde(rename = "decision_id", default, skip_serializing_if = "Option::is_none")]
+    pub decision_id: Option<String>,
+    #[serde(rename = "inspection", default, skip_serializing_if = "Option::is_none")]
+    pub inspection: Option<String>,
+    #[serde(rename = "authorized_test", default, skip_serializing_if = "Option::is_none")]
+    pub authorized_test: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorTrafficParamsBody {
+    #[serde(rename = "events")]
+    pub events: Vec<MonitorTrafficParamsBodyEventsItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorTrafficParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: MonitorTrafficParamsBody,
+}
+
+pub type MonitorTrafficResponse = std::collections::BTreeMap<String, serde_json::Value>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PolicyEvaluateParamsBodyProtection {

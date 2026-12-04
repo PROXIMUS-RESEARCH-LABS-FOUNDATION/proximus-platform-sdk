@@ -62,8 +62,14 @@ export class Api {
     get: (params: T.ModelGetParams, options?: RequestOptions): Promise<T.ModelGetResponse> => this.transport.request<T.ModelGetResponse>("model_get", params, options),
   };
   readonly monitoring = {
+    /** Read monitoring policy and detector capabilities for a linked integration. */
+    configuration: (params: T.MonitorConfigurationParams, options?: RequestOptions): Promise<T.MonitorConfigurationResponse> => this.transport.request<T.MonitorConfigurationResponse>("monitor_configuration", params, options),
+    /** Inspect a request before application execution. Returns an observation, block or challenge decision. */
+    evaluate: (params: T.MonitorEvaluateParams, options?: RequestOptions): Promise<T.MonitorEvaluateResponse> => this.transport.request<T.MonitorEvaluateResponse>("monitor_evaluate", params, options),
     /** Submit an integration event. */
     event: (params: T.MonitorEventParams, options?: RequestOptions): Promise<T.MonitorEventResponse> => this.transport.request<T.MonitorEventResponse>("monitor_event", params, options),
+    /** Record 1-25 traffic events. Inspect each receipt for retryable failures. */
+    traffic: (params: T.MonitorTrafficParams, options?: RequestOptions): Promise<T.MonitorTrafficResponse> => this.transport.request<T.MonitorTrafficResponse>("monitor_traffic", params, options),
   };
   readonly policy = {
     /** Evaluate the workspace policy for an action. */

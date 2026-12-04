@@ -1276,6 +1276,74 @@ export type ModelGetResponse = {
   "owned_by": string;
 };
 
+export type MonitorConfigurationParams = {
+  "id": string;
+};
+
+export type MonitorConfigurationResponse = Record<string, unknown>;
+
+export type MonitorEvaluateParamsBodyInputsItem = {
+  "field": string;
+  "value": string;
+  "kind"?: "text" | "code" | "path" | "url";
+};
+
+export type MonitorEvaluateParamsBodyEdge = {
+  "country"?: string;
+  "asn"?: number;
+  "tls_version"?: "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
+  "rule_ids"?: Array<string>;
+  "action"?: "allow" | "block" | "challenge" | "log" | "unknown";
+  "bot_score"?: number;
+  "waf_score"?: number;
+};
+
+export type MonitorEvaluateParamsBodyProviderDetectionsItem = {
+  "model_id": string;
+  "rule_id": string;
+  "severity": "medium" | "high" | "critical";
+};
+
+export type MonitorEvaluateParamsBody = {
+  "event_id": string;
+  "request_id": string;
+  "occurred_at": string;
+  "phase"?: "request" | "response";
+  "source"?: "sdk" | "cloudflare" | "vercel" | "collector";
+  "method": "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "CONNECT" | "OTHER";
+  "scheme"?: "http" | "https";
+  "host": string;
+  "route": string;
+  "client_ip"?: string;
+  "ip_source"?: "trusted_proxy" | "socket" | "unverified" | "unavailable";
+  "actor_ref"?: string;
+  "session_ref"?: string;
+  "key_ref"?: string;
+  "edge_request_id"?: string;
+  "trace_id"?: string;
+  "deployment"?: string;
+  "status"?: number;
+  "duration_ms"?: number;
+  "request_bytes"?: number;
+  "response_bytes"?: number;
+  "inputs"?: Array<MonitorEvaluateParamsBodyInputsItem>;
+  "signals"?: Array<"object_access_denied" | "function_access_denied" | "protected_field_rejected" | "authentication_failed" | "authentication_succeeded" | "session_rejected" | "outbound_destination_blocked" | "upload_quarantined" | "export_limit_exceeded" | "webhook_signature_rejected" | "webhook_replayed" | "cors_rejected" | "csrf_rejected" | "workflow_rejected" | "duplicate_execution_rejected" | "jwt_rejected" | "resource_limit_exceeded">;
+  "authentication_subject"?: string;
+  "edge"?: MonitorEvaluateParamsBodyEdge;
+  "provider_detections"?: Array<MonitorEvaluateParamsBodyProviderDetectionsItem>;
+  "enforcement"?: "none" | "observed" | "blocked" | "challenged" | "rate_limited" | "failed";
+  "decision_id"?: string;
+  "inspection"?: "complete" | "metadata_only" | "truncated" | "unsupported";
+  "authorized_test"?: boolean;
+};
+
+export type MonitorEvaluateParams = {
+  "id": string;
+  "body": MonitorEvaluateParamsBody;
+};
+
+export type MonitorEvaluateResponse = Record<string, unknown>;
+
 export type MonitorEventParamsBody = {
   "event_id": string;
   "event_type": "heartbeat" | "transaction" | "alert";
@@ -1306,6 +1374,72 @@ export type MonitorEventResponseValue1 = {
 };
 
 export type MonitorEventResponse = MonitorEventResponseValue0 | MonitorEventResponseValue1;
+
+export type MonitorTrafficParamsBodyEventsItemInputsItem = {
+  "field": string;
+  "value": string;
+  "kind"?: "text" | "code" | "path" | "url";
+};
+
+export type MonitorTrafficParamsBodyEventsItemEdge = {
+  "country"?: string;
+  "asn"?: number;
+  "tls_version"?: "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
+  "rule_ids"?: Array<string>;
+  "action"?: "allow" | "block" | "challenge" | "log" | "unknown";
+  "bot_score"?: number;
+  "waf_score"?: number;
+};
+
+export type MonitorTrafficParamsBodyEventsItemProviderDetectionsItem = {
+  "model_id": string;
+  "rule_id": string;
+  "severity": "medium" | "high" | "critical";
+};
+
+export type MonitorTrafficParamsBodyEventsItem = {
+  "event_id": string;
+  "request_id": string;
+  "occurred_at": string;
+  "phase"?: "request" | "response";
+  "source"?: "sdk" | "cloudflare" | "vercel" | "collector";
+  "method": "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "CONNECT" | "OTHER";
+  "scheme"?: "http" | "https";
+  "host": string;
+  "route": string;
+  "client_ip"?: string;
+  "ip_source"?: "trusted_proxy" | "socket" | "unverified" | "unavailable";
+  "actor_ref"?: string;
+  "session_ref"?: string;
+  "key_ref"?: string;
+  "edge_request_id"?: string;
+  "trace_id"?: string;
+  "deployment"?: string;
+  "status"?: number;
+  "duration_ms"?: number;
+  "request_bytes"?: number;
+  "response_bytes"?: number;
+  "inputs"?: Array<MonitorTrafficParamsBodyEventsItemInputsItem>;
+  "signals"?: Array<"object_access_denied" | "function_access_denied" | "protected_field_rejected" | "authentication_failed" | "authentication_succeeded" | "session_rejected" | "outbound_destination_blocked" | "upload_quarantined" | "export_limit_exceeded" | "webhook_signature_rejected" | "webhook_replayed" | "cors_rejected" | "csrf_rejected" | "workflow_rejected" | "duplicate_execution_rejected" | "jwt_rejected" | "resource_limit_exceeded">;
+  "authentication_subject"?: string;
+  "edge"?: MonitorTrafficParamsBodyEventsItemEdge;
+  "provider_detections"?: Array<MonitorTrafficParamsBodyEventsItemProviderDetectionsItem>;
+  "enforcement"?: "none" | "observed" | "blocked" | "challenged" | "rate_limited" | "failed";
+  "decision_id"?: string;
+  "inspection"?: "complete" | "metadata_only" | "truncated" | "unsupported";
+  "authorized_test"?: boolean;
+};
+
+export type MonitorTrafficParamsBody = {
+  "events": Array<MonitorTrafficParamsBodyEventsItem>;
+};
+
+export type MonitorTrafficParams = {
+  "id": string;
+  "body": MonitorTrafficParamsBody;
+};
+
+export type MonitorTrafficResponse = Record<string, unknown>;
 
 export type PolicyEvaluateParamsBodyProtection = {
   "expected_environment": "sandbox" | "production";
@@ -6864,7 +6998,151 @@ export type ToolsCallParamsBody165 = {
   "arguments": ToolsCallParamsBody165Arguments;
 };
 
-export type ToolsCallParamsBody166ArgumentsBody = {
+export type ToolsCallParamsBody166Arguments = {
+  "id": string;
+  "query"?: Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody166 = {
+  "name": "monitor_configuration";
+  "arguments": ToolsCallParamsBody166Arguments;
+};
+
+export type ToolsCallParamsBody167ArgumentsBodyInputsItem = {
+  "field": string;
+  "value": string;
+  "kind"?: "text" | "code" | "path" | "url";
+};
+
+export type ToolsCallParamsBody167ArgumentsBodyEdge = {
+  "country"?: string;
+  "asn"?: number;
+  "tls_version"?: "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
+  "rule_ids"?: Array<string>;
+  "action"?: "allow" | "block" | "challenge" | "log" | "unknown";
+  "bot_score"?: number;
+  "waf_score"?: number;
+};
+
+export type ToolsCallParamsBody167ArgumentsBodyProviderDetectionsItem = {
+  "model_id": string;
+  "rule_id": string;
+  "severity": "medium" | "high" | "critical";
+};
+
+export type ToolsCallParamsBody167ArgumentsBody = {
+  "event_id": string;
+  "request_id": string;
+  "occurred_at": string;
+  "phase"?: "request" | "response";
+  "source"?: "sdk" | "cloudflare" | "vercel" | "collector";
+  "method": "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "CONNECT" | "OTHER";
+  "scheme"?: "http" | "https";
+  "host": string;
+  "route": string;
+  "client_ip"?: string;
+  "ip_source"?: "trusted_proxy" | "socket" | "unverified" | "unavailable";
+  "actor_ref"?: string;
+  "session_ref"?: string;
+  "key_ref"?: string;
+  "edge_request_id"?: string;
+  "trace_id"?: string;
+  "deployment"?: string;
+  "status"?: number;
+  "duration_ms"?: number;
+  "request_bytes"?: number;
+  "response_bytes"?: number;
+  "inputs"?: Array<ToolsCallParamsBody167ArgumentsBodyInputsItem>;
+  "signals"?: Array<"object_access_denied" | "function_access_denied" | "protected_field_rejected" | "authentication_failed" | "authentication_succeeded" | "session_rejected" | "outbound_destination_blocked" | "upload_quarantined" | "export_limit_exceeded" | "webhook_signature_rejected" | "webhook_replayed" | "cors_rejected" | "csrf_rejected" | "workflow_rejected" | "duplicate_execution_rejected" | "jwt_rejected" | "resource_limit_exceeded">;
+  "authentication_subject"?: string;
+  "edge"?: ToolsCallParamsBody167ArgumentsBodyEdge;
+  "provider_detections"?: Array<ToolsCallParamsBody167ArgumentsBodyProviderDetectionsItem>;
+  "enforcement"?: "none" | "observed" | "blocked" | "challenged" | "rate_limited" | "failed";
+  "decision_id"?: string;
+  "inspection"?: "complete" | "metadata_only" | "truncated" | "unsupported";
+  "authorized_test"?: boolean;
+};
+
+export type ToolsCallParamsBody167Arguments = {
+  "id": string;
+  "body": ToolsCallParamsBody167ArgumentsBody;
+};
+
+export type ToolsCallParamsBody167 = {
+  "name": "monitor_evaluate";
+  "arguments": ToolsCallParamsBody167Arguments;
+};
+
+export type ToolsCallParamsBody168ArgumentsBodyEventsItemInputsItem = {
+  "field": string;
+  "value": string;
+  "kind"?: "text" | "code" | "path" | "url";
+};
+
+export type ToolsCallParamsBody168ArgumentsBodyEventsItemEdge = {
+  "country"?: string;
+  "asn"?: number;
+  "tls_version"?: "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
+  "rule_ids"?: Array<string>;
+  "action"?: "allow" | "block" | "challenge" | "log" | "unknown";
+  "bot_score"?: number;
+  "waf_score"?: number;
+};
+
+export type ToolsCallParamsBody168ArgumentsBodyEventsItemProviderDetectionsItem = {
+  "model_id": string;
+  "rule_id": string;
+  "severity": "medium" | "high" | "critical";
+};
+
+export type ToolsCallParamsBody168ArgumentsBodyEventsItem = {
+  "event_id": string;
+  "request_id": string;
+  "occurred_at": string;
+  "phase"?: "request" | "response";
+  "source"?: "sdk" | "cloudflare" | "vercel" | "collector";
+  "method": "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "CONNECT" | "OTHER";
+  "scheme"?: "http" | "https";
+  "host": string;
+  "route": string;
+  "client_ip"?: string;
+  "ip_source"?: "trusted_proxy" | "socket" | "unverified" | "unavailable";
+  "actor_ref"?: string;
+  "session_ref"?: string;
+  "key_ref"?: string;
+  "edge_request_id"?: string;
+  "trace_id"?: string;
+  "deployment"?: string;
+  "status"?: number;
+  "duration_ms"?: number;
+  "request_bytes"?: number;
+  "response_bytes"?: number;
+  "inputs"?: Array<ToolsCallParamsBody168ArgumentsBodyEventsItemInputsItem>;
+  "signals"?: Array<"object_access_denied" | "function_access_denied" | "protected_field_rejected" | "authentication_failed" | "authentication_succeeded" | "session_rejected" | "outbound_destination_blocked" | "upload_quarantined" | "export_limit_exceeded" | "webhook_signature_rejected" | "webhook_replayed" | "cors_rejected" | "csrf_rejected" | "workflow_rejected" | "duplicate_execution_rejected" | "jwt_rejected" | "resource_limit_exceeded">;
+  "authentication_subject"?: string;
+  "edge"?: ToolsCallParamsBody168ArgumentsBodyEventsItemEdge;
+  "provider_detections"?: Array<ToolsCallParamsBody168ArgumentsBodyEventsItemProviderDetectionsItem>;
+  "enforcement"?: "none" | "observed" | "blocked" | "challenged" | "rate_limited" | "failed";
+  "decision_id"?: string;
+  "inspection"?: "complete" | "metadata_only" | "truncated" | "unsupported";
+  "authorized_test"?: boolean;
+};
+
+export type ToolsCallParamsBody168ArgumentsBody = {
+  "events": Array<ToolsCallParamsBody168ArgumentsBodyEventsItem>;
+};
+
+export type ToolsCallParamsBody168Arguments = {
+  "id": string;
+  "body": ToolsCallParamsBody168ArgumentsBody;
+};
+
+export type ToolsCallParamsBody168 = {
+  "name": "monitor_traffic";
+  "arguments": ToolsCallParamsBody168Arguments;
+};
+
+export type ToolsCallParamsBody169ArgumentsBody = {
   "event_id": string;
   "event_type": "heartbeat" | "transaction" | "alert";
   "severity"?: "info" | "warning" | "critical";
@@ -6872,18 +7150,18 @@ export type ToolsCallParamsBody166ArgumentsBody = {
   "transaction_hash"?: string;
 };
 
-export type ToolsCallParamsBody166Arguments = {
+export type ToolsCallParamsBody169Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody166ArgumentsBody;
+  "body": ToolsCallParamsBody169ArgumentsBody;
 };
 
-export type ToolsCallParamsBody166 = {
+export type ToolsCallParamsBody169 = {
   "name": "monitor_event";
-  "arguments": ToolsCallParamsBody166Arguments;
+  "arguments": ToolsCallParamsBody169Arguments;
 };
 
 export type ToolsCallParams = {
-  "body": ToolsCallParamsBody0 | ToolsCallParamsBody1 | ToolsCallParamsBody2 | ToolsCallParamsBody3 | ToolsCallParamsBody4 | ToolsCallParamsBody5 | ToolsCallParamsBody6 | ToolsCallParamsBody7 | ToolsCallParamsBody8 | ToolsCallParamsBody9 | ToolsCallParamsBody10 | ToolsCallParamsBody11 | ToolsCallParamsBody12 | ToolsCallParamsBody13 | ToolsCallParamsBody14 | ToolsCallParamsBody15 | ToolsCallParamsBody16 | ToolsCallParamsBody17 | ToolsCallParamsBody18 | ToolsCallParamsBody19 | ToolsCallParamsBody20 | ToolsCallParamsBody21 | ToolsCallParamsBody22 | ToolsCallParamsBody23 | ToolsCallParamsBody24 | ToolsCallParamsBody25 | ToolsCallParamsBody26 | ToolsCallParamsBody27 | ToolsCallParamsBody28 | ToolsCallParamsBody29 | ToolsCallParamsBody30 | ToolsCallParamsBody31 | ToolsCallParamsBody32 | ToolsCallParamsBody33 | ToolsCallParamsBody34 | ToolsCallParamsBody35 | ToolsCallParamsBody36 | ToolsCallParamsBody37 | ToolsCallParamsBody38 | ToolsCallParamsBody39 | ToolsCallParamsBody40 | ToolsCallParamsBody41 | ToolsCallParamsBody42 | ToolsCallParamsBody43 | ToolsCallParamsBody44 | ToolsCallParamsBody45 | ToolsCallParamsBody46 | ToolsCallParamsBody47 | ToolsCallParamsBody48 | ToolsCallParamsBody49 | ToolsCallParamsBody50 | ToolsCallParamsBody51 | ToolsCallParamsBody52 | ToolsCallParamsBody53 | ToolsCallParamsBody54 | ToolsCallParamsBody55 | ToolsCallParamsBody56 | ToolsCallParamsBody57 | ToolsCallParamsBody58 | ToolsCallParamsBody59 | ToolsCallParamsBody60 | ToolsCallParamsBody61 | ToolsCallParamsBody62 | ToolsCallParamsBody63 | ToolsCallParamsBody64 | ToolsCallParamsBody65 | ToolsCallParamsBody66 | ToolsCallParamsBody67 | ToolsCallParamsBody68 | ToolsCallParamsBody69 | ToolsCallParamsBody70 | ToolsCallParamsBody71 | ToolsCallParamsBody72 | ToolsCallParamsBody73 | ToolsCallParamsBody74 | ToolsCallParamsBody75 | ToolsCallParamsBody76 | ToolsCallParamsBody77 | ToolsCallParamsBody78 | ToolsCallParamsBody79 | ToolsCallParamsBody80 | ToolsCallParamsBody81 | ToolsCallParamsBody82 | ToolsCallParamsBody83 | ToolsCallParamsBody84 | ToolsCallParamsBody85 | ToolsCallParamsBody86 | ToolsCallParamsBody87 | ToolsCallParamsBody88 | ToolsCallParamsBody89 | ToolsCallParamsBody90 | ToolsCallParamsBody91 | ToolsCallParamsBody92 | ToolsCallParamsBody93 | ToolsCallParamsBody94 | ToolsCallParamsBody95 | ToolsCallParamsBody96 | ToolsCallParamsBody97 | ToolsCallParamsBody98 | ToolsCallParamsBody99 | ToolsCallParamsBody100 | ToolsCallParamsBody101 | ToolsCallParamsBody102 | ToolsCallParamsBody103 | ToolsCallParamsBody104 | ToolsCallParamsBody105 | ToolsCallParamsBody106 | ToolsCallParamsBody107 | ToolsCallParamsBody108 | ToolsCallParamsBody109 | ToolsCallParamsBody110 | ToolsCallParamsBody111 | ToolsCallParamsBody112 | ToolsCallParamsBody113 | ToolsCallParamsBody114 | ToolsCallParamsBody115 | ToolsCallParamsBody116 | ToolsCallParamsBody117 | ToolsCallParamsBody118 | ToolsCallParamsBody119 | ToolsCallParamsBody120 | ToolsCallParamsBody121 | ToolsCallParamsBody122 | ToolsCallParamsBody123 | ToolsCallParamsBody124 | ToolsCallParamsBody125 | ToolsCallParamsBody126 | ToolsCallParamsBody127 | ToolsCallParamsBody128 | ToolsCallParamsBody129 | ToolsCallParamsBody130 | ToolsCallParamsBody131 | ToolsCallParamsBody132 | ToolsCallParamsBody133 | ToolsCallParamsBody134 | ToolsCallParamsBody135 | ToolsCallParamsBody136 | ToolsCallParamsBody137 | ToolsCallParamsBody138 | ToolsCallParamsBody139 | ToolsCallParamsBody140 | ToolsCallParamsBody141 | ToolsCallParamsBody142 | ToolsCallParamsBody143 | ToolsCallParamsBody144 | ToolsCallParamsBody145 | ToolsCallParamsBody146 | ToolsCallParamsBody147 | ToolsCallParamsBody148 | ToolsCallParamsBody149 | ToolsCallParamsBody150 | ToolsCallParamsBody151 | ToolsCallParamsBody152 | ToolsCallParamsBody153 | ToolsCallParamsBody154 | ToolsCallParamsBody155 | ToolsCallParamsBody156 | ToolsCallParamsBody157 | ToolsCallParamsBody158 | ToolsCallParamsBody159 | ToolsCallParamsBody160 | ToolsCallParamsBody161 | ToolsCallParamsBody162 | ToolsCallParamsBody163 | ToolsCallParamsBody164 | ToolsCallParamsBody165 | ToolsCallParamsBody166;
+  "body": ToolsCallParamsBody0 | ToolsCallParamsBody1 | ToolsCallParamsBody2 | ToolsCallParamsBody3 | ToolsCallParamsBody4 | ToolsCallParamsBody5 | ToolsCallParamsBody6 | ToolsCallParamsBody7 | ToolsCallParamsBody8 | ToolsCallParamsBody9 | ToolsCallParamsBody10 | ToolsCallParamsBody11 | ToolsCallParamsBody12 | ToolsCallParamsBody13 | ToolsCallParamsBody14 | ToolsCallParamsBody15 | ToolsCallParamsBody16 | ToolsCallParamsBody17 | ToolsCallParamsBody18 | ToolsCallParamsBody19 | ToolsCallParamsBody20 | ToolsCallParamsBody21 | ToolsCallParamsBody22 | ToolsCallParamsBody23 | ToolsCallParamsBody24 | ToolsCallParamsBody25 | ToolsCallParamsBody26 | ToolsCallParamsBody27 | ToolsCallParamsBody28 | ToolsCallParamsBody29 | ToolsCallParamsBody30 | ToolsCallParamsBody31 | ToolsCallParamsBody32 | ToolsCallParamsBody33 | ToolsCallParamsBody34 | ToolsCallParamsBody35 | ToolsCallParamsBody36 | ToolsCallParamsBody37 | ToolsCallParamsBody38 | ToolsCallParamsBody39 | ToolsCallParamsBody40 | ToolsCallParamsBody41 | ToolsCallParamsBody42 | ToolsCallParamsBody43 | ToolsCallParamsBody44 | ToolsCallParamsBody45 | ToolsCallParamsBody46 | ToolsCallParamsBody47 | ToolsCallParamsBody48 | ToolsCallParamsBody49 | ToolsCallParamsBody50 | ToolsCallParamsBody51 | ToolsCallParamsBody52 | ToolsCallParamsBody53 | ToolsCallParamsBody54 | ToolsCallParamsBody55 | ToolsCallParamsBody56 | ToolsCallParamsBody57 | ToolsCallParamsBody58 | ToolsCallParamsBody59 | ToolsCallParamsBody60 | ToolsCallParamsBody61 | ToolsCallParamsBody62 | ToolsCallParamsBody63 | ToolsCallParamsBody64 | ToolsCallParamsBody65 | ToolsCallParamsBody66 | ToolsCallParamsBody67 | ToolsCallParamsBody68 | ToolsCallParamsBody69 | ToolsCallParamsBody70 | ToolsCallParamsBody71 | ToolsCallParamsBody72 | ToolsCallParamsBody73 | ToolsCallParamsBody74 | ToolsCallParamsBody75 | ToolsCallParamsBody76 | ToolsCallParamsBody77 | ToolsCallParamsBody78 | ToolsCallParamsBody79 | ToolsCallParamsBody80 | ToolsCallParamsBody81 | ToolsCallParamsBody82 | ToolsCallParamsBody83 | ToolsCallParamsBody84 | ToolsCallParamsBody85 | ToolsCallParamsBody86 | ToolsCallParamsBody87 | ToolsCallParamsBody88 | ToolsCallParamsBody89 | ToolsCallParamsBody90 | ToolsCallParamsBody91 | ToolsCallParamsBody92 | ToolsCallParamsBody93 | ToolsCallParamsBody94 | ToolsCallParamsBody95 | ToolsCallParamsBody96 | ToolsCallParamsBody97 | ToolsCallParamsBody98 | ToolsCallParamsBody99 | ToolsCallParamsBody100 | ToolsCallParamsBody101 | ToolsCallParamsBody102 | ToolsCallParamsBody103 | ToolsCallParamsBody104 | ToolsCallParamsBody105 | ToolsCallParamsBody106 | ToolsCallParamsBody107 | ToolsCallParamsBody108 | ToolsCallParamsBody109 | ToolsCallParamsBody110 | ToolsCallParamsBody111 | ToolsCallParamsBody112 | ToolsCallParamsBody113 | ToolsCallParamsBody114 | ToolsCallParamsBody115 | ToolsCallParamsBody116 | ToolsCallParamsBody117 | ToolsCallParamsBody118 | ToolsCallParamsBody119 | ToolsCallParamsBody120 | ToolsCallParamsBody121 | ToolsCallParamsBody122 | ToolsCallParamsBody123 | ToolsCallParamsBody124 | ToolsCallParamsBody125 | ToolsCallParamsBody126 | ToolsCallParamsBody127 | ToolsCallParamsBody128 | ToolsCallParamsBody129 | ToolsCallParamsBody130 | ToolsCallParamsBody131 | ToolsCallParamsBody132 | ToolsCallParamsBody133 | ToolsCallParamsBody134 | ToolsCallParamsBody135 | ToolsCallParamsBody136 | ToolsCallParamsBody137 | ToolsCallParamsBody138 | ToolsCallParamsBody139 | ToolsCallParamsBody140 | ToolsCallParamsBody141 | ToolsCallParamsBody142 | ToolsCallParamsBody143 | ToolsCallParamsBody144 | ToolsCallParamsBody145 | ToolsCallParamsBody146 | ToolsCallParamsBody147 | ToolsCallParamsBody148 | ToolsCallParamsBody149 | ToolsCallParamsBody150 | ToolsCallParamsBody151 | ToolsCallParamsBody152 | ToolsCallParamsBody153 | ToolsCallParamsBody154 | ToolsCallParamsBody155 | ToolsCallParamsBody156 | ToolsCallParamsBody157 | ToolsCallParamsBody158 | ToolsCallParamsBody159 | ToolsCallParamsBody160 | ToolsCallParamsBody161 | ToolsCallParamsBody162 | ToolsCallParamsBody163 | ToolsCallParamsBody164 | ToolsCallParamsBody165 | ToolsCallParamsBody166 | ToolsCallParamsBody167 | ToolsCallParamsBody168 | ToolsCallParamsBody169;
 };
 
 export type ToolsCallResponseValue00Metadata = {
@@ -15499,7 +15777,7 @@ export type ToolsCallResponseValue2168 = {
   "settlement": ToolsCallResponseValue2168Settlement;
 };
 
-export type ToolsCallResponse = ToolsCallResponseValue00 | ToolsCallResponseValue01 | ToolsCallResponseValue02 | ToolsCallResponseValue03 | ToolsCallResponseValue04 | ToolsCallResponseValue05 | ToolsCallResponseValue06 | ToolsCallResponseValue07 | ToolsCallResponseValue08 | ToolsCallResponseValue09 | ToolsCallResponseValue010 | ToolsCallResponseValue011 | ToolsCallResponseValue012 | ToolsCallResponseValue013 | ToolsCallResponseValue014 | ToolsCallResponseValue015 | ToolsCallResponseValue016 | ToolsCallResponseValue017 | ToolsCallResponseValue018 | ToolsCallResponseValue019 | ToolsCallResponseValue020 | ToolsCallResponseValue021 | ToolsCallResponseValue022 | ToolsCallResponseValue023 | ToolsCallResponseValue024 | ToolsCallResponseValue025 | ToolsCallResponseValue026 | ToolsCallResponseValue027 | ToolsCallResponseValue028 | ToolsCallResponseValue029 | ToolsCallResponseValue030 | ToolsCallResponseValue031 | ToolsCallResponseValue032 | ToolsCallResponseValue033 | ToolsCallResponseValue034 | ToolsCallResponseValue035 | ToolsCallResponseValue036 | ToolsCallResponseValue037 | ToolsCallResponseValue038 | ToolsCallResponseValue039 | ToolsCallResponseValue040 | ToolsCallResponseValue041 | ToolsCallResponseValue042 | ToolsCallResponseValue043 | ToolsCallResponseValue044 | ToolsCallResponseValue045 | ToolsCallResponseValue046 | ToolsCallResponseValue047 | ToolsCallResponseValue048 | ToolsCallResponseValue049 | ToolsCallResponseValue050 | ToolsCallResponseValue051 | ToolsCallResponseValue052 | ToolsCallResponseValue053 | ToolsCallResponseValue054 | ToolsCallResponseValue055 | ToolsCallResponseValue056 | ToolsCallResponseValue057 | ToolsCallResponseValue058 | ToolsCallResponseValue059 | ToolsCallResponseValue060 | ToolsCallResponseValue061 | ToolsCallResponseValue062 | ToolsCallResponseValue063 | ToolsCallResponseValue064 | ToolsCallResponseValue065 | ToolsCallResponseValue066 | ToolsCallResponseValue067 | ToolsCallResponseValue068 | ToolsCallResponseValue069 | ToolsCallResponseValue070 | ToolsCallResponseValue071 | ToolsCallResponseValue072 | ToolsCallResponseValue073 | ToolsCallResponseValue074 | ToolsCallResponseValue075 | ToolsCallResponseValue076 | ToolsCallResponseValue077 | ToolsCallResponseValue078 | ToolsCallResponseValue079 | ToolsCallResponseValue080 | ToolsCallResponseValue081 | ToolsCallResponseValue082 | ToolsCallResponseValue083 | ToolsCallResponseValue084 | ToolsCallResponseValue085 | ToolsCallResponseValue086 | ToolsCallResponseValue087 | ToolsCallResponseValue088 | ToolsCallResponseValue0890 | ToolsCallResponseValue0891 | ToolsCallResponseValue0892 | ToolsCallResponseValue0893 | ToolsCallResponseValue090 | ToolsCallResponseValue091 | ToolsCallResponseValue092 | ToolsCallResponseValue093 | ToolsCallResponseValue094 | ToolsCallResponseValue095 | ToolsCallResponseValue096 | ToolsCallResponseValue097 | ToolsCallResponseValue098 | ToolsCallResponseValue099 | ToolsCallResponseValue0100 | ToolsCallResponseValue0101 | ToolsCallResponseValue0102 | ToolsCallResponseValue0103 | ToolsCallResponseValue0104 | ToolsCallResponseValue0105 | ToolsCallResponseValue0106 | ToolsCallResponseValue0107 | ToolsCallResponseValue0108 | ToolsCallResponseValue0109 | ToolsCallResponseValue0110 | ToolsCallResponseValue0111 | ToolsCallResponseValue0112 | ToolsCallResponseValue0113 | ToolsCallResponseValue0114 | ToolsCallResponseValue0115 | ToolsCallResponseValue0116 | ToolsCallResponseValue0117 | ToolsCallResponseValue0118 | ToolsCallResponseValue01190 | ToolsCallResponseValue01191 | ToolsCallResponseValue01192 | ToolsCallResponseValue0120 | ToolsCallResponseValue0121 | ToolsCallResponseValue0122 | ToolsCallResponseValue0123 | ToolsCallResponseValue01240 | ToolsCallResponseValue01241 | ToolsCallResponseValue0125 | ToolsCallResponseValue0126 | ToolsCallResponseValue0127 | ToolsCallResponseValue0128 | ToolsCallResponseValue0129 | ToolsCallResponseValue0130 | ToolsCallResponseValue0131 | ToolsCallResponseValue0132 | ToolsCallResponseValue0133 | ToolsCallResponseValue0134 | ToolsCallResponseValue0135 | ToolsCallResponseValue0136 | ToolsCallResponseValue0137 | ToolsCallResponseValue0138 | ToolsCallResponseValue0139 | ToolsCallResponseValue0140 | ToolsCallResponseValue0141 | ToolsCallResponseValue0142 | ToolsCallResponseValue0143 | ToolsCallResponseValue0144 | ToolsCallResponseValue0145 | ToolsCallResponseValue0146 | ToolsCallResponseValue0147 | ToolsCallResponseValue0148 | ToolsCallResponseValue0149 | ToolsCallResponseValue0150 | ToolsCallResponseValue0151 | ToolsCallResponseValue0152 | ToolsCallResponseValue0153 | ToolsCallResponseValue01540 | null | ToolsCallResponseValue01541 | ToolsCallResponseValue0155 | ToolsCallResponseValue0156 | ToolsCallResponseValue0157 | ToolsCallResponseValue0158 | ToolsCallResponseValue0159 | ToolsCallResponseValue0160 | ToolsCallResponseValue01610 | ToolsCallResponseValue01611 | ToolsCallResponseValue0162 | ToolsCallResponseValue0163 | ToolsCallResponseValue0164 | ToolsCallResponseValue0165 | ToolsCallResponseValue0166 | ToolsCallResponseValue0167 | ToolsCallResponseValue0168 | ToolsCallResponseValue10 | ToolsCallResponseValue11 | ToolsCallResponseValue12 | ToolsCallResponseValue13 | ToolsCallResponseValue14 | ToolsCallResponseValue15 | ToolsCallResponseValue16 | ToolsCallResponseValue17 | ToolsCallResponseValue18 | ToolsCallResponseValue19 | ToolsCallResponseValue110 | ToolsCallResponseValue111 | ToolsCallResponseValue112 | ToolsCallResponseValue113 | ToolsCallResponseValue114 | ToolsCallResponseValue115 | ToolsCallResponseValue116 | ToolsCallResponseValue117 | ToolsCallResponseValue118 | ToolsCallResponseValue119 | ToolsCallResponseValue120 | ToolsCallResponseValue121 | ToolsCallResponseValue122 | ToolsCallResponseValue123 | ToolsCallResponseValue124 | ToolsCallResponseValue125 | ToolsCallResponseValue126 | ToolsCallResponseValue127 | ToolsCallResponseValue128 | ToolsCallResponseValue129 | ToolsCallResponseValue130 | ToolsCallResponseValue131 | ToolsCallResponseValue132 | ToolsCallResponseValue133 | ToolsCallResponseValue134 | ToolsCallResponseValue135 | ToolsCallResponseValue136 | ToolsCallResponseValue137 | ToolsCallResponseValue138 | ToolsCallResponseValue139 | ToolsCallResponseValue140 | ToolsCallResponseValue141 | ToolsCallResponseValue142 | ToolsCallResponseValue143 | ToolsCallResponseValue144 | ToolsCallResponseValue145 | ToolsCallResponseValue146 | ToolsCallResponseValue147 | ToolsCallResponseValue148 | ToolsCallResponseValue149 | ToolsCallResponseValue150 | ToolsCallResponseValue151 | ToolsCallResponseValue152 | ToolsCallResponseValue153 | ToolsCallResponseValue154 | ToolsCallResponseValue155 | ToolsCallResponseValue156 | ToolsCallResponseValue157 | ToolsCallResponseValue158 | ToolsCallResponseValue159 | ToolsCallResponseValue160 | ToolsCallResponseValue161 | ToolsCallResponseValue162 | ToolsCallResponseValue163 | ToolsCallResponseValue164 | ToolsCallResponseValue165 | ToolsCallResponseValue166 | ToolsCallResponseValue167 | ToolsCallResponseValue168 | ToolsCallResponseValue169 | ToolsCallResponseValue170 | ToolsCallResponseValue171 | ToolsCallResponseValue172 | ToolsCallResponseValue173 | ToolsCallResponseValue174 | ToolsCallResponseValue175 | ToolsCallResponseValue176 | ToolsCallResponseValue177 | ToolsCallResponseValue178 | ToolsCallResponseValue179 | ToolsCallResponseValue180 | ToolsCallResponseValue181 | ToolsCallResponseValue182 | ToolsCallResponseValue183 | ToolsCallResponseValue184 | ToolsCallResponseValue185 | ToolsCallResponseValue186 | ToolsCallResponseValue187 | ToolsCallResponseValue188 | ToolsCallResponseValue1890 | ToolsCallResponseValue1891 | ToolsCallResponseValue1892 | ToolsCallResponseValue1893 | ToolsCallResponseValue190 | ToolsCallResponseValue191 | ToolsCallResponseValue192 | ToolsCallResponseValue193 | ToolsCallResponseValue194 | ToolsCallResponseValue195 | ToolsCallResponseValue196 | ToolsCallResponseValue197 | ToolsCallResponseValue198 | ToolsCallResponseValue199 | ToolsCallResponseValue1100 | ToolsCallResponseValue1101 | ToolsCallResponseValue1102 | ToolsCallResponseValue1103 | ToolsCallResponseValue1104 | ToolsCallResponseValue1105 | ToolsCallResponseValue1106 | ToolsCallResponseValue1107 | ToolsCallResponseValue1108 | ToolsCallResponseValue1109 | ToolsCallResponseValue1110 | ToolsCallResponseValue1111 | ToolsCallResponseValue1112 | ToolsCallResponseValue1113 | ToolsCallResponseValue1114 | ToolsCallResponseValue1115 | ToolsCallResponseValue1116 | ToolsCallResponseValue1117 | ToolsCallResponseValue1118 | ToolsCallResponseValue11190 | ToolsCallResponseValue11191 | ToolsCallResponseValue11192 | ToolsCallResponseValue1120 | ToolsCallResponseValue1121 | ToolsCallResponseValue1122 | ToolsCallResponseValue1123 | ToolsCallResponseValue11240 | ToolsCallResponseValue11241 | ToolsCallResponseValue1125 | ToolsCallResponseValue1126 | ToolsCallResponseValue1127 | ToolsCallResponseValue1128 | ToolsCallResponseValue1129 | ToolsCallResponseValue1130 | ToolsCallResponseValue1131 | ToolsCallResponseValue1132 | ToolsCallResponseValue1133 | ToolsCallResponseValue1134 | ToolsCallResponseValue1135 | ToolsCallResponseValue1136 | ToolsCallResponseValue1137 | ToolsCallResponseValue1138 | ToolsCallResponseValue1139 | ToolsCallResponseValue1140 | ToolsCallResponseValue1141 | ToolsCallResponseValue1142 | ToolsCallResponseValue1143 | ToolsCallResponseValue1144 | ToolsCallResponseValue1145 | ToolsCallResponseValue1146 | ToolsCallResponseValue1147 | ToolsCallResponseValue1148 | ToolsCallResponseValue1149 | ToolsCallResponseValue1150 | ToolsCallResponseValue1151 | ToolsCallResponseValue1152 | ToolsCallResponseValue1153 | ToolsCallResponseValue11540 | null | ToolsCallResponseValue11541 | ToolsCallResponseValue1155 | ToolsCallResponseValue1156 | ToolsCallResponseValue1157 | ToolsCallResponseValue1158 | ToolsCallResponseValue1159 | ToolsCallResponseValue1160 | ToolsCallResponseValue11610 | ToolsCallResponseValue11611 | ToolsCallResponseValue1162 | ToolsCallResponseValue1163 | ToolsCallResponseValue1164 | ToolsCallResponseValue1165 | ToolsCallResponseValue1166 | ToolsCallResponseValue1167 | ToolsCallResponseValue1168 | ToolsCallResponseValue20 | ToolsCallResponseValue21 | ToolsCallResponseValue22 | ToolsCallResponseValue23 | ToolsCallResponseValue24 | ToolsCallResponseValue25 | ToolsCallResponseValue26 | ToolsCallResponseValue27 | ToolsCallResponseValue28 | ToolsCallResponseValue29 | ToolsCallResponseValue210 | ToolsCallResponseValue211 | ToolsCallResponseValue212 | ToolsCallResponseValue213 | ToolsCallResponseValue214 | ToolsCallResponseValue215 | ToolsCallResponseValue216 | ToolsCallResponseValue217 | ToolsCallResponseValue218 | ToolsCallResponseValue219 | ToolsCallResponseValue220 | ToolsCallResponseValue221 | ToolsCallResponseValue222 | ToolsCallResponseValue223 | ToolsCallResponseValue224 | ToolsCallResponseValue225 | ToolsCallResponseValue226 | ToolsCallResponseValue227 | ToolsCallResponseValue228 | ToolsCallResponseValue229 | ToolsCallResponseValue230 | ToolsCallResponseValue231 | ToolsCallResponseValue232 | ToolsCallResponseValue233 | ToolsCallResponseValue234 | ToolsCallResponseValue235 | ToolsCallResponseValue236 | ToolsCallResponseValue237 | ToolsCallResponseValue238 | ToolsCallResponseValue239 | ToolsCallResponseValue240 | ToolsCallResponseValue241 | ToolsCallResponseValue242 | ToolsCallResponseValue243 | ToolsCallResponseValue244 | ToolsCallResponseValue245 | ToolsCallResponseValue246 | ToolsCallResponseValue247 | ToolsCallResponseValue248 | ToolsCallResponseValue249 | ToolsCallResponseValue250 | ToolsCallResponseValue251 | ToolsCallResponseValue252 | ToolsCallResponseValue253 | ToolsCallResponseValue254 | ToolsCallResponseValue255 | ToolsCallResponseValue256 | ToolsCallResponseValue257 | ToolsCallResponseValue258 | ToolsCallResponseValue259 | ToolsCallResponseValue260 | ToolsCallResponseValue261 | ToolsCallResponseValue262 | ToolsCallResponseValue263 | ToolsCallResponseValue264 | ToolsCallResponseValue265 | ToolsCallResponseValue266 | ToolsCallResponseValue267 | ToolsCallResponseValue268 | ToolsCallResponseValue269 | ToolsCallResponseValue270 | ToolsCallResponseValue271 | ToolsCallResponseValue272 | ToolsCallResponseValue273 | ToolsCallResponseValue274 | ToolsCallResponseValue275 | ToolsCallResponseValue276 | ToolsCallResponseValue277 | ToolsCallResponseValue278 | ToolsCallResponseValue279 | ToolsCallResponseValue280 | ToolsCallResponseValue281 | ToolsCallResponseValue282 | ToolsCallResponseValue283 | ToolsCallResponseValue284 | ToolsCallResponseValue285 | ToolsCallResponseValue286 | ToolsCallResponseValue287 | ToolsCallResponseValue288 | ToolsCallResponseValue2890 | ToolsCallResponseValue2891 | ToolsCallResponseValue2892 | ToolsCallResponseValue2893 | ToolsCallResponseValue290 | ToolsCallResponseValue291 | ToolsCallResponseValue292 | ToolsCallResponseValue293 | ToolsCallResponseValue294 | ToolsCallResponseValue295 | ToolsCallResponseValue296 | ToolsCallResponseValue297 | ToolsCallResponseValue298 | ToolsCallResponseValue299 | ToolsCallResponseValue2100 | ToolsCallResponseValue2101 | ToolsCallResponseValue2102 | ToolsCallResponseValue2103 | ToolsCallResponseValue2104 | ToolsCallResponseValue2105 | ToolsCallResponseValue2106 | ToolsCallResponseValue2107 | ToolsCallResponseValue2108 | ToolsCallResponseValue2109 | ToolsCallResponseValue2110 | ToolsCallResponseValue2111 | ToolsCallResponseValue2112 | ToolsCallResponseValue2113 | ToolsCallResponseValue2114 | ToolsCallResponseValue2115 | ToolsCallResponseValue2116 | ToolsCallResponseValue2117 | ToolsCallResponseValue2118 | ToolsCallResponseValue21190 | ToolsCallResponseValue21191 | ToolsCallResponseValue21192 | ToolsCallResponseValue2120 | ToolsCallResponseValue2121 | ToolsCallResponseValue2122 | ToolsCallResponseValue2123 | ToolsCallResponseValue21240 | ToolsCallResponseValue21241 | ToolsCallResponseValue2125 | ToolsCallResponseValue2126 | ToolsCallResponseValue2127 | ToolsCallResponseValue2128 | ToolsCallResponseValue2129 | ToolsCallResponseValue2130 | ToolsCallResponseValue2131 | ToolsCallResponseValue2132 | ToolsCallResponseValue2133 | ToolsCallResponseValue2134 | ToolsCallResponseValue2135 | ToolsCallResponseValue2136 | ToolsCallResponseValue2137 | ToolsCallResponseValue2138 | ToolsCallResponseValue2139 | ToolsCallResponseValue2140 | ToolsCallResponseValue2141 | ToolsCallResponseValue2142 | ToolsCallResponseValue2143 | ToolsCallResponseValue2144 | ToolsCallResponseValue2145 | ToolsCallResponseValue2146 | ToolsCallResponseValue2147 | ToolsCallResponseValue2148 | ToolsCallResponseValue2149 | ToolsCallResponseValue2150 | ToolsCallResponseValue2151 | ToolsCallResponseValue2152 | ToolsCallResponseValue2153 | ToolsCallResponseValue21540 | null | ToolsCallResponseValue21541 | ToolsCallResponseValue2155 | ToolsCallResponseValue2156 | ToolsCallResponseValue2157 | ToolsCallResponseValue2158 | ToolsCallResponseValue2159 | ToolsCallResponseValue2160 | ToolsCallResponseValue21610 | ToolsCallResponseValue21611 | ToolsCallResponseValue2162 | ToolsCallResponseValue2163 | ToolsCallResponseValue2164 | ToolsCallResponseValue2165 | ToolsCallResponseValue2166 | ToolsCallResponseValue2167 | ToolsCallResponseValue2168;
+export type ToolsCallResponse = ToolsCallResponseValue00 | ToolsCallResponseValue01 | ToolsCallResponseValue02 | ToolsCallResponseValue03 | ToolsCallResponseValue04 | ToolsCallResponseValue05 | ToolsCallResponseValue06 | ToolsCallResponseValue07 | ToolsCallResponseValue08 | ToolsCallResponseValue09 | ToolsCallResponseValue010 | ToolsCallResponseValue011 | ToolsCallResponseValue012 | ToolsCallResponseValue013 | ToolsCallResponseValue014 | ToolsCallResponseValue015 | ToolsCallResponseValue016 | ToolsCallResponseValue017 | ToolsCallResponseValue018 | ToolsCallResponseValue019 | ToolsCallResponseValue020 | ToolsCallResponseValue021 | ToolsCallResponseValue022 | ToolsCallResponseValue023 | ToolsCallResponseValue024 | ToolsCallResponseValue025 | ToolsCallResponseValue026 | ToolsCallResponseValue027 | ToolsCallResponseValue028 | ToolsCallResponseValue029 | ToolsCallResponseValue030 | ToolsCallResponseValue031 | ToolsCallResponseValue032 | ToolsCallResponseValue033 | ToolsCallResponseValue034 | ToolsCallResponseValue035 | ToolsCallResponseValue036 | ToolsCallResponseValue037 | ToolsCallResponseValue038 | ToolsCallResponseValue039 | ToolsCallResponseValue040 | ToolsCallResponseValue041 | ToolsCallResponseValue042 | ToolsCallResponseValue043 | ToolsCallResponseValue044 | ToolsCallResponseValue045 | ToolsCallResponseValue046 | ToolsCallResponseValue047 | ToolsCallResponseValue048 | ToolsCallResponseValue049 | ToolsCallResponseValue050 | ToolsCallResponseValue051 | ToolsCallResponseValue052 | ToolsCallResponseValue053 | ToolsCallResponseValue054 | ToolsCallResponseValue055 | ToolsCallResponseValue056 | ToolsCallResponseValue057 | ToolsCallResponseValue058 | ToolsCallResponseValue059 | ToolsCallResponseValue060 | ToolsCallResponseValue061 | ToolsCallResponseValue062 | ToolsCallResponseValue063 | ToolsCallResponseValue064 | ToolsCallResponseValue065 | ToolsCallResponseValue066 | ToolsCallResponseValue067 | ToolsCallResponseValue068 | ToolsCallResponseValue069 | ToolsCallResponseValue070 | ToolsCallResponseValue071 | ToolsCallResponseValue072 | ToolsCallResponseValue073 | ToolsCallResponseValue074 | ToolsCallResponseValue075 | ToolsCallResponseValue076 | ToolsCallResponseValue077 | ToolsCallResponseValue078 | ToolsCallResponseValue079 | ToolsCallResponseValue080 | ToolsCallResponseValue081 | ToolsCallResponseValue082 | ToolsCallResponseValue083 | ToolsCallResponseValue084 | ToolsCallResponseValue085 | ToolsCallResponseValue086 | ToolsCallResponseValue087 | ToolsCallResponseValue088 | ToolsCallResponseValue0890 | ToolsCallResponseValue0891 | ToolsCallResponseValue0892 | ToolsCallResponseValue0893 | ToolsCallResponseValue090 | ToolsCallResponseValue091 | ToolsCallResponseValue092 | ToolsCallResponseValue093 | ToolsCallResponseValue094 | ToolsCallResponseValue095 | ToolsCallResponseValue096 | ToolsCallResponseValue097 | ToolsCallResponseValue098 | ToolsCallResponseValue099 | ToolsCallResponseValue0100 | ToolsCallResponseValue0101 | ToolsCallResponseValue0102 | ToolsCallResponseValue0103 | ToolsCallResponseValue0104 | ToolsCallResponseValue0105 | ToolsCallResponseValue0106 | ToolsCallResponseValue0107 | ToolsCallResponseValue0108 | ToolsCallResponseValue0109 | ToolsCallResponseValue0110 | ToolsCallResponseValue0111 | ToolsCallResponseValue0112 | ToolsCallResponseValue0113 | ToolsCallResponseValue0114 | ToolsCallResponseValue0115 | ToolsCallResponseValue0116 | ToolsCallResponseValue0117 | ToolsCallResponseValue0118 | ToolsCallResponseValue01190 | ToolsCallResponseValue01191 | ToolsCallResponseValue01192 | ToolsCallResponseValue0120 | ToolsCallResponseValue0121 | ToolsCallResponseValue0122 | ToolsCallResponseValue0123 | ToolsCallResponseValue01240 | ToolsCallResponseValue01241 | ToolsCallResponseValue0125 | ToolsCallResponseValue0126 | ToolsCallResponseValue0127 | ToolsCallResponseValue0128 | ToolsCallResponseValue0129 | ToolsCallResponseValue0130 | ToolsCallResponseValue0131 | ToolsCallResponseValue0132 | ToolsCallResponseValue0133 | ToolsCallResponseValue0134 | ToolsCallResponseValue0135 | ToolsCallResponseValue0136 | ToolsCallResponseValue0137 | ToolsCallResponseValue0138 | ToolsCallResponseValue0139 | ToolsCallResponseValue0140 | ToolsCallResponseValue0141 | ToolsCallResponseValue0142 | ToolsCallResponseValue0143 | ToolsCallResponseValue0144 | ToolsCallResponseValue0145 | ToolsCallResponseValue0146 | ToolsCallResponseValue0147 | ToolsCallResponseValue0148 | ToolsCallResponseValue0149 | ToolsCallResponseValue0150 | ToolsCallResponseValue0151 | ToolsCallResponseValue0152 | ToolsCallResponseValue0153 | ToolsCallResponseValue01540 | null | ToolsCallResponseValue01541 | ToolsCallResponseValue0155 | ToolsCallResponseValue0156 | ToolsCallResponseValue0157 | ToolsCallResponseValue0158 | ToolsCallResponseValue0159 | ToolsCallResponseValue0160 | ToolsCallResponseValue01610 | ToolsCallResponseValue01611 | ToolsCallResponseValue0162 | ToolsCallResponseValue0163 | ToolsCallResponseValue0164 | ToolsCallResponseValue0165 | ToolsCallResponseValue0166 | ToolsCallResponseValue0167 | ToolsCallResponseValue0168 | Record<string, unknown> | ToolsCallResponseValue10 | ToolsCallResponseValue11 | ToolsCallResponseValue12 | ToolsCallResponseValue13 | ToolsCallResponseValue14 | ToolsCallResponseValue15 | ToolsCallResponseValue16 | ToolsCallResponseValue17 | ToolsCallResponseValue18 | ToolsCallResponseValue19 | ToolsCallResponseValue110 | ToolsCallResponseValue111 | ToolsCallResponseValue112 | ToolsCallResponseValue113 | ToolsCallResponseValue114 | ToolsCallResponseValue115 | ToolsCallResponseValue116 | ToolsCallResponseValue117 | ToolsCallResponseValue118 | ToolsCallResponseValue119 | ToolsCallResponseValue120 | ToolsCallResponseValue121 | ToolsCallResponseValue122 | ToolsCallResponseValue123 | ToolsCallResponseValue124 | ToolsCallResponseValue125 | ToolsCallResponseValue126 | ToolsCallResponseValue127 | ToolsCallResponseValue128 | ToolsCallResponseValue129 | ToolsCallResponseValue130 | ToolsCallResponseValue131 | ToolsCallResponseValue132 | ToolsCallResponseValue133 | ToolsCallResponseValue134 | ToolsCallResponseValue135 | ToolsCallResponseValue136 | ToolsCallResponseValue137 | ToolsCallResponseValue138 | ToolsCallResponseValue139 | ToolsCallResponseValue140 | ToolsCallResponseValue141 | ToolsCallResponseValue142 | ToolsCallResponseValue143 | ToolsCallResponseValue144 | ToolsCallResponseValue145 | ToolsCallResponseValue146 | ToolsCallResponseValue147 | ToolsCallResponseValue148 | ToolsCallResponseValue149 | ToolsCallResponseValue150 | ToolsCallResponseValue151 | ToolsCallResponseValue152 | ToolsCallResponseValue153 | ToolsCallResponseValue154 | ToolsCallResponseValue155 | ToolsCallResponseValue156 | ToolsCallResponseValue157 | ToolsCallResponseValue158 | ToolsCallResponseValue159 | ToolsCallResponseValue160 | ToolsCallResponseValue161 | ToolsCallResponseValue162 | ToolsCallResponseValue163 | ToolsCallResponseValue164 | ToolsCallResponseValue165 | ToolsCallResponseValue166 | ToolsCallResponseValue167 | ToolsCallResponseValue168 | ToolsCallResponseValue169 | ToolsCallResponseValue170 | ToolsCallResponseValue171 | ToolsCallResponseValue172 | ToolsCallResponseValue173 | ToolsCallResponseValue174 | ToolsCallResponseValue175 | ToolsCallResponseValue176 | ToolsCallResponseValue177 | ToolsCallResponseValue178 | ToolsCallResponseValue179 | ToolsCallResponseValue180 | ToolsCallResponseValue181 | ToolsCallResponseValue182 | ToolsCallResponseValue183 | ToolsCallResponseValue184 | ToolsCallResponseValue185 | ToolsCallResponseValue186 | ToolsCallResponseValue187 | ToolsCallResponseValue188 | ToolsCallResponseValue1890 | ToolsCallResponseValue1891 | ToolsCallResponseValue1892 | ToolsCallResponseValue1893 | ToolsCallResponseValue190 | ToolsCallResponseValue191 | ToolsCallResponseValue192 | ToolsCallResponseValue193 | ToolsCallResponseValue194 | ToolsCallResponseValue195 | ToolsCallResponseValue196 | ToolsCallResponseValue197 | ToolsCallResponseValue198 | ToolsCallResponseValue199 | ToolsCallResponseValue1100 | ToolsCallResponseValue1101 | ToolsCallResponseValue1102 | ToolsCallResponseValue1103 | ToolsCallResponseValue1104 | ToolsCallResponseValue1105 | ToolsCallResponseValue1106 | ToolsCallResponseValue1107 | ToolsCallResponseValue1108 | ToolsCallResponseValue1109 | ToolsCallResponseValue1110 | ToolsCallResponseValue1111 | ToolsCallResponseValue1112 | ToolsCallResponseValue1113 | ToolsCallResponseValue1114 | ToolsCallResponseValue1115 | ToolsCallResponseValue1116 | ToolsCallResponseValue1117 | ToolsCallResponseValue1118 | ToolsCallResponseValue11190 | ToolsCallResponseValue11191 | ToolsCallResponseValue11192 | ToolsCallResponseValue1120 | ToolsCallResponseValue1121 | ToolsCallResponseValue1122 | ToolsCallResponseValue1123 | ToolsCallResponseValue11240 | ToolsCallResponseValue11241 | ToolsCallResponseValue1125 | ToolsCallResponseValue1126 | ToolsCallResponseValue1127 | ToolsCallResponseValue1128 | ToolsCallResponseValue1129 | ToolsCallResponseValue1130 | ToolsCallResponseValue1131 | ToolsCallResponseValue1132 | ToolsCallResponseValue1133 | ToolsCallResponseValue1134 | ToolsCallResponseValue1135 | ToolsCallResponseValue1136 | ToolsCallResponseValue1137 | ToolsCallResponseValue1138 | ToolsCallResponseValue1139 | ToolsCallResponseValue1140 | ToolsCallResponseValue1141 | ToolsCallResponseValue1142 | ToolsCallResponseValue1143 | ToolsCallResponseValue1144 | ToolsCallResponseValue1145 | ToolsCallResponseValue1146 | ToolsCallResponseValue1147 | ToolsCallResponseValue1148 | ToolsCallResponseValue1149 | ToolsCallResponseValue1150 | ToolsCallResponseValue1151 | ToolsCallResponseValue1152 | ToolsCallResponseValue1153 | ToolsCallResponseValue11540 | null | ToolsCallResponseValue11541 | ToolsCallResponseValue1155 | ToolsCallResponseValue1156 | ToolsCallResponseValue1157 | ToolsCallResponseValue1158 | ToolsCallResponseValue1159 | ToolsCallResponseValue1160 | ToolsCallResponseValue11610 | ToolsCallResponseValue11611 | ToolsCallResponseValue1162 | ToolsCallResponseValue1163 | ToolsCallResponseValue1164 | ToolsCallResponseValue1165 | ToolsCallResponseValue1166 | ToolsCallResponseValue1167 | ToolsCallResponseValue1168 | Record<string, unknown> | ToolsCallResponseValue20 | ToolsCallResponseValue21 | ToolsCallResponseValue22 | ToolsCallResponseValue23 | ToolsCallResponseValue24 | ToolsCallResponseValue25 | ToolsCallResponseValue26 | ToolsCallResponseValue27 | ToolsCallResponseValue28 | ToolsCallResponseValue29 | ToolsCallResponseValue210 | ToolsCallResponseValue211 | ToolsCallResponseValue212 | ToolsCallResponseValue213 | ToolsCallResponseValue214 | ToolsCallResponseValue215 | ToolsCallResponseValue216 | ToolsCallResponseValue217 | ToolsCallResponseValue218 | ToolsCallResponseValue219 | ToolsCallResponseValue220 | ToolsCallResponseValue221 | ToolsCallResponseValue222 | ToolsCallResponseValue223 | ToolsCallResponseValue224 | ToolsCallResponseValue225 | ToolsCallResponseValue226 | ToolsCallResponseValue227 | ToolsCallResponseValue228 | ToolsCallResponseValue229 | ToolsCallResponseValue230 | ToolsCallResponseValue231 | ToolsCallResponseValue232 | ToolsCallResponseValue233 | ToolsCallResponseValue234 | ToolsCallResponseValue235 | ToolsCallResponseValue236 | ToolsCallResponseValue237 | ToolsCallResponseValue238 | ToolsCallResponseValue239 | ToolsCallResponseValue240 | ToolsCallResponseValue241 | ToolsCallResponseValue242 | ToolsCallResponseValue243 | ToolsCallResponseValue244 | ToolsCallResponseValue245 | ToolsCallResponseValue246 | ToolsCallResponseValue247 | ToolsCallResponseValue248 | ToolsCallResponseValue249 | ToolsCallResponseValue250 | ToolsCallResponseValue251 | ToolsCallResponseValue252 | ToolsCallResponseValue253 | ToolsCallResponseValue254 | ToolsCallResponseValue255 | ToolsCallResponseValue256 | ToolsCallResponseValue257 | ToolsCallResponseValue258 | ToolsCallResponseValue259 | ToolsCallResponseValue260 | ToolsCallResponseValue261 | ToolsCallResponseValue262 | ToolsCallResponseValue263 | ToolsCallResponseValue264 | ToolsCallResponseValue265 | ToolsCallResponseValue266 | ToolsCallResponseValue267 | ToolsCallResponseValue268 | ToolsCallResponseValue269 | ToolsCallResponseValue270 | ToolsCallResponseValue271 | ToolsCallResponseValue272 | ToolsCallResponseValue273 | ToolsCallResponseValue274 | ToolsCallResponseValue275 | ToolsCallResponseValue276 | ToolsCallResponseValue277 | ToolsCallResponseValue278 | ToolsCallResponseValue279 | ToolsCallResponseValue280 | ToolsCallResponseValue281 | ToolsCallResponseValue282 | ToolsCallResponseValue283 | ToolsCallResponseValue284 | ToolsCallResponseValue285 | ToolsCallResponseValue286 | ToolsCallResponseValue287 | ToolsCallResponseValue288 | ToolsCallResponseValue2890 | ToolsCallResponseValue2891 | ToolsCallResponseValue2892 | ToolsCallResponseValue2893 | ToolsCallResponseValue290 | ToolsCallResponseValue291 | ToolsCallResponseValue292 | ToolsCallResponseValue293 | ToolsCallResponseValue294 | ToolsCallResponseValue295 | ToolsCallResponseValue296 | ToolsCallResponseValue297 | ToolsCallResponseValue298 | ToolsCallResponseValue299 | ToolsCallResponseValue2100 | ToolsCallResponseValue2101 | ToolsCallResponseValue2102 | ToolsCallResponseValue2103 | ToolsCallResponseValue2104 | ToolsCallResponseValue2105 | ToolsCallResponseValue2106 | ToolsCallResponseValue2107 | ToolsCallResponseValue2108 | ToolsCallResponseValue2109 | ToolsCallResponseValue2110 | ToolsCallResponseValue2111 | ToolsCallResponseValue2112 | ToolsCallResponseValue2113 | ToolsCallResponseValue2114 | ToolsCallResponseValue2115 | ToolsCallResponseValue2116 | ToolsCallResponseValue2117 | ToolsCallResponseValue2118 | ToolsCallResponseValue21190 | ToolsCallResponseValue21191 | ToolsCallResponseValue21192 | ToolsCallResponseValue2120 | ToolsCallResponseValue2121 | ToolsCallResponseValue2122 | ToolsCallResponseValue2123 | ToolsCallResponseValue21240 | ToolsCallResponseValue21241 | ToolsCallResponseValue2125 | ToolsCallResponseValue2126 | ToolsCallResponseValue2127 | ToolsCallResponseValue2128 | ToolsCallResponseValue2129 | ToolsCallResponseValue2130 | ToolsCallResponseValue2131 | ToolsCallResponseValue2132 | ToolsCallResponseValue2133 | ToolsCallResponseValue2134 | ToolsCallResponseValue2135 | ToolsCallResponseValue2136 | ToolsCallResponseValue2137 | ToolsCallResponseValue2138 | ToolsCallResponseValue2139 | ToolsCallResponseValue2140 | ToolsCallResponseValue2141 | ToolsCallResponseValue2142 | ToolsCallResponseValue2143 | ToolsCallResponseValue2144 | ToolsCallResponseValue2145 | ToolsCallResponseValue2146 | ToolsCallResponseValue2147 | ToolsCallResponseValue2148 | ToolsCallResponseValue2149 | ToolsCallResponseValue2150 | ToolsCallResponseValue2151 | ToolsCallResponseValue2152 | ToolsCallResponseValue2153 | ToolsCallResponseValue21540 | null | ToolsCallResponseValue21541 | ToolsCallResponseValue2155 | ToolsCallResponseValue2156 | ToolsCallResponseValue2157 | ToolsCallResponseValue2158 | ToolsCallResponseValue2159 | ToolsCallResponseValue2160 | ToolsCallResponseValue21610 | ToolsCallResponseValue21611 | ToolsCallResponseValue2162 | ToolsCallResponseValue2163 | ToolsCallResponseValue2164 | ToolsCallResponseValue2165 | ToolsCallResponseValue2166 | ToolsCallResponseValue2167 | ToolsCallResponseValue2168 | Record<string, unknown>;
 
 export type ToolsListParamsQuery = {
   "names"?: string;

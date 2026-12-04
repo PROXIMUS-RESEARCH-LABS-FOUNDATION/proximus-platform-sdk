@@ -93,9 +93,18 @@ class ModelsService:
 class MonitoringService:
     def __init__(self, client: "Client"):
         self._client = client
+    def configuration(self, params: T.MonitorConfigurationParams, **options) -> T.MonitorConfigurationResponse:
+        """Read monitoring policy and detector capabilities for a linked integration."""
+        return self._client.request('monitor_configuration', params, **options)
+    def evaluate(self, params: T.MonitorEvaluateParams, **options) -> T.MonitorEvaluateResponse:
+        """Inspect a request before application execution. Returns an observation, block or challenge decision."""
+        return self._client.request('monitor_evaluate', params, **options)
     def event(self, params: T.MonitorEventParams, **options) -> T.MonitorEventResponse:
         """Submit an integration event."""
         return self._client.request('monitor_event', params, **options)
+    def traffic(self, params: T.MonitorTrafficParams, **options) -> T.MonitorTrafficResponse:
+        """Record 1-25 traffic events. Inspect each receipt for retryable failures."""
+        return self._client.request('monitor_traffic', params, **options)
 class PolicyService:
     def __init__(self, client: "Client"):
         self._client = client

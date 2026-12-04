@@ -39,7 +39,10 @@ func (c *Client) Models() ModelsService { return ModelsService{c} }
 func (s ModelsService) Get(ctx context.Context, params ModelGetParams) (ModelGetResponse, error) { var result ModelGetResponse; err := s.client.request(ctx, "model_get", params, &result); return result, err }
 type MonitoringService struct { client *Client }
 func (c *Client) Monitoring() MonitoringService { return MonitoringService{c} }
+func (s MonitoringService) Configuration(ctx context.Context, params MonitorConfigurationParams) (MonitorConfigurationResponse, error) { var result MonitorConfigurationResponse; err := s.client.request(ctx, "monitor_configuration", params, &result); return result, err }
+func (s MonitoringService) Evaluate(ctx context.Context, params MonitorEvaluateParams) (MonitorEvaluateResponse, error) { var result MonitorEvaluateResponse; err := s.client.request(ctx, "monitor_evaluate", params, &result); return result, err }
 func (s MonitoringService) Event(ctx context.Context, params MonitorEventParams) (MonitorEventResponse, error) { var result MonitorEventResponse; err := s.client.request(ctx, "monitor_event", params, &result); return result, err }
+func (s MonitoringService) Traffic(ctx context.Context, params MonitorTrafficParams) (MonitorTrafficResponse, error) { var result MonitorTrafficResponse; err := s.client.request(ctx, "monitor_traffic", params, &result); return result, err }
 type PolicyService struct { client *Client }
 func (c *Client) Policy() PolicyService { return PolicyService{c} }
 func (s PolicyService) Evaluate(ctx context.Context, params PolicyEvaluateParams) (PolicyEvaluateResponse, error) { var result PolicyEvaluateResponse; err := s.client.request(ctx, "policy_evaluate", params, &result); return result, err }

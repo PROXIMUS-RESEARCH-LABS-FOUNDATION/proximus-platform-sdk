@@ -53,7 +53,10 @@ impl ModelsService<'_> {
 pub struct MonitoringService<'a> { client: &'a Client }
 impl Client { pub fn monitoring(&self) -> MonitoringService<'_> { MonitoringService { client: self } } }
 impl MonitoringService<'_> {
+    pub fn configuration(&self, params: &MonitorConfigurationParams) -> Result<MonitorConfigurationResponse, Error> { self.client.request("monitor_configuration", params) }
+    pub fn evaluate(&self, params: &MonitorEvaluateParams) -> Result<MonitorEvaluateResponse, Error> { self.client.request("monitor_evaluate", params) }
     pub fn event(&self, params: &MonitorEventParams) -> Result<MonitorEventResponse, Error> { self.client.request("monitor_event", params) }
+    pub fn traffic(&self, params: &MonitorTrafficParams) -> Result<MonitorTrafficResponse, Error> { self.client.request("monitor_traffic", params) }
 }
 pub struct PolicyService<'a> { client: &'a Client }
 impl Client { pub fn policy(&self) -> PolicyService<'_> { PolicyService { client: self } } }

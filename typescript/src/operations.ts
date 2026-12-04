@@ -174,8 +174,26 @@ export const operations = {
     "mode": "json",
     "idempotency_max": 120
   },
+  "monitor_configuration": {
+    "path": "/v1/integrations/{id}/monitoring",
+    "method": "GET",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "monitor_evaluate": {
+    "path": "/v1/integrations/{id}/traffic/evaluate",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
   "monitor_event": {
     "path": "/v1/integrations/{id}/events",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "monitor_traffic": {
+    "path": "/v1/integrations/{id}/traffic",
     "method": "POST",
     "mode": "json",
     "idempotency_max": 120
