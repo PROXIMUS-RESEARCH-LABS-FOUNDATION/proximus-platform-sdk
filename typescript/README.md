@@ -5,7 +5,7 @@ Connect your application to PROXIMUS chat, agents, security reviews, Blackout, M
 ## Install
 
 ```sh
-npm install @proximuslabs/platform@0.1.0-alpha.6
+npm install @proximuslabs/platform@0.1.0-alpha.7
 ```
 
 ## Get started

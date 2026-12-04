@@ -1266,7 +1266,115 @@ pub struct MonitorConfigurationParams {
     pub id: String,
 }
 
-pub type MonitorConfigurationResponse = std::collections::BTreeMap<String, serde_json::Value>;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponsePolicyActionsItem {
+    #[serde(rename = "model_id")]
+    pub model_id: String,
+    #[serde(rename = "action")]
+    pub action: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponsePolicy {
+    #[serde(rename = "mode", default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+    #[serde(rename = "create_cases", default, skip_serializing_if = "Option::is_none")]
+    pub create_cases: Option<bool>,
+    #[serde(rename = "actions", default, skip_serializing_if = "Option::is_none")]
+    pub actions: Option<Vec<MonitorConfigurationResponsePolicyActionsItem>>,
+    #[serde(rename = "request_limit_per_minute", default, skip_serializing_if = "Option::is_none")]
+    pub request_limit_per_minute: Option<i64>,
+    #[serde(rename = "authentication_failures_per_five_minutes", default, skip_serializing_if = "Option::is_none")]
+    pub authentication_failures_per_five_minutes: Option<i64>,
+    #[serde(rename = "probing_failures_per_five_minutes", default, skip_serializing_if = "Option::is_none")]
+    pub probing_failures_per_five_minutes: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponseAccess {
+    #[serde(rename = "period_id")]
+    pub period_id: String,
+    #[serde(rename = "starts_at")]
+    pub starts_at: String,
+    #[serde(rename = "ends_at")]
+    pub ends_at: String,
+    #[serde(rename = "request_limit")]
+    pub request_limit: i64,
+    #[serde(rename = "plan")]
+    pub plan: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponseCapabilitiesLimits {
+    #[serde(rename = "events_per_batch")]
+    pub events_per_batch: i64,
+    #[serde(rename = "body_bytes")]
+    pub body_bytes: i64,
+    #[serde(rename = "event_age_hours")]
+    pub event_age_hours: i64,
+    #[serde(rename = "raw_log_retention_days")]
+    pub raw_log_retention_days: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponseCapabilitiesBehaviorModels {
+    #[serde(rename = "status")]
+    pub status: String,
+    #[serde(rename = "active")]
+    pub active: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponseCapabilitiesEnforcement {
+    #[serde(rename = "owner")]
+    pub owner: String,
+    #[serde(rename = "default_mode")]
+    pub default_mode: String,
+    #[serde(rename = "actions")]
+    pub actions: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponseCapabilities {
+    #[serde(rename = "version")]
+    pub version: String,
+    #[serde(rename = "catalog_version")]
+    pub catalog_version: String,
+    #[serde(rename = "detector_version")]
+    pub detector_version: String,
+    #[serde(rename = "model_ids")]
+    pub model_ids: Vec<String>,
+    #[serde(rename = "limits")]
+    pub limits: MonitorConfigurationResponseCapabilitiesLimits,
+    #[serde(rename = "inspection")]
+    pub inspection: Vec<String>,
+    #[serde(rename = "behavior_models")]
+    pub behavior_models: MonitorConfigurationResponseCapabilitiesBehaviorModels,
+    #[serde(rename = "enforcement")]
+    pub enforcement: MonitorConfigurationResponseCapabilitiesEnforcement,
+    #[serde(rename = "processing", default, skip_serializing_if = "Option::is_none")]
+    pub processing: Option<String>,
+    #[serde(rename = "key_revocation_cache_seconds", default, skip_serializing_if = "Option::is_none")]
+    pub key_revocation_cache_seconds: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorConfigurationResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "integration_id")]
+    pub integration_id: String,
+    #[serde(rename = "environment")]
+    pub environment: String,
+    #[serde(rename = "revision")]
+    pub revision: i64,
+    #[serde(rename = "policy")]
+    pub policy: MonitorConfigurationResponsePolicy,
+    #[serde(rename = "access")]
+    pub access: Option<MonitorConfigurationResponseAccess>,
+    #[serde(rename = "capabilities")]
+    pub capabilities: MonitorConfigurationResponseCapabilities,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MonitorEvaluateParamsBodyInputsItem {
@@ -1378,7 +1486,101 @@ pub struct MonitorEvaluateParams {
     pub body: MonitorEvaluateParamsBody,
 }
 
-pub type MonitorEvaluateResponse = std::collections::BTreeMap<String, serde_json::Value>;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateResponseDetectionsItemEvidence {
+    #[serde(rename = "field", default, skip_serializing_if = "Option::is_none")]
+    pub field: Option<String>,
+    #[serde(rename = "signal", default, skip_serializing_if = "Option::is_none")]
+    pub signal: Option<String>,
+    #[serde(rename = "count", default, skip_serializing_if = "Option::is_none")]
+    pub count: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateResponseDetectionsItemExplanation {
+    #[serde(rename = "title")]
+    pub title: String,
+    #[serde(rename = "summary")]
+    pub summary: String,
+    #[serde(rename = "evidence")]
+    pub evidence: String,
+    #[serde(rename = "impact")]
+    pub impact: String,
+    #[serde(rename = "severity_reason")]
+    pub severity_reason: String,
+    #[serde(rename = "remediation")]
+    pub remediation: Vec<String>,
+    #[serde(rename = "verification")]
+    pub verification: Vec<String>,
+    #[serde(rename = "limitation")]
+    pub limitation: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateResponseDetectionsItem {
+    #[serde(rename = "model_id")]
+    pub model_id: String,
+    #[serde(rename = "detector_id")]
+    pub detector_id: String,
+    #[serde(rename = "detector_version")]
+    pub detector_version: i64,
+    #[serde(rename = "severity")]
+    pub severity: String,
+    #[serde(rename = "confidence")]
+    pub confidence: String,
+    #[serde(rename = "evidence")]
+    pub evidence: MonitorEvaluateResponseDetectionsItemEvidence,
+    #[serde(rename = "stage")]
+    pub stage: String,
+    #[serde(rename = "explanation")]
+    pub explanation: MonitorEvaluateResponseDetectionsItemExplanation,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateResponseCoverage {
+    #[serde(rename = "inspection")]
+    pub inspection: String,
+    #[serde(rename = "window_evaluated")]
+    pub window_evaluated: bool,
+    #[serde(rename = "window_complete")]
+    pub window_complete: bool,
+    #[serde(rename = "behavior_models")]
+    pub behavior_models: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorEvaluateResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "status")]
+    pub status: f64,
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "event_id")]
+    pub event_id: String,
+    #[serde(rename = "request_id")]
+    pub request_id: String,
+    #[serde(rename = "environment")]
+    pub environment: String,
+    #[serde(rename = "action")]
+    pub action: String,
+    #[serde(rename = "mode")]
+    pub mode: String,
+    #[serde(rename = "detections")]
+    pub detections: Vec<MonitorEvaluateResponseDetectionsItem>,
+    #[serde(rename = "catalog_version")]
+    pub catalog_version: String,
+    #[serde(rename = "detector_version")]
+    pub detector_version: String,
+    #[serde(rename = "policy_revision")]
+    pub policy_revision: i64,
+    #[serde(rename = "received_at")]
+    pub received_at: String,
+    #[serde(rename = "replayed")]
+    pub replayed: bool,
+    #[serde(rename = "coverage")]
+    pub coverage: MonitorEvaluateResponseCoverage,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MonitorEventParamsBody {
@@ -1520,7 +1722,13 @@ pub struct MonitorTrafficParams {
     pub body: MonitorTrafficParamsBody,
 }
 
-pub type MonitorTrafficResponse = std::collections::BTreeMap<String, serde_json::Value>;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorTrafficResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "receipts")]
+    pub receipts: Vec<serde_json::Value>,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PolicyEvaluateParamsBodyProtection {

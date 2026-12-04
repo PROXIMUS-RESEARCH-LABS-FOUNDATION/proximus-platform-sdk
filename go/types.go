@@ -747,7 +747,68 @@ type MonitorConfigurationParams struct {
     Id string `json:"id"`
 }
 
-type MonitorConfigurationResponse = map[string]json.RawMessage
+type MonitorConfigurationResponsePolicyActionsItem struct {
+    ModelId string `json:"model_id"`
+    Action string `json:"action"`
+}
+
+type MonitorConfigurationResponsePolicy struct {
+    Mode *string `json:"mode,omitempty"`
+    CreateCases *bool `json:"create_cases,omitempty"`
+    Actions []MonitorConfigurationResponsePolicyActionsItem `json:"actions,omitempty"`
+    RequestLimitPerMinute *int64 `json:"request_limit_per_minute,omitempty"`
+    AuthenticationFailuresPerFiveMinutes *int64 `json:"authentication_failures_per_five_minutes,omitempty"`
+    ProbingFailuresPerFiveMinutes *int64 `json:"probing_failures_per_five_minutes,omitempty"`
+}
+
+type MonitorConfigurationResponseAccess struct {
+    PeriodId string `json:"period_id"`
+    StartsAt string `json:"starts_at"`
+    EndsAt string `json:"ends_at"`
+    RequestLimit int64 `json:"request_limit"`
+    Plan string `json:"plan"`
+}
+
+type MonitorConfigurationResponseCapabilitiesLimits struct {
+    EventsPerBatch int64 `json:"events_per_batch"`
+    BodyBytes int64 `json:"body_bytes"`
+    EventAgeHours int64 `json:"event_age_hours"`
+    RawLogRetentionDays int64 `json:"raw_log_retention_days"`
+}
+
+type MonitorConfigurationResponseCapabilitiesBehaviorModels struct {
+    Status string `json:"status"`
+    Active []string `json:"active"`
+}
+
+type MonitorConfigurationResponseCapabilitiesEnforcement struct {
+    Owner string `json:"owner"`
+    DefaultMode string `json:"default_mode"`
+    Actions []string `json:"actions"`
+}
+
+type MonitorConfigurationResponseCapabilities struct {
+    Version string `json:"version"`
+    CatalogVersion string `json:"catalog_version"`
+    DetectorVersion string `json:"detector_version"`
+    ModelIds []string `json:"model_ids"`
+    Limits MonitorConfigurationResponseCapabilitiesLimits `json:"limits"`
+    Inspection []string `json:"inspection"`
+    BehaviorModels MonitorConfigurationResponseCapabilitiesBehaviorModels `json:"behavior_models"`
+    Enforcement MonitorConfigurationResponseCapabilitiesEnforcement `json:"enforcement"`
+    Processing *string `json:"processing,omitempty"`
+    KeyRevocationCacheSeconds *int64 `json:"key_revocation_cache_seconds,omitempty"`
+}
+
+type MonitorConfigurationResponse struct {
+    Ok bool `json:"ok"`
+    IntegrationId string `json:"integration_id"`
+    Environment string `json:"environment"`
+    Revision int64 `json:"revision"`
+    Policy MonitorConfigurationResponsePolicy `json:"policy"`
+    Access *MonitorConfigurationResponseAccess `json:"access"`
+    Capabilities MonitorConfigurationResponseCapabilities `json:"capabilities"`
+}
 
 type MonitorEvaluateParamsBodyInputsItem struct {
     Field string `json:"field"`
@@ -809,7 +870,58 @@ type MonitorEvaluateParams struct {
     Body MonitorEvaluateParamsBody `json:"body"`
 }
 
-type MonitorEvaluateResponse = map[string]json.RawMessage
+type MonitorEvaluateResponseDetectionsItemEvidence struct {
+    Field *string `json:"field,omitempty"`
+    Signal *string `json:"signal,omitempty"`
+    Count *int64 `json:"count,omitempty"`
+}
+
+type MonitorEvaluateResponseDetectionsItemExplanation struct {
+    Title string `json:"title"`
+    Summary string `json:"summary"`
+    Evidence string `json:"evidence"`
+    Impact string `json:"impact"`
+    SeverityReason string `json:"severity_reason"`
+    Remediation []string `json:"remediation"`
+    Verification []string `json:"verification"`
+    Limitation string `json:"limitation"`
+}
+
+type MonitorEvaluateResponseDetectionsItem struct {
+    ModelId string `json:"model_id"`
+    DetectorId string `json:"detector_id"`
+    DetectorVersion int64 `json:"detector_version"`
+    Severity string `json:"severity"`
+    Confidence string `json:"confidence"`
+    Evidence MonitorEvaluateResponseDetectionsItemEvidence `json:"evidence"`
+    Stage string `json:"stage"`
+    Explanation MonitorEvaluateResponseDetectionsItemExplanation `json:"explanation"`
+}
+
+type MonitorEvaluateResponseCoverage struct {
+    Inspection string `json:"inspection"`
+    WindowEvaluated bool `json:"window_evaluated"`
+    WindowComplete bool `json:"window_complete"`
+    BehaviorModels string `json:"behavior_models"`
+}
+
+type MonitorEvaluateResponse struct {
+    Ok bool `json:"ok"`
+    Status float64 `json:"status"`
+    Id string `json:"id"`
+    EventId string `json:"event_id"`
+    RequestId string `json:"request_id"`
+    Environment string `json:"environment"`
+    Action string `json:"action"`
+    Mode string `json:"mode"`
+    Detections []MonitorEvaluateResponseDetectionsItem `json:"detections"`
+    CatalogVersion string `json:"catalog_version"`
+    DetectorVersion string `json:"detector_version"`
+    PolicyRevision int64 `json:"policy_revision"`
+    ReceivedAt string `json:"received_at"`
+    Replayed bool `json:"replayed"`
+    Coverage MonitorEvaluateResponseCoverage `json:"coverage"`
+}
 
 type MonitorEventParamsBody struct {
     EventId string `json:"event_id"`
@@ -890,7 +1002,10 @@ type MonitorTrafficParams struct {
     Body MonitorTrafficParamsBody `json:"body"`
 }
 
-type MonitorTrafficResponse = map[string]json.RawMessage
+type MonitorTrafficResponse struct {
+    Ok bool `json:"ok"`
+    Receipts []json.RawMessage `json:"receipts"`
+}
 
 type PolicyEvaluateParamsBodyProtection struct {
     ExpectedEnvironment string `json:"expected_environment"`

@@ -1,6 +1,6 @@
 {
   "name": "@proximuslabs/platform",
-  "version": "0.1.0-alpha.6",
+  "version": "0.1.0-alpha.7",
   "description": "PROXIMUS platform API client for chat, agents and security testing",
   "type": "module",
   "main": "dist/index.js",
