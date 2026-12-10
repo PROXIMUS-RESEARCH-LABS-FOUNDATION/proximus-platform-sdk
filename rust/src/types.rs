@@ -499,6 +499,18 @@ pub struct ChatCompleteParams {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatCompleteResponseContext {
+    #[serde(rename = "compacted", default, skip_serializing_if = "Option::is_none")]
+    pub compacted: Option<bool>,
+    #[serde(rename = "original_messages", default, skip_serializing_if = "Option::is_none")]
+    pub original_messages: Option<i64>,
+    #[serde(rename = "retained", default, skip_serializing_if = "Option::is_none")]
+    pub retained: Option<bool>,
+    #[serde(rename = "read_url", default, skip_serializing_if = "Option::is_none")]
+    pub read_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatCompleteResponseUsage {
     #[serde(rename = "prompt_tokens", default, skip_serializing_if = "Option::is_none")]
     pub prompt_tokens: Option<i64>,
@@ -530,6 +542,8 @@ pub struct ChatCompleteResponseChoicesItem {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatCompleteResponse {
+    #[serde(rename = "context", default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<ChatCompleteResponseContext>,
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "object")]
@@ -545,9 +559,53 @@ pub struct ChatCompleteResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatCompletionContextParamsQuery {
+    #[serde(rename = "message")]
+    pub message: i64,
+    #[serde(rename = "offset", default, skip_serializing_if = "Option::is_none")]
+    pub offset: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatCompletionContextParams {
+    #[serde(rename = "completion_id")]
+    pub completion_id: String,
+    #[serde(rename = "query")]
+    pub query: ChatCompletionContextParamsQuery,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatCompletionContextResponse {
+    #[serde(rename = "message")]
+    pub message: i64,
+    #[serde(rename = "offset")]
+    pub offset: i64,
+    #[serde(rename = "content")]
+    pub content: String,
+    #[serde(rename = "total_characters")]
+    pub total_characters: i64,
+    #[serde(rename = "next_offset")]
+    pub next_offset: Option<i64>,
+    #[serde(rename = "format", default, skip_serializing_if = "Option::is_none")]
+    pub format: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatCompletionGetParams {
     #[serde(rename = "completion_id")]
     pub completion_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatCompletionGetResponseContext {
+    #[serde(rename = "compacted", default, skip_serializing_if = "Option::is_none")]
+    pub compacted: Option<bool>,
+    #[serde(rename = "original_messages", default, skip_serializing_if = "Option::is_none")]
+    pub original_messages: Option<i64>,
+    #[serde(rename = "retained", default, skip_serializing_if = "Option::is_none")]
+    pub retained: Option<bool>,
+    #[serde(rename = "read_url", default, skip_serializing_if = "Option::is_none")]
+    pub read_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -582,6 +640,8 @@ pub struct ChatCompletionGetResponseChoicesItem {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatCompletionGetResponse {
+    #[serde(rename = "context", default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<ChatCompletionGetResponseContext>,
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "object")]
@@ -881,6 +941,30 @@ pub struct ChatTaskGetParams {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatTaskGetResponseErrorReport {
+    #[serde(rename = "code", default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(rename = "stage", default, skip_serializing_if = "Option::is_none")]
+    pub stage: Option<String>,
+    #[serde(rename = "reply_id", default, skip_serializing_if = "Option::is_none")]
+    pub reply_id: Option<String>,
+    #[serde(rename = "conversation_id", default, skip_serializing_if = "Option::is_none")]
+    pub conversation_id: Option<String>,
+    #[serde(rename = "retryable", default, skip_serializing_if = "Option::is_none")]
+    pub retryable: Option<bool>,
+    #[serde(rename = "retry_action", default, skip_serializing_if = "Option::is_none")]
+    pub retry_action: Option<String>,
+    #[serde(rename = "round", default, skip_serializing_if = "Option::is_none")]
+    pub round: Option<i64>,
+    #[serde(rename = "created_at", default, skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<String>,
+    #[serde(rename = "updated_at", default, skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatTaskGetResponseOutcome {
     #[serde(rename = "version")]
     pub version: f64,
@@ -906,6 +990,8 @@ pub struct ChatTaskGetResponseInputRequest {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatTaskGetResponse {
+    #[serde(rename = "error_report", default, skip_serializing_if = "Option::is_none")]
+    pub error_report: Option<ChatTaskGetResponseErrorReport>,
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "state")]
@@ -922,6 +1008,94 @@ pub struct ChatTaskGetResponse {
     pub error: Option<String>,
     #[serde(rename = "input_request", default, skip_serializing_if = "Option::is_none")]
     pub input_request: Option<ChatTaskGetResponseInputRequest>,
+    #[serde(rename = "waiting_for_resources", default, skip_serializing_if = "Option::is_none")]
+    pub waiting_for_resources: Option<bool>,
+    #[serde(rename = "plan", default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<serde_json::Value>,
+    #[serde(rename = "resources", default, skip_serializing_if = "Option::is_none")]
+    pub resources: Option<Vec<std::collections::BTreeMap<String, serde_json::Value>>>,
+    #[serde(rename = "execution", default, skip_serializing_if = "Option::is_none")]
+    pub execution: Option<serde_json::Value>,
+    #[serde(rename = "next_actions", default, skip_serializing_if = "Option::is_none")]
+    pub next_actions: Option<Vec<serde_json::Value>>,
+    #[serde(rename = "usage", default, skip_serializing_if = "Option::is_none")]
+    pub usage: Option<std::collections::BTreeMap<String, serde_json::Value>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatTaskResumeParams {
+    #[serde(rename = "id")]
+    pub id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatTaskResumeResponseErrorReport {
+    #[serde(rename = "code", default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(rename = "stage", default, skip_serializing_if = "Option::is_none")]
+    pub stage: Option<String>,
+    #[serde(rename = "reply_id", default, skip_serializing_if = "Option::is_none")]
+    pub reply_id: Option<String>,
+    #[serde(rename = "conversation_id", default, skip_serializing_if = "Option::is_none")]
+    pub conversation_id: Option<String>,
+    #[serde(rename = "retryable", default, skip_serializing_if = "Option::is_none")]
+    pub retryable: Option<bool>,
+    #[serde(rename = "retry_action", default, skip_serializing_if = "Option::is_none")]
+    pub retry_action: Option<String>,
+    #[serde(rename = "round", default, skip_serializing_if = "Option::is_none")]
+    pub round: Option<i64>,
+    #[serde(rename = "created_at", default, skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<String>,
+    #[serde(rename = "updated_at", default, skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatTaskResumeResponseOutcome {
+    #[serde(rename = "version")]
+    pub version: f64,
+    #[serde(rename = "status")]
+    pub status: String,
+    #[serde(rename = "reason", default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(rename = "remaining")]
+    pub remaining: Vec<String>,
+    #[serde(rename = "evidence")]
+    pub evidence: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatTaskResumeResponseInputRequest {
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(rename = "question", default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
+    #[serde(rename = "options", default, skip_serializing_if = "Option::is_none")]
+    pub options: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatTaskResumeResponse {
+    #[serde(rename = "error_report", default, skip_serializing_if = "Option::is_none")]
+    pub error_report: Option<ChatTaskResumeResponseErrorReport>,
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "state")]
+    pub state: String,
+    #[serde(rename = "settled")]
+    pub settled: bool,
+    #[serde(rename = "outcome", default, skip_serializing_if = "Option::is_none")]
+    pub outcome: Option<ChatTaskResumeResponseOutcome>,
+    #[serde(rename = "runtime", default, skip_serializing_if = "Option::is_none")]
+    pub runtime: Option<String>,
+    #[serde(rename = "output")]
+    pub output: String,
+    #[serde(rename = "error", default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    #[serde(rename = "input_request", default, skip_serializing_if = "Option::is_none")]
+    pub input_request: Option<ChatTaskResumeResponseInputRequest>,
     #[serde(rename = "waiting_for_resources", default, skip_serializing_if = "Option::is_none")]
     pub waiting_for_resources: Option<bool>,
     #[serde(rename = "plan", default, skip_serializing_if = "Option::is_none")]
@@ -1019,6 +1193,30 @@ pub struct ChatTaskStartParams {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatTaskStartResponseErrorReport {
+    #[serde(rename = "code", default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(rename = "stage", default, skip_serializing_if = "Option::is_none")]
+    pub stage: Option<String>,
+    #[serde(rename = "reply_id", default, skip_serializing_if = "Option::is_none")]
+    pub reply_id: Option<String>,
+    #[serde(rename = "conversation_id", default, skip_serializing_if = "Option::is_none")]
+    pub conversation_id: Option<String>,
+    #[serde(rename = "retryable", default, skip_serializing_if = "Option::is_none")]
+    pub retryable: Option<bool>,
+    #[serde(rename = "retry_action", default, skip_serializing_if = "Option::is_none")]
+    pub retry_action: Option<String>,
+    #[serde(rename = "round", default, skip_serializing_if = "Option::is_none")]
+    pub round: Option<i64>,
+    #[serde(rename = "created_at", default, skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<String>,
+    #[serde(rename = "updated_at", default, skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatTaskStartResponseOutcome {
     #[serde(rename = "version")]
     pub version: f64,
@@ -1044,6 +1242,8 @@ pub struct ChatTaskStartResponseInputRequest {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatTaskStartResponse {
+    #[serde(rename = "error_report", default, skip_serializing_if = "Option::is_none")]
+    pub error_report: Option<ChatTaskStartResponseErrorReport>,
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "state")]
@@ -5486,10 +5686,356 @@ pub struct WebSessionResponse {
     pub credits_used: f64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAgentProfileParamsBodyBilling {
+    #[serde(rename = "kind")]
+    pub kind: String,
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "email")]
+    pub email: String,
+    #[serde(rename = "country")]
+    pub country: String,
+    #[serde(rename = "line1", default, skip_serializing_if = "Option::is_none")]
+    pub line1: Option<String>,
+    #[serde(rename = "city", default, skip_serializing_if = "Option::is_none")]
+    pub city: Option<String>,
+    #[serde(rename = "postal_code", default, skip_serializing_if = "Option::is_none")]
+    pub postal_code: Option<String>,
+    #[serde(rename = "state", default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    #[serde(rename = "tax_id", default, skip_serializing_if = "Option::is_none")]
+    pub tax_id: Option<String>,
+    #[serde(rename = "country_confirmed", default, skip_serializing_if = "Option::is_none")]
+    pub country_confirmed: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAgentProfileParamsBody {
+    #[serde(rename = "billing")]
+    pub billing: WorkspaceBillingAgentProfileParamsBodyBilling,
+    #[serde(rename = "terms_version")]
+    pub terms_version: String,
+    #[serde(rename = "consent")]
+    pub consent: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAgentProfileParams {
+    #[serde(rename = "body")]
+    pub body: WorkspaceBillingAgentProfileParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAgentProfileResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAuthorizationActionParamsBody {
+    #[serde(rename = "request_id")]
+    pub request_id: String,
+    #[serde(rename = "version")]
+    pub version: i64,
+    #[serde(rename = "action")]
+    pub action: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAuthorizationActionParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: WorkspaceBillingAuthorizationActionParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAuthorizationActionResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAuthorizeParamsBodyBilling {
+    #[serde(rename = "kind")]
+    pub kind: String,
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "email")]
+    pub email: String,
+    #[serde(rename = "country")]
+    pub country: String,
+    #[serde(rename = "line1", default, skip_serializing_if = "Option::is_none")]
+    pub line1: Option<String>,
+    #[serde(rename = "city", default, skip_serializing_if = "Option::is_none")]
+    pub city: Option<String>,
+    #[serde(rename = "postal_code", default, skip_serializing_if = "Option::is_none")]
+    pub postal_code: Option<String>,
+    #[serde(rename = "state", default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    #[serde(rename = "tax_id", default, skip_serializing_if = "Option::is_none")]
+    pub tax_id: Option<String>,
+    #[serde(rename = "country_confirmed", default, skip_serializing_if = "Option::is_none")]
+    pub country_confirmed: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAuthorizeParamsBody {
+    #[serde(rename = "request_id")]
+    pub request_id: String,
+    #[serde(rename = "method")]
+    pub method: String,
+    #[serde(rename = "kind")]
+    pub kind: String,
+    #[serde(rename = "credits", default, skip_serializing_if = "Option::is_none")]
+    pub credits: Option<i64>,
+    #[serde(rename = "plan_id", default, skip_serializing_if = "Option::is_none")]
+    pub plan_id: Option<String>,
+    #[serde(rename = "interval", default, skip_serializing_if = "Option::is_none")]
+    pub interval: Option<String>,
+    #[serde(rename = "threshold_credits", default, skip_serializing_if = "Option::is_none")]
+    pub threshold_credits: Option<i64>,
+    #[serde(rename = "max_charge_cents")]
+    pub max_charge_cents: i64,
+    #[serde(rename = "allowance_cents")]
+    pub allowance_cents: i64,
+    #[serde(rename = "allowance_period_days", default, skip_serializing_if = "Option::is_none")]
+    pub allowance_period_days: Option<f64>,
+    #[serde(rename = "expires_at")]
+    pub expires_at: String,
+    #[serde(rename = "wallet", default, skip_serializing_if = "Option::is_none")]
+    pub wallet: Option<String>,
+    #[serde(rename = "billing")]
+    pub billing: WorkspaceBillingAuthorizeParamsBodyBilling,
+    #[serde(rename = "terms_version")]
+    pub terms_version: String,
+    #[serde(rename = "consent_version")]
+    pub consent_version: String,
+    #[serde(rename = "consent")]
+    pub consent: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAuthorizeParams {
+    #[serde(rename = "body")]
+    pub body: WorkspaceBillingAuthorizeParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingAuthorizeResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
 pub type WorkspaceBillingGetParams = std::collections::BTreeMap<String, serde_json::Value>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceBillingGetResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+pub type WorkspaceBillingHubParams = std::collections::BTreeMap<String, serde_json::Value>;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingHubResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingInvoicePayParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingInvoicePayResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingLimitsParamsBody {
+    #[serde(rename = "daily_cents")]
+    pub daily_cents: Option<i64>,
+    #[serde(rename = "monthly_cents")]
+    pub monthly_cents: Option<i64>,
+    #[serde(rename = "solana_daily_cents")]
+    pub solana_daily_cents: Option<i64>,
+    #[serde(rename = "solana_monthly_cents")]
+    pub solana_monthly_cents: Option<i64>,
+    #[serde(rename = "card_daily_cents")]
+    pub card_daily_cents: Option<i64>,
+    #[serde(rename = "card_monthly_cents")]
+    pub card_monthly_cents: Option<i64>,
+    #[serde(rename = "low_credit_threshold")]
+    pub low_credit_threshold: i64,
+    #[serde(rename = "x402_enabled")]
+    pub x402_enabled: bool,
+    #[serde(rename = "version")]
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingLimitsParams {
+    #[serde(rename = "body")]
+    pub body: WorkspaceBillingLimitsParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingLimitsResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingRenewalPayParams {
+    #[serde(rename = "body")]
+    pub body: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingRenewalPayResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingRevokeConfirmParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingRevokeConfirmResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingRevokePrepareParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingRevokePrepareResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletConfirmParamsBody {
+    #[serde(rename = "signature")]
+    pub signature: String,
+    #[serde(rename = "version")]
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletConfirmParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: WorkspaceBillingWalletConfirmParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletConfirmResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletPrepareParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletPrepareResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletSubmitParamsBody {
+    #[serde(rename = "signed_transaction")]
+    pub signed_transaction: String,
+    #[serde(rename = "version")]
+    pub version: i64,
+    #[serde(rename = "revoke", default, skip_serializing_if = "Option::is_none")]
+    pub revoke: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletSubmitParams {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "body")]
+    pub body: WorkspaceBillingWalletSubmitParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingWalletSubmitResponse {
+    #[serde(rename = "ok")]
+    pub ok: bool,
+    #[serde(rename = "data")]
+    pub data: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingX402ParamsBody {
+    #[serde(rename = "request_id")]
+    pub request_id: String,
+    #[serde(rename = "credits")]
+    pub credits: i64,
+    #[serde(rename = "payment_signature", default, skip_serializing_if = "Option::is_none")]
+    pub payment_signature: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingX402Params {
+    #[serde(rename = "body")]
+    pub body: WorkspaceBillingX402ParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceBillingX402Response {
     #[serde(rename = "ok")]
     pub ok: bool,
     #[serde(rename = "data")]

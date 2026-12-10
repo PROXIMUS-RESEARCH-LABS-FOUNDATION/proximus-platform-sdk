@@ -65,6 +65,12 @@
     "mode": "json",
     "idempotency_max": 120
   },
+  "chat_completion_context": {
+    "path": "/v1/chat/completions/{completion_id}/context",
+    "method": "GET",
+    "mode": "json",
+    "idempotency_max": 120
+  },
   "chat_completion_get": {
     "path": "/v1/chat/completions/{completion_id}",
     "method": "GET",
@@ -134,6 +140,12 @@
   "chat_task_get": {
     "path": "/v1/assistant/runs/{id}",
     "method": "GET",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "chat_task_resume": {
+    "path": "/v1/assistant/runs/{id}/resume",
+    "method": "POST",
     "mode": "json",
     "idempotency_max": 120
   },
@@ -593,9 +605,87 @@
     "mode": "json",
     "idempotency_max": 128
   },
+  "workspace_billing_agent_profile": {
+    "path": "/v1/workspace/billing/agent-profile",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_authorization_action": {
+    "path": "/v1/workspace/billing/authorizations/{id}/action",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_authorize": {
+    "path": "/v1/workspace/billing/authorizations",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
   "workspace_billing_get": {
     "path": "/v1/workspace/billing",
     "method": "GET",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_hub": {
+    "path": "/v1/workspace/billing/hub",
+    "method": "GET",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_invoice_pay": {
+    "path": "/v1/workspace/billing/jobs/{id}/pay",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_limits": {
+    "path": "/v1/workspace/billing/limits",
+    "method": "PATCH",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_renewal_pay": {
+    "path": "/v1/workspace/billing/subscription/pay",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_revoke_confirm": {
+    "path": "/v1/workspace/billing/authorizations/{id}/revoke-confirm",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_revoke_prepare": {
+    "path": "/v1/workspace/billing/authorizations/{id}/revoke",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_wallet_confirm": {
+    "path": "/v1/workspace/billing/authorizations/{id}/confirm",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_wallet_prepare": {
+    "path": "/v1/workspace/billing/authorizations/{id}/prepare",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_wallet_submit": {
+    "path": "/v1/workspace/billing/authorizations/{id}/submit",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "workspace_billing_x402": {
+    "path": "/v1/workspace/billing/x402",
+    "method": "POST",
     "mode": "json",
     "idempotency_max": 120
   },

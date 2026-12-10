@@ -701,12 +701,19 @@ export type ChatCompleteParamsBody = {
   "frequency_penalty"?: number;
   "n"?: 1;
   "user"?: string;
-  "store"?: true;
+  "store"?: boolean;
 };
 
 export type ChatCompleteParams = {
   "idempotency_key"?: string;
   "body": ChatCompleteParamsBody;
+};
+
+export type ChatCompleteResponseContext = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
 };
 
 export type ChatCompleteResponseUsage = {
@@ -728,6 +735,7 @@ export type ChatCompleteResponseChoicesItem = {
 };
 
 export type ChatCompleteResponse = {
+  "context"?: ChatCompleteResponseContext;
   "id": string;
   "object": "chat.completion";
   "created": number;
@@ -736,8 +744,34 @@ export type ChatCompleteResponse = {
   "choices": Array<ChatCompleteResponseChoicesItem>;
 };
 
+export type ChatCompletionContextParamsQuery = {
+  "message": number;
+  "offset"?: number;
+};
+
+export type ChatCompletionContextParams = {
+  "completion_id": string;
+  "query": ChatCompletionContextParamsQuery;
+};
+
+export type ChatCompletionContextResponse = {
+  "message": number;
+  "offset": number;
+  "content": string;
+  "total_characters": number;
+  "next_offset": number | null;
+  "format"?: string;
+};
+
 export type ChatCompletionGetParams = {
   "completion_id": string;
+};
+
+export type ChatCompletionGetResponseContext = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
 };
 
 export type ChatCompletionGetResponseUsage = {
@@ -759,6 +793,7 @@ export type ChatCompletionGetResponseChoicesItem = {
 };
 
 export type ChatCompletionGetResponse = {
+  "context"?: ChatCompletionGetResponseContext;
   "id": string;
   "object": "chat.completion";
   "created": number;
@@ -1056,6 +1091,19 @@ export type ChatTaskGetParams = {
   "id": string;
 };
 
+export type ChatTaskGetResponseErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
 export type ChatTaskGetResponseOutcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
@@ -1071,6 +1119,7 @@ export type ChatTaskGetResponseInputRequest = {
 };
 
 export type ChatTaskGetResponse = {
+  "error_report"?: ChatTaskGetResponseErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
@@ -1079,6 +1128,55 @@ export type ChatTaskGetResponse = {
   "output": string;
   "error"?: string | null;
   "input_request"?: ChatTaskGetResponseInputRequest;
+  "waiting_for_resources"?: boolean;
+  "plan"?: unknown;
+  "resources"?: Array<Record<string, unknown>>;
+  "execution"?: unknown;
+  "next_actions"?: Array<unknown>;
+  "usage"?: Record<string, unknown>;
+};
+
+export type ChatTaskResumeParams = {
+  "id": string;
+};
+
+export type ChatTaskResumeResponseErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ChatTaskResumeResponseOutcome = {
+  "version": 1;
+  "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
+  "reason"?: string | null;
+  "remaining": Array<string>;
+  "evidence": Array<string>;
+};
+
+export type ChatTaskResumeResponseInputRequest = {
+  "id"?: string;
+  "question"?: string;
+  "options"?: Array<string>;
+};
+
+export type ChatTaskResumeResponse = {
+  "error_report"?: ChatTaskResumeResponseErrorReport;
+  "id": string;
+  "state": string;
+  "settled": boolean;
+  "outcome"?: ChatTaskResumeResponseOutcome;
+  "runtime"?: string;
+  "output": string;
+  "error"?: string | null;
+  "input_request"?: ChatTaskResumeResponseInputRequest;
   "waiting_for_resources"?: boolean;
   "plan"?: unknown;
   "resources"?: Array<Record<string, unknown>>;
@@ -1134,6 +1232,19 @@ export type ChatTaskStartParams = {
   "body": ChatTaskStartParamsBody;
 };
 
+export type ChatTaskStartResponseErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
 export type ChatTaskStartResponseOutcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
@@ -1149,6 +1260,7 @@ export type ChatTaskStartResponseInputRequest = {
 };
 
 export type ChatTaskStartResponse = {
+  "error_report"?: ChatTaskStartResponseErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
@@ -1299,7 +1411,7 @@ export type MonitorConfigurationResponseAccess = {
   "starts_at": string;
   "ends_at": string;
   "request_limit": number;
-  "plan": "trial" | "monthly" | "daily";
+  "plan": "trial" | "monthly" | "daily" | "subscription";
 };
 
 export type MonitorConfigurationResponseCapabilitiesLimits = {
@@ -4936,11 +5048,51 @@ export type ToolsCallParamsBody59Arguments = {
 };
 
 export type ToolsCallParamsBody59 = {
-  "name": "workspace_billing_get";
+  "name": "workspace_billing_hub";
   "arguments"?: ToolsCallParamsBody59Arguments;
 };
 
-export type ToolsCallParamsBody60ArgumentsBodyBilling = {
+export type ToolsCallParamsBody60Arguments = {
+  "body": Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody60 = {
+  "name": "workspace_billing_renewal_pay";
+  "arguments": ToolsCallParamsBody60Arguments;
+};
+
+export type ToolsCallParamsBody61Arguments = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody61 = {
+  "name": "workspace_billing_invoice_pay";
+  "arguments": ToolsCallParamsBody61Arguments;
+};
+
+export type ToolsCallParamsBody62ArgumentsBody = {
+  "daily_cents": number | null;
+  "monthly_cents": number | null;
+  "solana_daily_cents": number | null;
+  "solana_monthly_cents": number | null;
+  "card_daily_cents": number | null;
+  "card_monthly_cents": number | null;
+  "low_credit_threshold": number;
+  "x402_enabled": boolean;
+  "version": number;
+};
+
+export type ToolsCallParamsBody62Arguments = {
+  "body": ToolsCallParamsBody62ArgumentsBody;
+};
+
+export type ToolsCallParamsBody62 = {
+  "name": "workspace_billing_limits";
+  "arguments": ToolsCallParamsBody62Arguments;
+};
+
+export type ToolsCallParamsBody63ArgumentsBodyBilling = {
   "kind": "person" | "company";
   "name": string;
   "email": string;
@@ -4953,166 +5105,336 @@ export type ToolsCallParamsBody60ArgumentsBodyBilling = {
   "country_confirmed"?: boolean;
 };
 
-export type ToolsCallParamsBody60ArgumentsBody = {
-  "request_id": string;
-  "credits": number;
-  "chain": "solana";
-  "symbol": "USDC";
-  "billing": ToolsCallParamsBody60ArgumentsBodyBilling;
-  "terms_version": "2026-11-15";
-  "discount_code_id"?: string;
-};
-
-export type ToolsCallParamsBody60Arguments = {
-  "body": ToolsCallParamsBody60ArgumentsBody;
-};
-
-export type ToolsCallParamsBody60 = {
-  "name": "workspace_checkout_create";
-  "arguments": ToolsCallParamsBody60Arguments;
-};
-
-export type ToolsCallParamsBody61Arguments = {
-  "id": string;
-  "query"?: Record<string, unknown>;
-};
-
-export type ToolsCallParamsBody61 = {
-  "name": "workspace_checkout_get";
-  "arguments": ToolsCallParamsBody61Arguments;
-};
-
-export type ToolsCallParamsBody62Arguments = {
-  "id": string;
-  "body": Record<string, unknown>;
-};
-
-export type ToolsCallParamsBody62 = {
-  "name": "workspace_checkout_refresh";
-  "arguments": ToolsCallParamsBody62Arguments;
-};
-
 export type ToolsCallParamsBody63ArgumentsBody = {
-  "payer": string;
+  "request_id": string;
+  "method": "solana" | "card";
+  "kind": "auto_topup" | "subscription";
+  "credits"?: number;
+  "plan_id"?: "solo" | "pro" | "hacker";
+  "interval"?: "monthly" | "annual";
+  "threshold_credits"?: number;
+  "max_charge_cents": number;
+  "allowance_cents": number;
+  "allowance_period_days"?: 30;
+  "expires_at": string;
+  "wallet"?: string;
+  "billing": ToolsCallParamsBody63ArgumentsBodyBilling;
+  "terms_version": "2026-11-15";
+  "consent_version": "2026-12-10.1";
+  "consent": true;
 };
 
 export type ToolsCallParamsBody63Arguments = {
-  "id": string;
   "body": ToolsCallParamsBody63ArgumentsBody;
 };
 
 export type ToolsCallParamsBody63 = {
-  "name": "workspace_checkout_prepare";
+  "name": "workspace_billing_authorize";
   "arguments": ToolsCallParamsBody63Arguments;
 };
 
-export type ToolsCallParamsBody64ArgumentsBody = {
+export type ToolsCallParamsBody64Arguments = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody64 = {
+  "name": "workspace_billing_wallet_prepare";
+  "arguments": ToolsCallParamsBody64Arguments;
+};
+
+export type ToolsCallParamsBody65ArgumentsBody = {
+  "signed_transaction": string;
+  "version": number;
+  "revoke"?: boolean;
+};
+
+export type ToolsCallParamsBody65Arguments = {
+  "id": string;
+  "body": ToolsCallParamsBody65ArgumentsBody;
+};
+
+export type ToolsCallParamsBody65 = {
+  "name": "workspace_billing_wallet_submit";
+  "arguments": ToolsCallParamsBody65Arguments;
+};
+
+export type ToolsCallParamsBody66ArgumentsBodyBilling = {
+  "kind": "person" | "company";
+  "name": string;
+  "email": string;
+  "country": string;
+  "line1"?: string;
+  "city"?: string;
+  "postal_code"?: string;
+  "state"?: string;
+  "tax_id"?: string;
+  "country_confirmed"?: boolean;
+};
+
+export type ToolsCallParamsBody66ArgumentsBody = {
+  "billing": ToolsCallParamsBody66ArgumentsBodyBilling;
+  "terms_version": "2026-11-15";
+  "consent": true;
+};
+
+export type ToolsCallParamsBody66Arguments = {
+  "body": ToolsCallParamsBody66ArgumentsBody;
+};
+
+export type ToolsCallParamsBody66 = {
+  "name": "workspace_billing_agent_profile";
+  "arguments": ToolsCallParamsBody66Arguments;
+};
+
+export type ToolsCallParamsBody67ArgumentsBody = {
+  "signature": string;
+  "version": number;
+};
+
+export type ToolsCallParamsBody67Arguments = {
+  "id": string;
+  "body": ToolsCallParamsBody67ArgumentsBody;
+};
+
+export type ToolsCallParamsBody67 = {
+  "name": "workspace_billing_wallet_confirm";
+  "arguments": ToolsCallParamsBody67Arguments;
+};
+
+export type ToolsCallParamsBody68ArgumentsBody = {
+  "request_id": string;
+  "version": number;
+  "action": "pause" | "resume" | "cancel";
+};
+
+export type ToolsCallParamsBody68Arguments = {
+  "id": string;
+  "body": ToolsCallParamsBody68ArgumentsBody;
+};
+
+export type ToolsCallParamsBody68 = {
+  "name": "workspace_billing_authorization_action";
+  "arguments": ToolsCallParamsBody68Arguments;
+};
+
+export type ToolsCallParamsBody69Arguments = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody69 = {
+  "name": "workspace_billing_revoke_prepare";
+  "arguments": ToolsCallParamsBody69Arguments;
+};
+
+export type ToolsCallParamsBody70Arguments = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody70 = {
+  "name": "workspace_billing_revoke_confirm";
+  "arguments": ToolsCallParamsBody70Arguments;
+};
+
+export type ToolsCallParamsBody71ArgumentsBody = {
+  "request_id": string;
+  "credits": number;
+  "payment_signature"?: string;
+};
+
+export type ToolsCallParamsBody71Arguments = {
+  "body": ToolsCallParamsBody71ArgumentsBody;
+};
+
+export type ToolsCallParamsBody71 = {
+  "name": "workspace_billing_x402";
+  "arguments": ToolsCallParamsBody71Arguments;
+};
+
+export type ToolsCallParamsBody72Arguments = {
+  "query"?: Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody72 = {
+  "name": "workspace_billing_get";
+  "arguments"?: ToolsCallParamsBody72Arguments;
+};
+
+export type ToolsCallParamsBody73ArgumentsBodyBilling = {
+  "kind": "person" | "company";
+  "name": string;
+  "email": string;
+  "country": string;
+  "line1"?: string;
+  "city"?: string;
+  "postal_code"?: string;
+  "state"?: string;
+  "tax_id"?: string;
+  "country_confirmed"?: boolean;
+};
+
+export type ToolsCallParamsBody73ArgumentsBody = {
+  "request_id": string;
+  "credits": number;
+  "chain": "solana";
+  "symbol": "USDC";
+  "billing": ToolsCallParamsBody73ArgumentsBodyBilling;
+  "terms_version": "2026-11-15";
+  "discount_code_id"?: string;
+};
+
+export type ToolsCallParamsBody73Arguments = {
+  "body": ToolsCallParamsBody73ArgumentsBody;
+};
+
+export type ToolsCallParamsBody73 = {
+  "name": "workspace_checkout_create";
+  "arguments": ToolsCallParamsBody73Arguments;
+};
+
+export type ToolsCallParamsBody74Arguments = {
+  "id": string;
+  "query"?: Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody74 = {
+  "name": "workspace_checkout_get";
+  "arguments": ToolsCallParamsBody74Arguments;
+};
+
+export type ToolsCallParamsBody75Arguments = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type ToolsCallParamsBody75 = {
+  "name": "workspace_checkout_refresh";
+  "arguments": ToolsCallParamsBody75Arguments;
+};
+
+export type ToolsCallParamsBody76ArgumentsBody = {
+  "payer": string;
+};
+
+export type ToolsCallParamsBody76Arguments = {
+  "id": string;
+  "body": ToolsCallParamsBody76ArgumentsBody;
+};
+
+export type ToolsCallParamsBody76 = {
+  "name": "workspace_checkout_prepare";
+  "arguments": ToolsCallParamsBody76Arguments;
+};
+
+export type ToolsCallParamsBody77ArgumentsBody = {
   "transactionHash": string;
   "signedTransaction"?: string;
   "retry"?: true;
 };
 
-export type ToolsCallParamsBody64Arguments = {
+export type ToolsCallParamsBody77Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody64ArgumentsBody;
+  "body": ToolsCallParamsBody77ArgumentsBody;
 };
 
-export type ToolsCallParamsBody64 = {
+export type ToolsCallParamsBody77 = {
   "name": "workspace_checkout_submit";
-  "arguments": ToolsCallParamsBody64Arguments;
+  "arguments": ToolsCallParamsBody77Arguments;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item0 = {
+export type ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item0 = {
   "type": "text";
   "text": string;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1ImageUrl = {
+export type ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1ImageUrl = {
   "url": string;
   "detail"?: "auto";
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1 = {
+export type ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1 = {
   "type": "image_url";
-  "image_url": ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1ImageUrl;
+  "image_url": ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1ImageUrl;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItemFunction = {
+export type ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItemFunction = {
   "name": string;
   "arguments": string;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItem = {
+export type ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItem = {
   "id": string;
   "type": "function";
-  "function": ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItemFunction;
+  "function": ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItemFunction;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyMessagesItem = {
+export type ToolsCallParamsBody78ArgumentsBodyMessagesItem = {
   "role": "system" | "developer" | "user" | "assistant" | "tool";
-  "content": string | Array<ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item0 | ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1> | null;
-  "tool_calls"?: Array<ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItem>;
+  "content": string | Array<ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item0 | ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1> | null;
+  "tool_calls"?: Array<ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItem>;
   "tool_call_id"?: string;
   "name"?: string;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyStreamOptions = {
+export type ToolsCallParamsBody78ArgumentsBodyStreamOptions = {
   "include_usage"?: boolean;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyToolsItemFunction = {
+export type ToolsCallParamsBody78ArgumentsBodyToolsItemFunction = {
   "name": string;
   "description"?: string;
   "parameters": Record<string, unknown>;
   "strict"?: boolean;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyToolsItem = {
+export type ToolsCallParamsBody78ArgumentsBodyToolsItem = {
   "type": "function";
-  "function": ToolsCallParamsBody65ArgumentsBodyToolsItemFunction;
+  "function": ToolsCallParamsBody78ArgumentsBodyToolsItemFunction;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyToolChoice1Function = {
+export type ToolsCallParamsBody78ArgumentsBodyToolChoice1Function = {
   "name": string;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyToolChoice1 = {
+export type ToolsCallParamsBody78ArgumentsBodyToolChoice1 = {
   "type": "function";
-  "function": ToolsCallParamsBody65ArgumentsBodyToolChoice1Function;
+  "function": ToolsCallParamsBody78ArgumentsBodyToolChoice1Function;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyResponseFormat0 = {
+export type ToolsCallParamsBody78ArgumentsBodyResponseFormat0 = {
   "type": "text";
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyResponseFormat1 = {
+export type ToolsCallParamsBody78ArgumentsBodyResponseFormat1 = {
   "type": "json_object";
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyResponseFormat2JsonSchema = {
+export type ToolsCallParamsBody78ArgumentsBodyResponseFormat2JsonSchema = {
   "name": string;
   "description"?: string;
   "schema": Record<string, unknown>;
   "strict"?: boolean;
 };
 
-export type ToolsCallParamsBody65ArgumentsBodyResponseFormat2 = {
+export type ToolsCallParamsBody78ArgumentsBodyResponseFormat2 = {
   "type": "json_schema";
-  "json_schema": ToolsCallParamsBody65ArgumentsBodyResponseFormat2JsonSchema;
+  "json_schema": ToolsCallParamsBody78ArgumentsBodyResponseFormat2JsonSchema;
 };
 
-export type ToolsCallParamsBody65ArgumentsBody = {
+export type ToolsCallParamsBody78ArgumentsBody = {
   "model": "proxy-1";
-  "messages": Array<ToolsCallParamsBody65ArgumentsBodyMessagesItem>;
+  "messages": Array<ToolsCallParamsBody78ArgumentsBodyMessagesItem>;
   "max_tokens"?: number;
   "max_completion_tokens"?: number;
   "temperature"?: number;
   "stream"?: false;
-  "stream_options"?: ToolsCallParamsBody65ArgumentsBodyStreamOptions | null;
-  "tools"?: Array<ToolsCallParamsBody65ArgumentsBodyToolsItem>;
-  "tool_choice"?: "auto" | "none" | "required" | ToolsCallParamsBody65ArgumentsBodyToolChoice1;
+  "stream_options"?: ToolsCallParamsBody78ArgumentsBodyStreamOptions | null;
+  "tools"?: Array<ToolsCallParamsBody78ArgumentsBodyToolsItem>;
+  "tool_choice"?: "auto" | "none" | "required" | ToolsCallParamsBody78ArgumentsBodyToolChoice1;
   "parallel_tool_calls"?: boolean;
-  "response_format"?: ToolsCallParamsBody65ArgumentsBodyResponseFormat0 | ToolsCallParamsBody65ArgumentsBodyResponseFormat1 | ToolsCallParamsBody65ArgumentsBodyResponseFormat2;
+  "response_format"?: ToolsCallParamsBody78ArgumentsBodyResponseFormat0 | ToolsCallParamsBody78ArgumentsBodyResponseFormat1 | ToolsCallParamsBody78ArgumentsBodyResponseFormat2;
   "stop"?: string | Array<string> | null;
   "top_p"?: number;
   "seed"?: number;
@@ -5120,48 +5442,63 @@ export type ToolsCallParamsBody65ArgumentsBody = {
   "frequency_penalty"?: number;
   "n"?: 1;
   "user"?: string;
-  "store"?: true;
+  "store"?: boolean;
 };
 
-export type ToolsCallParamsBody65Arguments = {
-  "body": ToolsCallParamsBody65ArgumentsBody;
+export type ToolsCallParamsBody78Arguments = {
+  "body": ToolsCallParamsBody78ArgumentsBody;
   "idempotency_key": string;
 };
 
-export type ToolsCallParamsBody65 = {
+export type ToolsCallParamsBody78 = {
   "name": "chat_complete";
-  "arguments": ToolsCallParamsBody65Arguments;
+  "arguments": ToolsCallParamsBody78Arguments;
 };
 
-export type ToolsCallParamsBody66Arguments = {
+export type ToolsCallParamsBody79ArgumentsQuery = {
+  "message": number;
+  "offset"?: number;
+};
+
+export type ToolsCallParamsBody79Arguments = {
+  "completion_id": string;
+  "query": ToolsCallParamsBody79ArgumentsQuery;
+};
+
+export type ToolsCallParamsBody79 = {
+  "name": "chat_completion_context";
+  "arguments": ToolsCallParamsBody79Arguments;
+};
+
+export type ToolsCallParamsBody80Arguments = {
   "completion_id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody66 = {
+export type ToolsCallParamsBody80 = {
   "name": "chat_completion_get";
-  "arguments": ToolsCallParamsBody66Arguments;
+  "arguments": ToolsCallParamsBody80Arguments;
 };
 
-export type ToolsCallParamsBody67Arguments = {
+export type ToolsCallParamsBody81Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody67 = {
+export type ToolsCallParamsBody81 = {
   "name": "chat_models";
-  "arguments"?: ToolsCallParamsBody67Arguments;
+  "arguments"?: ToolsCallParamsBody81Arguments;
 };
 
-export type ToolsCallParamsBody68Arguments = {
+export type ToolsCallParamsBody82Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody68 = {
+export type ToolsCallParamsBody82 = {
   "name": "chat_account";
-  "arguments"?: ToolsCallParamsBody68Arguments;
+  "arguments"?: ToolsCallParamsBody82Arguments;
 };
 
-export type ToolsCallParamsBody69ArgumentsBody = {
+export type ToolsCallParamsBody83ArgumentsBody = {
   "id": string;
   "hours"?: number;
   "days"?: number;
@@ -5169,36 +5506,36 @@ export type ToolsCallParamsBody69ArgumentsBody = {
   "daily_credits": number;
 };
 
-export type ToolsCallParamsBody69Arguments = {
-  "body": ToolsCallParamsBody69ArgumentsBody;
+export type ToolsCallParamsBody83Arguments = {
+  "body": ToolsCallParamsBody83ArgumentsBody;
 };
 
-export type ToolsCallParamsBody69 = {
+export type ToolsCallParamsBody83 = {
   "name": "chat_access_activate";
-  "arguments": ToolsCallParamsBody69Arguments;
+  "arguments": ToolsCallParamsBody83Arguments;
 };
 
-export type ToolsCallParamsBody70ArgumentsBody = {
+export type ToolsCallParamsBody84ArgumentsBody = {
   "enabled": boolean;
   "daily_credits"?: number | null;
 };
 
-export type ToolsCallParamsBody70Arguments = {
-  "body": ToolsCallParamsBody70ArgumentsBody;
+export type ToolsCallParamsBody84Arguments = {
+  "body": ToolsCallParamsBody84ArgumentsBody;
 };
 
-export type ToolsCallParamsBody70 = {
+export type ToolsCallParamsBody84 = {
   "name": "chat_access_renewal";
-  "arguments": ToolsCallParamsBody70Arguments;
+  "arguments": ToolsCallParamsBody84Arguments;
 };
 
-export type ToolsCallParamsBody71ArgumentsBodyImagesItem = {
+export type ToolsCallParamsBody85ArgumentsBodyImagesItem = {
   "id": string;
   "name": string;
   "data_url": string;
 };
 
-export type ToolsCallParamsBody71ArgumentsBody = {
+export type ToolsCallParamsBody85ArgumentsBody = {
   "id": string;
   "conversation_id": string;
   "protocol": 2;
@@ -5206,7 +5543,7 @@ export type ToolsCallParamsBody71ArgumentsBody = {
   "mode": "ask" | "coding" | "pentest" | "hacking";
   "message": string;
   "references"?: Array<Record<string, unknown>>;
-  "images"?: Array<ToolsCallParamsBody71ArgumentsBodyImagesItem>;
+  "images"?: Array<ToolsCallParamsBody85ArgumentsBodyImagesItem>;
   "read_only"?: boolean;
   "plan_only"?: boolean;
   "git_version"?: 1;
@@ -5215,132 +5552,141 @@ export type ToolsCallParamsBody71ArgumentsBody = {
   "knowledge_version"?: 1;
 };
 
-export type ToolsCallParamsBody71Arguments = {
-  "body": ToolsCallParamsBody71ArgumentsBody;
+export type ToolsCallParamsBody85Arguments = {
+  "body": ToolsCallParamsBody85ArgumentsBody;
 };
 
-export type ToolsCallParamsBody71 = {
+export type ToolsCallParamsBody85 = {
   "name": "chat_task_start";
-  "arguments": ToolsCallParamsBody71Arguments;
+  "arguments": ToolsCallParamsBody85Arguments;
 };
 
-export type ToolsCallParamsBody72Arguments = {
+export type ToolsCallParamsBody86Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody72 = {
+export type ToolsCallParamsBody86 = {
   "name": "chat_task_get";
-  "arguments": ToolsCallParamsBody72Arguments;
+  "arguments": ToolsCallParamsBody86Arguments;
 };
 
-export type ToolsCallParamsBody73Arguments = {
+export type ToolsCallParamsBody87Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody73 = {
-  "name": "chat_task_cancel";
-  "arguments": ToolsCallParamsBody73Arguments;
+export type ToolsCallParamsBody87 = {
+  "name": "chat_task_resume";
+  "arguments": ToolsCallParamsBody87Arguments;
 };
 
-export type ToolsCallParamsBody74ArgumentsBody = {
+export type ToolsCallParamsBody88Arguments = {
+  "id": string;
+};
+
+export type ToolsCallParamsBody88 = {
+  "name": "chat_task_cancel";
+  "arguments": ToolsCallParamsBody88Arguments;
+};
+
+export type ToolsCallParamsBody89ArgumentsBody = {
   "request_id": string;
   "answer"?: string;
   "skipped"?: true;
 };
 
-export type ToolsCallParamsBody74Arguments = {
+export type ToolsCallParamsBody89Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody74ArgumentsBody;
+  "body": ToolsCallParamsBody89ArgumentsBody;
 };
 
-export type ToolsCallParamsBody74 = {
+export type ToolsCallParamsBody89 = {
   "name": "chat_task_answer";
-  "arguments": ToolsCallParamsBody74Arguments;
+  "arguments": ToolsCallParamsBody89Arguments;
 };
 
-export type ToolsCallParamsBody75ArgumentsQuery = {
+export type ToolsCallParamsBody90ArgumentsQuery = {
   "kind": "tools" | "commands" | "generations";
   "page"?: number;
   "id"?: string;
   "view"?: "page" | "detail";
 };
 
-export type ToolsCallParamsBody75Arguments = {
+export type ToolsCallParamsBody90Arguments = {
   "id": string;
-  "query": ToolsCallParamsBody75ArgumentsQuery;
+  "query": ToolsCallParamsBody90ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody75 = {
+export type ToolsCallParamsBody90 = {
   "name": "chat_task_activity";
-  "arguments": ToolsCallParamsBody75Arguments;
+  "arguments": ToolsCallParamsBody90Arguments;
 };
 
-export type ToolsCallParamsBody76ArgumentsQuery = {
+export type ToolsCallParamsBody91ArgumentsQuery = {
   "id": string;
 };
 
-export type ToolsCallParamsBody76Arguments = {
+export type ToolsCallParamsBody91Arguments = {
   "id": string;
-  "query": ToolsCallParamsBody76ArgumentsQuery;
+  "query": ToolsCallParamsBody91ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody76 = {
+export type ToolsCallParamsBody91 = {
   "name": "chat_task_artifact";
-  "arguments": ToolsCallParamsBody76Arguments;
+  "arguments": ToolsCallParamsBody91Arguments;
 };
 
-export type ToolsCallParamsBody77ArgumentsBody = {
+export type ToolsCallParamsBody92ArgumentsBody = {
   "runtime"?: "local" | "server";
 };
 
-export type ToolsCallParamsBody77Arguments = {
+export type ToolsCallParamsBody92Arguments = {
   "id": string;
-  "body"?: ToolsCallParamsBody77ArgumentsBody;
+  "body"?: ToolsCallParamsBody92ArgumentsBody;
 };
 
-export type ToolsCallParamsBody77 = {
+export type ToolsCallParamsBody92 = {
   "name": "chat_archive";
-  "arguments": ToolsCallParamsBody77Arguments;
+  "arguments": ToolsCallParamsBody92Arguments;
 };
 
-export type ToolsCallParamsBody78ArgumentsQuery = {
+export type ToolsCallParamsBody93ArgumentsQuery = {
   "q"?: string;
   "page"?: number;
   "catalog"?: "0" | "1";
 };
 
-export type ToolsCallParamsBody78Arguments = {
+export type ToolsCallParamsBody93Arguments = {
   "kind": "findings" | "pentests" | "cases" | "evidence";
-  "query"?: ToolsCallParamsBody78ArgumentsQuery;
+  "query"?: ToolsCallParamsBody93ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody78 = {
+export type ToolsCallParamsBody93 = {
   "name": "chat_context_search";
-  "arguments": ToolsCallParamsBody78Arguments;
+  "arguments": ToolsCallParamsBody93Arguments;
 };
 
-export type ToolsCallParamsBody79ArgumentsQuery = {
+export type ToolsCallParamsBody94ArgumentsQuery = {
   "source"?: string;
 };
 
-export type ToolsCallParamsBody79Arguments = {
+export type ToolsCallParamsBody94Arguments = {
   "kind": "findings" | "pentests" | "cases" | "evidence";
   "id": string;
-  "query"?: ToolsCallParamsBody79ArgumentsQuery;
+  "query"?: ToolsCallParamsBody94ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody79 = {
+export type ToolsCallParamsBody94 = {
   "name": "chat_context_get";
-  "arguments": ToolsCallParamsBody79Arguments;
+  "arguments": ToolsCallParamsBody94Arguments;
 };
 
-export type ToolsCallParamsBody80ArgumentsBody0 = {
+export type ToolsCallParamsBody95ArgumentsBody0 = {
   "id": string;
   "operation": "lookup_advisory";
 };
 
-export type ToolsCallParamsBody80ArgumentsBody1PackagesItem = {
+export type ToolsCallParamsBody95ArgumentsBody1PackagesItem = {
   "ecosystem": string;
   "name": string;
   "version": string;
@@ -5348,97 +5694,97 @@ export type ToolsCallParamsBody80ArgumentsBody1PackagesItem = {
   "result_offset"?: number;
 };
 
-export type ToolsCallParamsBody80ArgumentsBody1 = {
-  "packages": Array<ToolsCallParamsBody80ArgumentsBody1PackagesItem>;
+export type ToolsCallParamsBody95ArgumentsBody1 = {
+  "packages": Array<ToolsCallParamsBody95ArgumentsBody1PackagesItem>;
   "operation": "query_package_advisories";
 };
 
-export type ToolsCallParamsBody80ArgumentsBody2 = {
+export type ToolsCallParamsBody95ArgumentsBody2 = {
   "query": string;
   "scope": "all" | "documentation" | "evidence";
   "page": number;
   "operation": "search_knowledge";
 };
 
-export type ToolsCallParamsBody80ArgumentsBody3 = {
+export type ToolsCallParamsBody95ArgumentsBody3 = {
   "id": string;
   "offset": number;
   "operation": "read_evidence";
 };
 
-export type ToolsCallParamsBody80ArgumentsBody4 = {
+export type ToolsCallParamsBody95ArgumentsBody4 = {
   "slug": string;
   "offset": number;
   "operation": "read_knowledge_article";
 };
 
-export type ToolsCallParamsBody80Arguments = {
-  "body": ToolsCallParamsBody80ArgumentsBody0 | ToolsCallParamsBody80ArgumentsBody1 | ToolsCallParamsBody80ArgumentsBody2 | ToolsCallParamsBody80ArgumentsBody3 | ToolsCallParamsBody80ArgumentsBody4;
+export type ToolsCallParamsBody95Arguments = {
+  "body": ToolsCallParamsBody95ArgumentsBody0 | ToolsCallParamsBody95ArgumentsBody1 | ToolsCallParamsBody95ArgumentsBody2 | ToolsCallParamsBody95ArgumentsBody3 | ToolsCallParamsBody95ArgumentsBody4;
 };
 
-export type ToolsCallParamsBody80 = {
+export type ToolsCallParamsBody95 = {
   "name": "chat_knowledge";
-  "arguments": ToolsCallParamsBody80Arguments;
+  "arguments": ToolsCallParamsBody95Arguments;
 };
 
-export type ToolsCallParamsBody81ArgumentsBody0 = {
+export type ToolsCallParamsBody96ArgumentsBody0 = {
   "type": "search_web";
   "query": string;
 };
 
-export type ToolsCallParamsBody81ArgumentsBody1 = {
+export type ToolsCallParamsBody96ArgumentsBody1 = {
   "type": "read_web_page";
   "url": string;
   "offset"?: number;
 };
 
-export type ToolsCallParamsBody81Arguments = {
-  "body": ToolsCallParamsBody81ArgumentsBody0 | ToolsCallParamsBody81ArgumentsBody1;
+export type ToolsCallParamsBody96Arguments = {
+  "body": ToolsCallParamsBody96ArgumentsBody0 | ToolsCallParamsBody96ArgumentsBody1;
 };
 
-export type ToolsCallParamsBody81 = {
+export type ToolsCallParamsBody96 = {
   "name": "chat_research";
-  "arguments": ToolsCallParamsBody81Arguments;
+  "arguments": ToolsCallParamsBody96Arguments;
 };
 
-export type ToolsCallParamsBody82Arguments = {
+export type ToolsCallParamsBody97Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody82 = {
+export type ToolsCallParamsBody97 = {
   "name": "testing_capabilities";
-  "arguments"?: ToolsCallParamsBody82Arguments;
+  "arguments"?: ToolsCallParamsBody97Arguments;
 };
 
-export type ToolsCallParamsBody83Arguments = {
+export type ToolsCallParamsBody98Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody83 = {
+export type ToolsCallParamsBody98 = {
   "name": "testing_catalog";
-  "arguments"?: ToolsCallParamsBody83Arguments;
+  "arguments"?: ToolsCallParamsBody98Arguments;
 };
 
-export type ToolsCallParamsBody84Arguments = {
+export type ToolsCallParamsBody99Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody84 = {
+export type ToolsCallParamsBody99 = {
   "name": "testing_targets";
-  "arguments"?: ToolsCallParamsBody84Arguments;
+  "arguments"?: ToolsCallParamsBody99Arguments;
 };
 
-export type ToolsCallParamsBody85Arguments = {
+export type ToolsCallParamsBody100Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody85 = {
+export type ToolsCallParamsBody100 = {
   "name": "testing_target_get";
-  "arguments": ToolsCallParamsBody85Arguments;
+  "arguments": ToolsCallParamsBody100Arguments;
 };
 
-export type ToolsCallParamsBody86ArgumentsBody = {
+export type ToolsCallParamsBody101ArgumentsBody = {
   "origin": string;
   "authorized": true;
   "allow_network"?: boolean;
@@ -5447,85 +5793,85 @@ export type ToolsCallParamsBody86ArgumentsBody = {
   "origin_authorized"?: true;
 };
 
-export type ToolsCallParamsBody86Arguments = {
-  "body": ToolsCallParamsBody86ArgumentsBody;
+export type ToolsCallParamsBody101Arguments = {
+  "body": ToolsCallParamsBody101ArgumentsBody;
 };
 
-export type ToolsCallParamsBody86 = {
+export type ToolsCallParamsBody101 = {
   "name": "testing_target_add";
-  "arguments": ToolsCallParamsBody86Arguments;
+  "arguments": ToolsCallParamsBody101Arguments;
 };
 
-export type ToolsCallParamsBody87ArgumentsBody = {
+export type ToolsCallParamsBody102ArgumentsBody = {
   "authorized": true;
 };
 
-export type ToolsCallParamsBody87Arguments = {
+export type ToolsCallParamsBody102Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody87ArgumentsBody;
+  "body": ToolsCallParamsBody102ArgumentsBody;
 };
 
-export type ToolsCallParamsBody87 = {
+export type ToolsCallParamsBody102 = {
   "name": "testing_target_authorize";
-  "arguments": ToolsCallParamsBody87Arguments;
+  "arguments": ToolsCallParamsBody102Arguments;
 };
 
-export type ToolsCallParamsBody88ArgumentsBody = {
+export type ToolsCallParamsBody103ArgumentsBody = {
   "method": "dns" | "http";
 };
 
-export type ToolsCallParamsBody88Arguments = {
+export type ToolsCallParamsBody103Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody88ArgumentsBody;
+  "body": ToolsCallParamsBody103ArgumentsBody;
 };
 
-export type ToolsCallParamsBody88 = {
+export type ToolsCallParamsBody103 = {
   "name": "testing_target_verify";
-  "arguments": ToolsCallParamsBody88Arguments;
+  "arguments": ToolsCallParamsBody103Arguments;
 };
 
-export type ToolsCallParamsBody89Arguments = {
+export type ToolsCallParamsBody104Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody89 = {
+export type ToolsCallParamsBody104 = {
   "name": "testing_target_remove";
-  "arguments": ToolsCallParamsBody89Arguments;
+  "arguments": ToolsCallParamsBody104Arguments;
 };
 
-export type ToolsCallParamsBody90ArgumentsQuery = {
+export type ToolsCallParamsBody105ArgumentsQuery = {
   "page"?: number;
   "q"?: string;
   "workload": "pentest" | "load_test";
   "domain"?: string;
 };
 
-export type ToolsCallParamsBody90Arguments = {
-  "query": ToolsCallParamsBody90ArgumentsQuery;
+export type ToolsCallParamsBody105Arguments = {
+  "query": ToolsCallParamsBody105ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody90 = {
+export type ToolsCallParamsBody105 = {
   "name": "testing_target_overview";
-  "arguments": ToolsCallParamsBody90Arguments;
+  "arguments": ToolsCallParamsBody105Arguments;
 };
 
-export type ToolsCallParamsBody91ArgumentsQuery = {
+export type ToolsCallParamsBody106ArgumentsQuery = {
   "page"?: number;
   "q"?: string;
   "workload": "pentest" | "load_test";
   "domain"?: string;
 };
 
-export type ToolsCallParamsBody91Arguments = {
-  "query": ToolsCallParamsBody91ArgumentsQuery;
+export type ToolsCallParamsBody106Arguments = {
+  "query": ToolsCallParamsBody106ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody91 = {
+export type ToolsCallParamsBody106 = {
   "name": "testing_domains";
-  "arguments": ToolsCallParamsBody91Arguments;
+  "arguments": ToolsCallParamsBody106Arguments;
 };
 
-export type ToolsCallParamsBody92ArgumentsQuery = {
+export type ToolsCallParamsBody107ArgumentsQuery = {
   "workload": "pentest" | "load_test";
   "kind"?: "all" | "website" | "protocol";
   "target"?: string;
@@ -5534,16 +5880,16 @@ export type ToolsCallParamsBody92ArgumentsQuery = {
   "status"?: "all" | "active" | "history" | "quoted" | "reserved" | "starting" | "running" | "stopping" | "completed" | "failed" | "cancelled" | "incomplete";
 };
 
-export type ToolsCallParamsBody92Arguments = {
-  "query": ToolsCallParamsBody92ArgumentsQuery;
+export type ToolsCallParamsBody107Arguments = {
+  "query": ToolsCallParamsBody107ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody92 = {
+export type ToolsCallParamsBody107 = {
   "name": "testing_history";
-  "arguments": ToolsCallParamsBody92Arguments;
+  "arguments": ToolsCallParamsBody107Arguments;
 };
 
-export type ToolsCallParamsBody93ArgumentsQuery = {
+export type ToolsCallParamsBody108ArgumentsQuery = {
   "status"?: "all" | "active" | "history" | "running" | "completed" | "failed" | "cancelled" | "quoted" | "incomplete";
   "profile"?: "all" | "website_scan" | "http_audit" | "tcp_ports" | "http_load" | "request_replay" | "authorization" | "application_crawl" | "vulnerability_audit" | "assessment" | "review" | "protocol";
   "runtime"?: "all" | "under_minute" | "one_to_five" | "over_five";
@@ -5561,16 +5907,16 @@ export type ToolsCallParamsBody93ArgumentsQuery = {
   "target_id"?: string;
 };
 
-export type ToolsCallParamsBody93Arguments = {
-  "query": ToolsCallParamsBody93ArgumentsQuery;
+export type ToolsCallParamsBody108Arguments = {
+  "query": ToolsCallParamsBody108ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody93 = {
+export type ToolsCallParamsBody108 = {
   "name": "testing_jobs";
-  "arguments": ToolsCallParamsBody93Arguments;
+  "arguments": ToolsCallParamsBody108Arguments;
 };
 
-export type ToolsCallParamsBody94ArgumentsQuery = {
+export type ToolsCallParamsBody109ArgumentsQuery = {
   "status"?: "all" | "active" | "history" | "running" | "completed" | "failed" | "cancelled" | "quoted" | "incomplete";
   "profile"?: "all" | "website_scan" | "http_audit" | "tcp_ports" | "http_load" | "request_replay" | "authorization" | "application_crawl" | "vulnerability_audit" | "assessment" | "review" | "protocol";
   "runtime"?: "all" | "under_minute" | "one_to_five" | "over_five";
@@ -5588,22 +5934,22 @@ export type ToolsCallParamsBody94ArgumentsQuery = {
   "target_id"?: string;
 };
 
-export type ToolsCallParamsBody94Arguments = {
-  "query": ToolsCallParamsBody94ArgumentsQuery;
+export type ToolsCallParamsBody109Arguments = {
+  "query": ToolsCallParamsBody109ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody94 = {
+export type ToolsCallParamsBody109 = {
   "name": "testing_registry";
-  "arguments": ToolsCallParamsBody94Arguments;
+  "arguments": ToolsCallParamsBody109Arguments;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyReviewRequestProtection = {
+export type ToolsCallParamsBody110ArgumentsBodyReviewRequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyReviewRequest = {
+export type ToolsCallParamsBody110ArgumentsBodyReviewRequest = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -5612,36 +5958,36 @@ export type ToolsCallParamsBody95ArgumentsBodyReviewRequest = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallParamsBody95ArgumentsBodyReviewRequestProtection;
+  "protection"?: ToolsCallParamsBody110ArgumentsBodyReviewRequestProtection;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteRequestAssertions = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteRequestAssertions = {
   "status"?: number;
   "contains"?: string;
   "absent"?: string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteRequest = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteRequest = {
   "method": "GET" | "HEAD" | "OPTIONS" | "POST";
   "path": string;
   "headers"?: Record<string, unknown>;
   "body"?: string;
   "read_only"?: true;
-  "assertions"?: ToolsCallParamsBody95ArgumentsBodyWebsiteRequestAssertions;
+  "assertions"?: ToolsCallParamsBody110ArgumentsBodyWebsiteRequestAssertions;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteAuthorization = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteAuthorization = {
   "restricted_identity_id"?: string;
   "denied_statuses"?: Array<number>;
   "protected_marker": string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteDiscoveryItem = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteDiscoveryItem = {
   "path": string;
   "identity_id"?: string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem0 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem0 = {
   "id": string;
   "name": string;
   "kind": "access";
@@ -5654,7 +6000,7 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem0 = {
   "read_only"?: true;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem1 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem1 = {
   "id": string;
   "name": string;
   "kind": "cors";
@@ -5663,7 +6009,7 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem1 = {
   "marker": string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem2 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem2 = {
   "id": string;
   "name": string;
   "kind": "redirect";
@@ -5671,7 +6017,7 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem2 = {
   "parameter": string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem3 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem3 = {
   "id": string;
   "name": string;
   "kind": "callback";
@@ -5679,7 +6025,7 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem3 = {
   "parameter": string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem4 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem4 = {
   "id": string;
   "name": string;
   "kind": "command_canary";
@@ -5687,22 +6033,22 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem4 = {
   "parameter": string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5Package = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5Package = {
   "ecosystem": string;
   "name": string;
   "version": string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5 = {
   "id": string;
   "name": string;
   "kind": "advisory";
   "path": string;
   "advisory_id": string;
-  "package"?: ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5Package;
+  "package"?: ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5Package;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem6 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem6 = {
   "id": string;
   "name": string;
   "kind": "jwt";
@@ -5711,7 +6057,7 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem6 = {
   "marker": string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem7 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem7 = {
   "id": string;
   "name": string;
   "kind": "websocket";
@@ -5724,7 +6070,7 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem7 = {
   "read_only": true;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem8 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem8 = {
   "id": string;
   "name": string;
   "kind": "upload";
@@ -5737,7 +6083,7 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem8 = {
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem9 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem9 = {
   "id": string;
   "name": string;
   "kind": "file_boundary";
@@ -5750,13 +6096,13 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem9 = {
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect = {
   "statuses": Array<number>;
   "contains"?: string;
   "absent"?: string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItem = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItem = {
   "name": string;
   "path": string;
   "method": "GET" | "POST";
@@ -5764,24 +6110,24 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItem =
   "body"?: string;
   "use_session"?: boolean;
   "replay_session"?: boolean;
-  "expect": ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect;
+  "expect": ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10 = {
   "id": string;
   "name": string;
   "kind": "session" | "workflow";
-  "steps": Array<ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItem>;
+  "steps": Array<ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItem>;
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect = {
   "statuses": Array<number>;
   "contains"?: string;
   "absent"?: string;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItem = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItem = {
   "name": string;
   "path": string;
   "method": "GET" | "POST";
@@ -5789,94 +6135,94 @@ export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItem =
   "body"?: string;
   "use_session"?: boolean;
   "replay_session"?: boolean;
-  "expect": ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect;
+  "expect": ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11 = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11 = {
   "id": string;
   "name": string;
   "kind": "race";
-  "steps": Array<ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItem>;
+  "steps": Array<ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItem>;
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsiteSuite = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsiteSuite = {
   "version": 1;
-  "discovery": Array<ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteDiscoveryItem>;
-  "cases": Array<ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem0 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem1 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem2 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem3 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem4 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem6 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem7 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem8 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem9 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10 | ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11>;
+  "discovery": Array<ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteDiscoveryItem>;
+  "cases": Array<ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem0 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem1 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem2 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem3 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem4 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem6 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem7 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem8 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem9 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10 | ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11>;
 };
 
-export type ToolsCallParamsBody95ArgumentsBodyWebsite = {
+export type ToolsCallParamsBody110ArgumentsBodyWebsite = {
   "target_id": string;
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load" | "request_replay" | "authorization" | "application_crawl" | "vulnerability_audit" | "assessment";
   "include_browser"?: boolean;
-  "request"?: ToolsCallParamsBody95ArgumentsBodyWebsiteRequest;
+  "request"?: ToolsCallParamsBody110ArgumentsBodyWebsiteRequest;
   "identity_id"?: string;
-  "authorization"?: ToolsCallParamsBody95ArgumentsBodyWebsiteAuthorization;
+  "authorization"?: ToolsCallParamsBody110ArgumentsBodyWebsiteAuthorization;
   "max_pages"?: number;
   "checks"?: Array<"discovery" | "http" | "vulnerabilities" | "network" | "request" | "authorization" | "passive_tools" | "application_tests">;
-  "suite"?: ToolsCallParamsBody95ArgumentsBodyWebsiteSuite;
+  "suite"?: ToolsCallParamsBody110ArgumentsBodyWebsiteSuite;
 };
 
-export type ToolsCallParamsBody95ArgumentsBody = {
+export type ToolsCallParamsBody110ArgumentsBody = {
   "workload": "pentest" | "load_test" | "risk_simulation";
   "duration_minutes": number;
   "request_limit": number;
   "target_rps": number;
   "max_concurrency": number;
-  "review_request"?: ToolsCallParamsBody95ArgumentsBodyReviewRequest;
+  "review_request"?: ToolsCallParamsBody110ArgumentsBodyReviewRequest;
   "expected_verdict"?: "allow" | "challenge" | "block";
-  "website"?: ToolsCallParamsBody95ArgumentsBodyWebsite;
+  "website"?: ToolsCallParamsBody110ArgumentsBodyWebsite;
 };
 
-export type ToolsCallParamsBody95Arguments = {
-  "body": ToolsCallParamsBody95ArgumentsBody;
+export type ToolsCallParamsBody110Arguments = {
+  "body": ToolsCallParamsBody110ArgumentsBody;
   "idempotency_key": string;
 };
 
-export type ToolsCallParamsBody95 = {
+export type ToolsCallParamsBody110 = {
   "name": "testing_quote";
-  "arguments": ToolsCallParamsBody95Arguments;
+  "arguments": ToolsCallParamsBody110Arguments;
 };
 
-export type ToolsCallParamsBody96Arguments = {
+export type ToolsCallParamsBody111Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody96 = {
+export type ToolsCallParamsBody111 = {
   "name": "testing_start";
-  "arguments": ToolsCallParamsBody96Arguments;
+  "arguments": ToolsCallParamsBody111Arguments;
 };
 
-export type ToolsCallParamsBody97Arguments = {
+export type ToolsCallParamsBody112Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody97 = {
+export type ToolsCallParamsBody112 = {
   "name": "testing_stop";
-  "arguments": ToolsCallParamsBody97Arguments;
+  "arguments": ToolsCallParamsBody112Arguments;
 };
 
-export type ToolsCallParamsBody98Arguments = {
+export type ToolsCallParamsBody113Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody98 = {
+export type ToolsCallParamsBody113 = {
   "name": "testing_refresh";
-  "arguments": ToolsCallParamsBody98Arguments;
+  "arguments": ToolsCallParamsBody113Arguments;
 };
 
-export type ToolsCallParamsBody99Arguments = {
+export type ToolsCallParamsBody114Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody99 = {
+export type ToolsCallParamsBody114 = {
   "name": "testing_test_get";
-  "arguments": ToolsCallParamsBody99Arguments;
+  "arguments": ToolsCallParamsBody114Arguments;
 };
 
-export type ToolsCallParamsBody100ArgumentsQuery = {
+export type ToolsCallParamsBody115ArgumentsQuery = {
   "status"?: "all" | "active" | "history" | "running" | "completed" | "failed" | "cancelled" | "quoted";
   "profile"?: "all" | "website_scan" | "http_audit" | "tcp_ports" | "http_load" | "request_replay" | "authorization" | "application_crawl" | "vulnerability_audit" | "assessment" | "review";
   "runtime"?: "all" | "under_minute" | "one_to_five" | "over_five";
@@ -5892,85 +6238,85 @@ export type ToolsCallParamsBody100ArgumentsQuery = {
   "search"?: string;
 };
 
-export type ToolsCallParamsBody100Arguments = {
-  "query"?: ToolsCallParamsBody100ArgumentsQuery;
+export type ToolsCallParamsBody115Arguments = {
+  "query"?: ToolsCallParamsBody115ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody100 = {
+export type ToolsCallParamsBody115 = {
   "name": "testing_tests";
-  "arguments"?: ToolsCallParamsBody100Arguments;
+  "arguments"?: ToolsCallParamsBody115Arguments;
 };
 
-export type ToolsCallParamsBody101ArgumentsQuery = {
+export type ToolsCallParamsBody116ArgumentsQuery = {
   "ids": string;
 };
 
-export type ToolsCallParamsBody101Arguments = {
-  "query": ToolsCallParamsBody101ArgumentsQuery;
+export type ToolsCallParamsBody116Arguments = {
+  "query": ToolsCallParamsBody116ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody101 = {
+export type ToolsCallParamsBody116 = {
   "name": "testing_status";
-  "arguments": ToolsCallParamsBody101Arguments;
+  "arguments": ToolsCallParamsBody116Arguments;
 };
 
-export type ToolsCallParamsBody102Arguments = {
+export type ToolsCallParamsBody117Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody102 = {
+export type ToolsCallParamsBody117 = {
   "name": "testing_browser";
-  "arguments": ToolsCallParamsBody102Arguments;
+  "arguments": ToolsCallParamsBody117Arguments;
 };
 
-export type ToolsCallParamsBody103Arguments = {
+export type ToolsCallParamsBody118Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody103 = {
+export type ToolsCallParamsBody118 = {
   "name": "testing_remediation";
-  "arguments": ToolsCallParamsBody103Arguments;
+  "arguments": ToolsCallParamsBody118Arguments;
 };
 
-export type ToolsCallParamsBody104ArgumentsQuery = {
+export type ToolsCallParamsBody119ArgumentsQuery = {
   "target_id"?: string;
 };
 
-export type ToolsCallParamsBody104Arguments = {
-  "query"?: ToolsCallParamsBody104ArgumentsQuery;
+export type ToolsCallParamsBody119Arguments = {
+  "query"?: ToolsCallParamsBody119ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody104 = {
+export type ToolsCallParamsBody119 = {
   "name": "testing_findings";
-  "arguments"?: ToolsCallParamsBody104Arguments;
+  "arguments"?: ToolsCallParamsBody119Arguments;
 };
 
-export type ToolsCallParamsBody105ArgumentsBody = {
+export type ToolsCallParamsBody120ArgumentsBody = {
   "status": "open" | "accepted" | "resolved" | "false_positive";
 };
 
-export type ToolsCallParamsBody105Arguments = {
+export type ToolsCallParamsBody120Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody105ArgumentsBody;
+  "body": ToolsCallParamsBody120ArgumentsBody;
 };
 
-export type ToolsCallParamsBody105 = {
+export type ToolsCallParamsBody120 = {
   "name": "testing_finding_update";
-  "arguments": ToolsCallParamsBody105Arguments;
+  "arguments": ToolsCallParamsBody120Arguments;
 };
 
-export type ToolsCallParamsBody106Arguments = {
+export type ToolsCallParamsBody121Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody106 = {
+export type ToolsCallParamsBody121 = {
   "name": "testing_identities";
-  "arguments"?: ToolsCallParamsBody106Arguments;
+  "arguments"?: ToolsCallParamsBody121Arguments;
 };
 
-export type ToolsCallParamsBody107ArgumentsBody = {
+export type ToolsCallParamsBody122ArgumentsBody = {
   "target_id": string;
   "name": string;
   "authorization"?: string;
@@ -5981,59 +6327,59 @@ export type ToolsCallParamsBody107ArgumentsBody = {
   "expires_at": string;
 };
 
-export type ToolsCallParamsBody107Arguments = {
-  "body": ToolsCallParamsBody107ArgumentsBody;
+export type ToolsCallParamsBody122Arguments = {
+  "body": ToolsCallParamsBody122ArgumentsBody;
 };
 
-export type ToolsCallParamsBody107 = {
+export type ToolsCallParamsBody122 = {
   "name": "testing_identity_add";
-  "arguments": ToolsCallParamsBody107Arguments;
+  "arguments": ToolsCallParamsBody122Arguments;
 };
 
-export type ToolsCallParamsBody108Arguments = {
+export type ToolsCallParamsBody123Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody108 = {
+export type ToolsCallParamsBody123 = {
   "name": "testing_identity_revoke";
-  "arguments": ToolsCallParamsBody108Arguments;
+  "arguments": ToolsCallParamsBody123Arguments;
 };
 
-export type ToolsCallParamsBody109ArgumentsQuery = {
+export type ToolsCallParamsBody124ArgumentsQuery = {
   "offset"?: number;
 };
 
-export type ToolsCallParamsBody109Arguments = {
-  "query"?: ToolsCallParamsBody109ArgumentsQuery;
+export type ToolsCallParamsBody124Arguments = {
+  "query"?: ToolsCallParamsBody124ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody109 = {
+export type ToolsCallParamsBody124 = {
   "name": "assessment_list";
-  "arguments"?: ToolsCallParamsBody109Arguments;
+  "arguments"?: ToolsCallParamsBody124Arguments;
 };
 
-export type ToolsCallParamsBody110Arguments = {
+export type ToolsCallParamsBody125Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody110 = {
+export type ToolsCallParamsBody125 = {
   "name": "assessment_get";
-  "arguments": ToolsCallParamsBody110Arguments;
+  "arguments": ToolsCallParamsBody125Arguments;
 };
 
-export type ToolsCallParamsBody111Arguments = {
+export type ToolsCallParamsBody126Arguments = {
   "id": string;
   "step_id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody111 = {
+export type ToolsCallParamsBody126 = {
   "name": "assessment_step_get";
-  "arguments": ToolsCallParamsBody111Arguments;
+  "arguments": ToolsCallParamsBody126Arguments;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody0Plan = {
+export type ToolsCallParamsBody127ArgumentsBody0Plan = {
   "product": "blackout" | "meltdown" | "xray";
   "target_id": string;
   "api_key_id": string;
@@ -6047,24 +6393,24 @@ export type ToolsCallParamsBody112ArgumentsBody0Plan = {
   "max_concurrency"?: number;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody0 = {
+export type ToolsCallParamsBody127ArgumentsBody0 = {
   "operation": "create";
   "id": string;
-  "plan": ToolsCallParamsBody112ArgumentsBody0Plan;
+  "plan": ToolsCallParamsBody127ArgumentsBody0Plan;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody1 = {
+export type ToolsCallParamsBody127ArgumentsBody1 = {
   "operation": "start" | "cancel" | "complete";
   "id": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequestProtection = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequest = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequest = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -6073,36 +6419,36 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequest =
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequestProtection;
+  "protection"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequestProtection;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequestAssertions = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequestAssertions = {
   "status"?: number;
   "contains"?: string;
   "absent"?: string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequest = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequest = {
   "method": "GET" | "HEAD" | "OPTIONS" | "POST";
   "path": string;
   "headers"?: Record<string, unknown>;
   "body"?: string;
   "read_only"?: true;
-  "assertions"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequestAssertions;
+  "assertions"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequestAssertions;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteAuthorization = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteAuthorization = {
   "restricted_identity_id"?: string;
   "denied_statuses"?: Array<number>;
   "protected_marker": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem = {
   "path": string;
   "identity_id"?: string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0 = {
   "id": string;
   "name": string;
   "kind": "access";
@@ -6115,7 +6461,7 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "read_only"?: true;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1 = {
   "id": string;
   "name": string;
   "kind": "cors";
@@ -6124,7 +6470,7 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "marker": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2 = {
   "id": string;
   "name": string;
   "kind": "redirect";
@@ -6132,7 +6478,7 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "parameter": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3 = {
   "id": string;
   "name": string;
   "kind": "callback";
@@ -6140,7 +6486,7 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "parameter": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4 = {
   "id": string;
   "name": string;
   "kind": "command_canary";
@@ -6148,22 +6494,22 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "parameter": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package = {
   "ecosystem": string;
   "name": string;
   "version": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5 = {
   "id": string;
   "name": string;
   "kind": "advisory";
   "path": string;
   "advisory_id": string;
-  "package"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package;
+  "package"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6 = {
   "id": string;
   "name": string;
   "kind": "jwt";
@@ -6172,7 +6518,7 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "marker": string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7 = {
   "id": string;
   "name": string;
   "kind": "websocket";
@@ -6185,7 +6531,7 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "read_only": true;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8 = {
   "id": string;
   "name": string;
   "kind": "upload";
@@ -6198,7 +6544,7 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9 = {
   "id": string;
   "name": string;
   "kind": "file_boundary";
@@ -6211,13 +6557,13 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect = {
   "statuses": Array<unknown>;
   "contains"?: string;
   "absent"?: string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem = {
   "name": string;
   "path": string;
   "method": "GET" | "POST";
@@ -6225,24 +6571,24 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "body"?: string;
   "use_session"?: boolean;
   "replay_session"?: boolean;
-  "expect": ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect;
+  "expect": ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10 = {
   "id": string;
   "name": string;
   "kind": "session" | "workflow";
-  "steps": Array<ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem>;
+  "steps": Array<ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem>;
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect = {
   "statuses": Array<unknown>;
   "contains"?: string;
   "absent"?: string;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem = {
   "name": string;
   "path": string;
   "method": "GET" | "POST";
@@ -6250,376 +6596,376 @@ export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCas
   "body"?: string;
   "use_session"?: boolean;
   "replay_session"?: boolean;
-  "expect": ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect;
+  "expect": ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11 = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11 = {
   "id": string;
   "name": string;
   "kind": "race";
-  "steps": Array<ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem>;
+  "steps": Array<ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem>;
   "test_fixture": true;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuite = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuite = {
   "version": 1;
-  "discovery": Array<ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem>;
-  "cases": Array<ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10 | ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11>;
+  "discovery": Array<ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem>;
+  "cases": Array<ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10 | ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11>;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsite = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsite = {
   "target_id": string;
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load" | "request_replay" | "authorization" | "application_crawl" | "vulnerability_audit" | "assessment";
   "include_browser"?: boolean;
-  "request"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequest;
+  "request"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequest;
   "identity_id"?: string;
-  "authorization"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteAuthorization;
+  "authorization"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteAuthorization;
   "max_pages"?: number;
   "checks"?: Array<"discovery" | "http" | "vulnerabilities" | "network" | "request" | "authorization" | "passive_tools" | "application_tests">;
-  "suite"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuite;
+  "suite"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuite;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2StepConfiguration = {
+export type ToolsCallParamsBody127ArgumentsBody2StepConfiguration = {
   "workload": "pentest" | "load_test" | "risk_simulation";
   "duration_minutes": number;
   "request_limit": number;
   "target_rps": number;
   "max_concurrency": number;
-  "review_request"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequest;
+  "review_request"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequest;
   "expected_verdict"?: "allow" | "challenge" | "block";
-  "website"?: ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsite;
+  "website"?: ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsite;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2Step = {
+export type ToolsCallParamsBody127ArgumentsBody2Step = {
   "hypothesis": string;
-  "configuration": ToolsCallParamsBody112ArgumentsBody2StepConfiguration;
+  "configuration": ToolsCallParamsBody127ArgumentsBody2StepConfiguration;
   "depends_on"?: Array<string>;
   "retest_of"?: string | null;
 };
 
-export type ToolsCallParamsBody112ArgumentsBody2 = {
+export type ToolsCallParamsBody127ArgumentsBody2 = {
   "operation": "step";
   "id": string;
   "step_id": string;
-  "step": ToolsCallParamsBody112ArgumentsBody2Step;
+  "step": ToolsCallParamsBody127ArgumentsBody2Step;
 };
 
-export type ToolsCallParamsBody112Arguments = {
-  "body": ToolsCallParamsBody112ArgumentsBody0 | ToolsCallParamsBody112ArgumentsBody1 | ToolsCallParamsBody112ArgumentsBody2;
+export type ToolsCallParamsBody127Arguments = {
+  "body": ToolsCallParamsBody127ArgumentsBody0 | ToolsCallParamsBody127ArgumentsBody1 | ToolsCallParamsBody127ArgumentsBody2;
 };
 
-export type ToolsCallParamsBody112 = {
+export type ToolsCallParamsBody127 = {
   "name": "assessment_action";
-  "arguments": ToolsCallParamsBody112Arguments;
+  "arguments": ToolsCallParamsBody127Arguments;
 };
 
-export type ToolsCallParamsBody113ArgumentsBody = {
+export type ToolsCallParamsBody128ArgumentsBody = {
   "target_id": string;
   "revision": string;
   "report": unknown;
 };
 
-export type ToolsCallParamsBody113Arguments = {
-  "body": ToolsCallParamsBody113ArgumentsBody;
+export type ToolsCallParamsBody128Arguments = {
+  "body": ToolsCallParamsBody128ArgumentsBody;
 };
 
-export type ToolsCallParamsBody113 = {
+export type ToolsCallParamsBody128 = {
   "name": "assessment_import";
-  "arguments": ToolsCallParamsBody113Arguments;
+  "arguments": ToolsCallParamsBody128Arguments;
 };
 
-export type ToolsCallParamsBody114Arguments = {
+export type ToolsCallParamsBody129Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody114 = {
+export type ToolsCallParamsBody129 = {
   "name": "testing_templates";
-  "arguments"?: ToolsCallParamsBody114Arguments;
+  "arguments"?: ToolsCallParamsBody129Arguments;
 };
 
-export type ToolsCallParamsBody115ArgumentsBody = {
+export type ToolsCallParamsBody130ArgumentsBody = {
   "schema": string;
   "preview"?: boolean;
 };
 
-export type ToolsCallParamsBody115Arguments = {
-  "body": ToolsCallParamsBody115ArgumentsBody;
+export type ToolsCallParamsBody130Arguments = {
+  "body": ToolsCallParamsBody130ArgumentsBody;
 };
 
-export type ToolsCallParamsBody115 = {
+export type ToolsCallParamsBody130 = {
   "name": "testing_templates_import";
-  "arguments": ToolsCallParamsBody115Arguments;
+  "arguments": ToolsCallParamsBody130Arguments;
 };
 
-export type ToolsCallParamsBody116ArgumentsBody = {
+export type ToolsCallParamsBody131ArgumentsBody = {
   "id": string;
 };
 
-export type ToolsCallParamsBody116Arguments = {
-  "body": ToolsCallParamsBody116ArgumentsBody;
+export type ToolsCallParamsBody131Arguments = {
+  "body": ToolsCallParamsBody131ArgumentsBody;
 };
 
-export type ToolsCallParamsBody116 = {
+export type ToolsCallParamsBody131 = {
   "name": "testing_template_remove";
-  "arguments": ToolsCallParamsBody116Arguments;
+  "arguments": ToolsCallParamsBody131Arguments;
 };
 
-export type ToolsCallParamsBody117Arguments = {
+export type ToolsCallParamsBody132Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody117 = {
+export type ToolsCallParamsBody132 = {
   "name": "protocol_chains";
-  "arguments"?: ToolsCallParamsBody117Arguments;
+  "arguments"?: ToolsCallParamsBody132Arguments;
 };
 
-export type ToolsCallParamsBody118ArgumentsQuery = {
+export type ToolsCallParamsBody133ArgumentsQuery = {
   "q": string;
 };
 
-export type ToolsCallParamsBody118Arguments = {
-  "query": ToolsCallParamsBody118ArgumentsQuery;
+export type ToolsCallParamsBody133Arguments = {
+  "query": ToolsCallParamsBody133ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody118 = {
+export type ToolsCallParamsBody133 = {
   "name": "protocol_discover";
-  "arguments": ToolsCallParamsBody118Arguments;
+  "arguments": ToolsCallParamsBody133Arguments;
 };
 
-export type ToolsCallParamsBody119ArgumentsQuery = {
+export type ToolsCallParamsBody134ArgumentsQuery = {
   "page"?: number;
 };
 
-export type ToolsCallParamsBody119Arguments = {
-  "query"?: ToolsCallParamsBody119ArgumentsQuery;
+export type ToolsCallParamsBody134Arguments = {
+  "query"?: ToolsCallParamsBody134ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody119 = {
+export type ToolsCallParamsBody134 = {
   "name": "protocol_targets";
-  "arguments"?: ToolsCallParamsBody119Arguments;
+  "arguments"?: ToolsCallParamsBody134Arguments;
 };
 
-export type ToolsCallParamsBody120Arguments = {
+export type ToolsCallParamsBody135Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody120 = {
+export type ToolsCallParamsBody135 = {
   "name": "protocol_target_get";
-  "arguments": ToolsCallParamsBody120Arguments;
+  "arguments": ToolsCallParamsBody135Arguments;
 };
 
-export type ToolsCallParamsBody121ArgumentsBody = {
+export type ToolsCallParamsBody136ArgumentsBody = {
   "name": string;
   "chain": string;
   "address": string;
   "protocol_slug"?: string | null;
 };
 
-export type ToolsCallParamsBody121Arguments = {
-  "body": ToolsCallParamsBody121ArgumentsBody;
+export type ToolsCallParamsBody136Arguments = {
+  "body": ToolsCallParamsBody136ArgumentsBody;
 };
 
-export type ToolsCallParamsBody121 = {
+export type ToolsCallParamsBody136 = {
   "name": "protocol_target_add";
-  "arguments": ToolsCallParamsBody121Arguments;
+  "arguments": ToolsCallParamsBody136Arguments;
 };
 
-export type ToolsCallParamsBody122ArgumentsBody = {
+export type ToolsCallParamsBody137ArgumentsBody = {
   "request_id": string;
 };
 
-export type ToolsCallParamsBody122Arguments = {
+export type ToolsCallParamsBody137Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody122ArgumentsBody;
+  "body": ToolsCallParamsBody137ArgumentsBody;
 };
 
-export type ToolsCallParamsBody122 = {
+export type ToolsCallParamsBody137 = {
   "name": "protocol_run";
-  "arguments": ToolsCallParamsBody122Arguments;
+  "arguments": ToolsCallParamsBody137Arguments;
 };
 
-export type ToolsCallParamsBody123ArgumentsQuery = {
+export type ToolsCallParamsBody138ArgumentsQuery = {
   "target"?: string;
   "page"?: number;
 };
 
-export type ToolsCallParamsBody123Arguments = {
-  "query"?: ToolsCallParamsBody123ArgumentsQuery;
+export type ToolsCallParamsBody138Arguments = {
+  "query"?: ToolsCallParamsBody138ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody123 = {
+export type ToolsCallParamsBody138 = {
   "name": "protocol_runs";
-  "arguments"?: ToolsCallParamsBody123Arguments;
+  "arguments"?: ToolsCallParamsBody138Arguments;
 };
 
-export type ToolsCallParamsBody124Arguments = {
+export type ToolsCallParamsBody139Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody124 = {
+export type ToolsCallParamsBody139 = {
   "name": "protocol_run_get";
-  "arguments": ToolsCallParamsBody124Arguments;
+  "arguments": ToolsCallParamsBody139Arguments;
 };
 
-export type ToolsCallParamsBody125Arguments = {
+export type ToolsCallParamsBody140Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody125 = {
+export type ToolsCallParamsBody140 = {
   "name": "protocol_surface";
-  "arguments": ToolsCallParamsBody125Arguments;
+  "arguments": ToolsCallParamsBody140Arguments;
 };
 
-export type ToolsCallParamsBody126ArgumentsQuery = {
+export type ToolsCallParamsBody141ArgumentsQuery = {
   "after"?: string;
   "revision": number;
 };
 
-export type ToolsCallParamsBody126Arguments = {
+export type ToolsCallParamsBody141Arguments = {
   "id": string;
-  "query": ToolsCallParamsBody126ArgumentsQuery;
+  "query": ToolsCallParamsBody141ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody126 = {
+export type ToolsCallParamsBody141 = {
   "name": "protocol_surface_chunks";
-  "arguments": ToolsCallParamsBody126Arguments;
+  "arguments": ToolsCallParamsBody141Arguments;
 };
 
-export type ToolsCallParamsBody127Arguments = {
+export type ToolsCallParamsBody142Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody127 = {
+export type ToolsCallParamsBody142 = {
   "name": "protocol_surface_cancel";
-  "arguments": ToolsCallParamsBody127Arguments;
+  "arguments": ToolsCallParamsBody142Arguments;
 };
 
-export type ToolsCallParamsBody128Arguments = {
+export type ToolsCallParamsBody143Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody128 = {
+export type ToolsCallParamsBody143 = {
   "name": "protocol_surface_resume";
-  "arguments": ToolsCallParamsBody128Arguments;
+  "arguments": ToolsCallParamsBody143Arguments;
 };
 
-export type ToolsCallParamsBody129ArgumentsBodySuiteTestsItem = {
+export type ToolsCallParamsBody144ArgumentsBodySuiteTestsItem = {
   "function": string;
   "title": string;
   "invariant": string;
   "remediation": string;
 };
 
-export type ToolsCallParamsBody129ArgumentsBodySuite = {
+export type ToolsCallParamsBody144ArgumentsBodySuite = {
   "name": string;
   "automatic"?: boolean;
   "source": string;
   "contract": string;
-  "tests": Array<ToolsCallParamsBody129ArgumentsBodySuiteTestsItem>;
+  "tests": Array<ToolsCallParamsBody144ArgumentsBodySuiteTestsItem>;
   "iterations": number;
   "seed": string;
   "block_number"?: string;
 };
 
-export type ToolsCallParamsBody129ArgumentsBody = {
+export type ToolsCallParamsBody144ArgumentsBody = {
   "request_id": string;
-  "suite": ToolsCallParamsBody129ArgumentsBodySuite;
+  "suite": ToolsCallParamsBody144ArgumentsBodySuite;
 };
 
-export type ToolsCallParamsBody129Arguments = {
+export type ToolsCallParamsBody144Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody129ArgumentsBody;
+  "body": ToolsCallParamsBody144ArgumentsBody;
 };
 
-export type ToolsCallParamsBody129 = {
+export type ToolsCallParamsBody144 = {
   "name": "protocol_simulate";
-  "arguments": ToolsCallParamsBody129Arguments;
+  "arguments": ToolsCallParamsBody144Arguments;
 };
 
-export type ToolsCallParamsBody130ArgumentsQuery = {
+export type ToolsCallParamsBody145ArgumentsQuery = {
   "target"?: string;
   "page"?: number;
 };
 
-export type ToolsCallParamsBody130Arguments = {
-  "query"?: ToolsCallParamsBody130ArgumentsQuery;
+export type ToolsCallParamsBody145Arguments = {
+  "query"?: ToolsCallParamsBody145ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody130 = {
+export type ToolsCallParamsBody145 = {
   "name": "protocol_simulations";
-  "arguments"?: ToolsCallParamsBody130Arguments;
+  "arguments"?: ToolsCallParamsBody145Arguments;
 };
 
-export type ToolsCallParamsBody131Arguments = {
+export type ToolsCallParamsBody146Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody131 = {
+export type ToolsCallParamsBody146 = {
   "name": "protocol_simulation_get";
-  "arguments": ToolsCallParamsBody131Arguments;
+  "arguments": ToolsCallParamsBody146Arguments;
 };
 
-export type ToolsCallParamsBody132Arguments = {
+export type ToolsCallParamsBody147Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody132 = {
+export type ToolsCallParamsBody147 = {
   "name": "protocol_simulation_cancel";
-  "arguments": ToolsCallParamsBody132Arguments;
+  "arguments": ToolsCallParamsBody147Arguments;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteSource0 = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteSource0 = {
   "kind": "published";
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteSource1 = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteSource1 = {
   "kind": "bundle";
   "files": Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemCallsItem = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemCallsItem = {
   "function": string;
   "args"?: Array<unknown>;
   "caller"?: "owner" | "attacker" | "payer";
   "value"?: string;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem = {
   "address": "owner" | "attacker" | "payer" | string;
   "signer": boolean;
   "writable": boolean;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItem = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItem = {
   "data": string;
-  "accounts": Array<ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem>;
+  "accounts": Array<ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem>;
   "signers"?: Array<"owner" | "attacker" | "payer">;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemAssertionsItem = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemAssertionsItem = {
   "function": string;
   "args"?: Array<unknown>;
   "equals": unknown;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteScenariosItem = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteScenariosItem = {
   "name": string;
-  "calls"?: Array<ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemCallsItem>;
-  "instructions"?: Array<ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItem>;
+  "calls"?: Array<ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemCallsItem>;
+  "instructions"?: Array<ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItem>;
   "guarded"?: boolean;
   "once"?: boolean;
   "ordered"?: boolean;
   "reject_malformed"?: boolean;
-  "assertions"?: Array<ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemAssertionsItem>;
+  "assertions"?: Array<ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemAssertionsItem>;
   "unchanged_accounts"?: Array<"owner" | "attacker" | "payer" | string>;
   "assumptions"?: Array<string>;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteSolanaAccountsItem = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteSolanaAccountsItem = {
   "address": "owner" | "attacker" | "payer" | string;
   "owner": string;
   "lamports": number;
@@ -6627,15 +6973,15 @@ export type ToolsCallParamsBody133ArgumentsBodySuiteSolanaAccountsItem = {
   "executable"?: boolean;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteSolana = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteSolana = {
   "program": string;
   "program_base64"?: string;
   "binary_path"?: string;
   "idl"?: Record<string, unknown>;
-  "accounts"?: Array<ToolsCallParamsBody133ArgumentsBodySuiteSolanaAccountsItem>;
+  "accounts"?: Array<ToolsCallParamsBody148ArgumentsBodySuiteSolanaAccountsItem>;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuiteRustPropertiesItem = {
+export type ToolsCallParamsBody148ArgumentsBodySuiteRustPropertiesItem = {
   "name": string;
   "module": string;
   "arguments": Record<string, unknown>;
@@ -6643,17 +6989,17 @@ export type ToolsCallParamsBody133ArgumentsBodySuiteRustPropertiesItem = {
   "assertion": string;
 };
 
-export type ToolsCallParamsBody133ArgumentsBodySuite = {
+export type ToolsCallParamsBody148ArgumentsBodySuite = {
   "name": string;
-  "source": ToolsCallParamsBody133ArgumentsBodySuiteSource0 | ToolsCallParamsBody133ArgumentsBodySuiteSource1;
+  "source": ToolsCallParamsBody148ArgumentsBodySuiteSource0 | ToolsCallParamsBody148ArgumentsBodySuiteSource1;
   "family": "evm" | "solana";
   "contract"?: string;
   "source_file"?: string;
   "constructor_args"?: Array<unknown>;
   "compiler_version"?: string;
-  "scenarios"?: Array<ToolsCallParamsBody133ArgumentsBodySuiteScenariosItem>;
-  "solana"?: ToolsCallParamsBody133ArgumentsBodySuiteSolana;
-  "rust_properties"?: Array<ToolsCallParamsBody133ArgumentsBodySuiteRustPropertiesItem>;
+  "scenarios"?: Array<ToolsCallParamsBody148ArgumentsBodySuiteScenariosItem>;
+  "solana"?: ToolsCallParamsBody148ArgumentsBodySuiteSolana;
+  "rust_properties"?: Array<ToolsCallParamsBody148ArgumentsBodySuiteRustPropertiesItem>;
   "engines"?: Array<"fuzz" | "smt" | "kani" | "rust_tests">;
   "iterations"?: number;
   "seed": string;
@@ -6661,82 +7007,82 @@ export type ToolsCallParamsBody133ArgumentsBodySuite = {
   "timeout_seconds"?: number;
 };
 
-export type ToolsCallParamsBody133ArgumentsBody = {
+export type ToolsCallParamsBody148ArgumentsBody = {
   "request_id": string;
-  "suite": ToolsCallParamsBody133ArgumentsBodySuite;
+  "suite": ToolsCallParamsBody148ArgumentsBodySuite;
 };
 
-export type ToolsCallParamsBody133Arguments = {
+export type ToolsCallParamsBody148Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody133ArgumentsBody;
+  "body": ToolsCallParamsBody148ArgumentsBody;
 };
 
-export type ToolsCallParamsBody133 = {
+export type ToolsCallParamsBody148 = {
   "name": "protocol_verify";
-  "arguments": ToolsCallParamsBody133Arguments;
+  "arguments": ToolsCallParamsBody148Arguments;
 };
 
-export type ToolsCallParamsBody134ArgumentsQuery = {
+export type ToolsCallParamsBody149ArgumentsQuery = {
   "target": string;
   "page"?: number;
 };
 
-export type ToolsCallParamsBody134Arguments = {
-  "query": ToolsCallParamsBody134ArgumentsQuery;
+export type ToolsCallParamsBody149Arguments = {
+  "query": ToolsCallParamsBody149ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody134 = {
+export type ToolsCallParamsBody149 = {
   "name": "protocol_verifications";
-  "arguments": ToolsCallParamsBody134Arguments;
+  "arguments": ToolsCallParamsBody149Arguments;
 };
 
-export type ToolsCallParamsBody135ArgumentsQuery = {
+export type ToolsCallParamsBody150ArgumentsQuery = {
   "source"?: "0" | "1";
 };
 
-export type ToolsCallParamsBody135Arguments = {
+export type ToolsCallParamsBody150Arguments = {
   "id": string;
-  "query"?: ToolsCallParamsBody135ArgumentsQuery;
+  "query"?: ToolsCallParamsBody150ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody135 = {
+export type ToolsCallParamsBody150 = {
   "name": "protocol_verification_get";
-  "arguments": ToolsCallParamsBody135Arguments;
+  "arguments": ToolsCallParamsBody150Arguments;
 };
 
-export type ToolsCallParamsBody136Arguments = {
+export type ToolsCallParamsBody151Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody136 = {
+export type ToolsCallParamsBody151 = {
   "name": "protocol_verification_cancel";
-  "arguments": ToolsCallParamsBody136Arguments;
+  "arguments": ToolsCallParamsBody151Arguments;
 };
 
-export type ToolsCallParamsBody137Arguments = {
+export type ToolsCallParamsBody152Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody137 = {
+export type ToolsCallParamsBody152 = {
   "name": "protocol_verification_resume";
-  "arguments": ToolsCallParamsBody137Arguments;
+  "arguments": ToolsCallParamsBody152Arguments;
 };
 
-export type ToolsCallParamsBody138ArgumentsBody = {
+export type ToolsCallParamsBody153ArgumentsBody = {
   "request_id": string;
 };
 
-export type ToolsCallParamsBody138Arguments = {
+export type ToolsCallParamsBody153Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody138ArgumentsBody;
+  "body": ToolsCallParamsBody153ArgumentsBody;
 };
 
-export type ToolsCallParamsBody138 = {
+export type ToolsCallParamsBody153 = {
   "name": "protocol_verification_replay";
-  "arguments": ToolsCallParamsBody138Arguments;
+  "arguments": ToolsCallParamsBody153Arguments;
 };
 
-export type ToolsCallParamsBody139ArgumentsQuery = {
+export type ToolsCallParamsBody154ArgumentsQuery = {
   "q"?: string;
   "offset"?: number;
   "limit"?: number;
@@ -6746,193 +7092,193 @@ export type ToolsCallParamsBody139ArgumentsQuery = {
   "outcome"?: string;
 };
 
-export type ToolsCallParamsBody139Arguments = {
-  "query"?: ToolsCallParamsBody139ArgumentsQuery;
+export type ToolsCallParamsBody154Arguments = {
+  "query"?: ToolsCallParamsBody154ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody139 = {
+export type ToolsCallParamsBody154 = {
   "name": "xray_resources";
-  "arguments"?: ToolsCallParamsBody139Arguments;
+  "arguments"?: ToolsCallParamsBody154Arguments;
 };
 
-export type ToolsCallParamsBody140ArgumentsBody = {
+export type ToolsCallParamsBody155ArgumentsBody = {
   "url": string;
   "mode"?: "lookup_or_scan" | "rescan";
 };
 
-export type ToolsCallParamsBody140Arguments = {
-  "body": ToolsCallParamsBody140ArgumentsBody;
+export type ToolsCallParamsBody155Arguments = {
+  "body": ToolsCallParamsBody155ArgumentsBody;
   "idempotency_key": string;
 };
 
-export type ToolsCallParamsBody140 = {
+export type ToolsCallParamsBody155 = {
   "name": "xray_scan";
-  "arguments": ToolsCallParamsBody140Arguments;
+  "arguments": ToolsCallParamsBody155Arguments;
 };
 
-export type ToolsCallParamsBody141Arguments = {
+export type ToolsCallParamsBody156Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody141 = {
+export type ToolsCallParamsBody156 = {
   "name": "xray_progress";
-  "arguments": ToolsCallParamsBody141Arguments;
+  "arguments": ToolsCallParamsBody156Arguments;
 };
 
-export type ToolsCallParamsBody142Arguments = {
+export type ToolsCallParamsBody157Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody142 = {
+export type ToolsCallParamsBody157 = {
   "name": "xray_pause";
-  "arguments": ToolsCallParamsBody142Arguments;
+  "arguments": ToolsCallParamsBody157Arguments;
 };
 
-export type ToolsCallParamsBody143Arguments = {
+export type ToolsCallParamsBody158Arguments = {
   "id": string;
 };
 
-export type ToolsCallParamsBody143 = {
+export type ToolsCallParamsBody158 = {
   "name": "xray_resume";
-  "arguments": ToolsCallParamsBody143Arguments;
+  "arguments": ToolsCallParamsBody158Arguments;
 };
 
-export type ToolsCallParamsBody144ArgumentsQuery = {
+export type ToolsCallParamsBody159ArgumentsQuery = {
   "batch"?: number;
   "part"?: number;
   "path"?: string;
 };
 
-export type ToolsCallParamsBody144Arguments = {
+export type ToolsCallParamsBody159Arguments = {
   "id": string;
-  "query"?: ToolsCallParamsBody144ArgumentsQuery;
+  "query"?: ToolsCallParamsBody159ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody144 = {
+export type ToolsCallParamsBody159 = {
   "name": "xray_live_collection";
-  "arguments": ToolsCallParamsBody144Arguments;
+  "arguments": ToolsCallParamsBody159Arguments;
 };
 
-export type ToolsCallParamsBody145ArgumentsQuery = {
+export type ToolsCallParamsBody160ArgumentsQuery = {
   "resource_id": string;
   "scan_id"?: string;
 };
 
-export type ToolsCallParamsBody145Arguments = {
-  "query": ToolsCallParamsBody145ArgumentsQuery;
+export type ToolsCallParamsBody160Arguments = {
+  "query": ToolsCallParamsBody160ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody145 = {
+export type ToolsCallParamsBody160 = {
   "name": "xray_report";
-  "arguments": ToolsCallParamsBody145Arguments;
+  "arguments": ToolsCallParamsBody160Arguments;
 };
 
-export type ToolsCallParamsBody146ArgumentsQuery = {
+export type ToolsCallParamsBody161ArgumentsQuery = {
   "resource_id": string;
   "offset"?: number;
 };
 
-export type ToolsCallParamsBody146Arguments = {
-  "query": ToolsCallParamsBody146ArgumentsQuery;
+export type ToolsCallParamsBody161Arguments = {
+  "query": ToolsCallParamsBody161ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody146 = {
+export type ToolsCallParamsBody161 = {
   "name": "xray_history";
-  "arguments": ToolsCallParamsBody146Arguments;
+  "arguments": ToolsCallParamsBody161Arguments;
 };
 
-export type ToolsCallParamsBody147ArgumentsQuery = {
+export type ToolsCallParamsBody162ArgumentsQuery = {
   "scan_id": string;
   "batch"?: number;
   "part"?: number;
 };
 
-export type ToolsCallParamsBody147Arguments = {
-  "query": ToolsCallParamsBody147ArgumentsQuery;
+export type ToolsCallParamsBody162Arguments = {
+  "query": ToolsCallParamsBody162ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody147 = {
+export type ToolsCallParamsBody162 = {
   "name": "xray_collection";
-  "arguments": ToolsCallParamsBody147Arguments;
+  "arguments": ToolsCallParamsBody162Arguments;
 };
 
-export type ToolsCallParamsBody148ArgumentsQuery = {
+export type ToolsCallParamsBody163ArgumentsQuery = {
   "resource_id": string;
   "scan_id": string;
 };
 
-export type ToolsCallParamsBody148Arguments = {
-  "query": ToolsCallParamsBody148ArgumentsQuery;
+export type ToolsCallParamsBody163Arguments = {
+  "query": ToolsCallParamsBody163ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody148 = {
+export type ToolsCallParamsBody163 = {
   "name": "xray_checks";
-  "arguments": ToolsCallParamsBody148Arguments;
+  "arguments": ToolsCallParamsBody163Arguments;
 };
 
-export type ToolsCallParamsBody149ArgumentsBodyTarget0 = {
+export type ToolsCallParamsBody164ArgumentsBodyTarget0 = {
   "kind": "page";
   "url": string;
   "batch"?: number;
 };
 
-export type ToolsCallParamsBody149ArgumentsBodyTarget1 = {
+export type ToolsCallParamsBody164ArgumentsBodyTarget1 = {
   "kind": "wallet";
   "index": number;
 };
 
-export type ToolsCallParamsBody149ArgumentsBodyTarget2 = {
+export type ToolsCallParamsBody164ArgumentsBodyTarget2 = {
   "kind": "download";
   "index": number;
 };
 
-export type ToolsCallParamsBody149ArgumentsBody = {
+export type ToolsCallParamsBody164ArgumentsBody = {
   "resource_id": string;
   "scan_id": string;
-  "target": ToolsCallParamsBody149ArgumentsBodyTarget0 | ToolsCallParamsBody149ArgumentsBodyTarget1 | ToolsCallParamsBody149ArgumentsBodyTarget2;
+  "target": ToolsCallParamsBody164ArgumentsBodyTarget0 | ToolsCallParamsBody164ArgumentsBodyTarget1 | ToolsCallParamsBody164ArgumentsBodyTarget2;
 };
 
-export type ToolsCallParamsBody149Arguments = {
-  "body": ToolsCallParamsBody149ArgumentsBody;
+export type ToolsCallParamsBody164Arguments = {
+  "body": ToolsCallParamsBody164ArgumentsBody;
 };
 
-export type ToolsCallParamsBody149 = {
+export type ToolsCallParamsBody164 = {
   "name": "xray_check";
-  "arguments": ToolsCallParamsBody149Arguments;
+  "arguments": ToolsCallParamsBody164Arguments;
 };
 
-export type ToolsCallParamsBody150ArgumentsBody = {
+export type ToolsCallParamsBody165ArgumentsBody = {
   "resource_id": string;
   "scan_id": string;
 };
 
-export type ToolsCallParamsBody150Arguments = {
-  "body": ToolsCallParamsBody150ArgumentsBody;
+export type ToolsCallParamsBody165Arguments = {
+  "body": ToolsCallParamsBody165ArgumentsBody;
 };
 
-export type ToolsCallParamsBody150 = {
+export type ToolsCallParamsBody165 = {
   "name": "xray_publish";
-  "arguments": ToolsCallParamsBody150Arguments;
+  "arguments": ToolsCallParamsBody165Arguments;
 };
 
-export type ToolsCallParamsBody151ArgumentsQuery = {
+export type ToolsCallParamsBody166ArgumentsQuery = {
   "q"?: string;
   "website"?: string;
   "resource"?: string;
   "after"?: string;
 };
 
-export type ToolsCallParamsBody151Arguments = {
-  "query"?: ToolsCallParamsBody151ArgumentsQuery;
+export type ToolsCallParamsBody166Arguments = {
+  "query"?: ToolsCallParamsBody166ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody151 = {
+export type ToolsCallParamsBody166 = {
   "name": "xray_knowledge";
-  "arguments"?: ToolsCallParamsBody151Arguments;
+  "arguments"?: ToolsCallParamsBody166Arguments;
 };
 
-export type ToolsCallParamsBody152ArgumentsBody = {
+export type ToolsCallParamsBody167ArgumentsBody = {
   "subject_id": string;
   "object_id"?: string | null;
   "kind": "identity" | "related" | "same_operator" | "impersonates";
@@ -6941,22 +7287,22 @@ export type ToolsCallParamsBody152ArgumentsBody = {
   "evidence_scan_id"?: string | null;
 };
 
-export type ToolsCallParamsBody152Arguments = {
-  "body": ToolsCallParamsBody152ArgumentsBody;
+export type ToolsCallParamsBody167Arguments = {
+  "body": ToolsCallParamsBody167ArgumentsBody;
 };
 
-export type ToolsCallParamsBody152 = {
+export type ToolsCallParamsBody167 = {
   "name": "xray_assess";
-  "arguments": ToolsCallParamsBody152Arguments;
+  "arguments": ToolsCallParamsBody167Arguments;
 };
 
-export type ToolsCallParamsBody153ArgumentsBodyProtection = {
+export type ToolsCallParamsBody168ArgumentsBodyProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallParamsBody153ArgumentsBody = {
+export type ToolsCallParamsBody168ArgumentsBody = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -6965,35 +7311,35 @@ export type ToolsCallParamsBody153ArgumentsBody = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallParamsBody153ArgumentsBodyProtection;
+  "protection"?: ToolsCallParamsBody168ArgumentsBodyProtection;
 };
 
-export type ToolsCallParamsBody153Arguments = {
-  "body": ToolsCallParamsBody153ArgumentsBody;
+export type ToolsCallParamsBody168Arguments = {
+  "body": ToolsCallParamsBody168ArgumentsBody;
 };
 
-export type ToolsCallParamsBody153 = {
+export type ToolsCallParamsBody168 = {
   "name": "review_action";
-  "arguments": ToolsCallParamsBody153Arguments;
+  "arguments": ToolsCallParamsBody168Arguments;
 };
 
-export type ToolsCallParamsBody154Arguments = {
+export type ToolsCallParamsBody169Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody154 = {
+export type ToolsCallParamsBody169 = {
   "name": "review_get";
-  "arguments": ToolsCallParamsBody154Arguments;
+  "arguments": ToolsCallParamsBody169Arguments;
 };
 
-export type ToolsCallParamsBody155ArgumentsBodyActionProtection = {
+export type ToolsCallParamsBody170ArgumentsBodyActionProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallParamsBody155ArgumentsBodyAction = {
+export type ToolsCallParamsBody170ArgumentsBodyAction = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -7002,130 +7348,130 @@ export type ToolsCallParamsBody155ArgumentsBodyAction = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallParamsBody155ArgumentsBodyActionProtection;
+  "protection"?: ToolsCallParamsBody170ArgumentsBodyActionProtection;
 };
 
-export type ToolsCallParamsBody155ArgumentsBody = {
-  "action": ToolsCallParamsBody155ArgumentsBodyAction;
+export type ToolsCallParamsBody170ArgumentsBody = {
+  "action": ToolsCallParamsBody170ArgumentsBodyAction;
   "execution_id": string;
 };
 
-export type ToolsCallParamsBody155Arguments = {
-  "body": ToolsCallParamsBody155ArgumentsBody;
+export type ToolsCallParamsBody170Arguments = {
+  "body": ToolsCallParamsBody170ArgumentsBody;
 };
 
-export type ToolsCallParamsBody155 = {
+export type ToolsCallParamsBody170 = {
   "name": "security_execution_claim";
-  "arguments": ToolsCallParamsBody155Arguments;
+  "arguments": ToolsCallParamsBody170Arguments;
 };
 
-export type ToolsCallParamsBody156ArgumentsBody = {
+export type ToolsCallParamsBody171ArgumentsBody = {
   "execution_id": string;
   "status": "submitted" | "failed" | "unknown";
   "transaction_reference"?: string;
 };
 
-export type ToolsCallParamsBody156Arguments = {
-  "body": ToolsCallParamsBody156ArgumentsBody;
+export type ToolsCallParamsBody171Arguments = {
+  "body": ToolsCallParamsBody171ArgumentsBody;
 };
 
-export type ToolsCallParamsBody156 = {
+export type ToolsCallParamsBody171 = {
   "name": "security_execution_report";
-  "arguments": ToolsCallParamsBody156Arguments;
+  "arguments": ToolsCallParamsBody171Arguments;
 };
 
-export type ToolsCallParamsBody157Arguments = {
+export type ToolsCallParamsBody172Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody157 = {
+export type ToolsCallParamsBody172 = {
   "name": "security_capabilities";
-  "arguments"?: ToolsCallParamsBody157Arguments;
+  "arguments"?: ToolsCallParamsBody172Arguments;
 };
 
-export type ToolsCallParamsBody158Arguments = {
+export type ToolsCallParamsBody173Arguments = {
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody158 = {
+export type ToolsCallParamsBody173 = {
   "name": "security_fee_capabilities";
-  "arguments"?: ToolsCallParamsBody158Arguments;
+  "arguments"?: ToolsCallParamsBody173Arguments;
 };
 
-export type ToolsCallParamsBody159ArgumentsBody = {
+export type ToolsCallParamsBody174ArgumentsBody = {
   "review_request_id": string;
   "rail": "near" | "solana" | "evm" | "bitcoin";
 };
 
-export type ToolsCallParamsBody159Arguments = {
-  "body": ToolsCallParamsBody159ArgumentsBody;
+export type ToolsCallParamsBody174Arguments = {
+  "body": ToolsCallParamsBody174ArgumentsBody;
 };
 
-export type ToolsCallParamsBody159 = {
+export type ToolsCallParamsBody174 = {
   "name": "security_fee_quote";
-  "arguments": ToolsCallParamsBody159Arguments;
+  "arguments": ToolsCallParamsBody174Arguments;
 };
 
-export type ToolsCallParamsBody160ArgumentsBody = {
+export type ToolsCallParamsBody175ArgumentsBody = {
   "quote_id": string;
   "transaction_reference": string;
 };
 
-export type ToolsCallParamsBody160Arguments = {
-  "body": ToolsCallParamsBody160ArgumentsBody;
+export type ToolsCallParamsBody175Arguments = {
+  "body": ToolsCallParamsBody175ArgumentsBody;
 };
 
-export type ToolsCallParamsBody160 = {
+export type ToolsCallParamsBody175 = {
   "name": "security_fee_settle";
-  "arguments": ToolsCallParamsBody160Arguments;
+  "arguments": ToolsCallParamsBody175Arguments;
 };
 
-export type ToolsCallParamsBody161ArgumentsBody = {
+export type ToolsCallParamsBody176ArgumentsBody = {
   "action_review_id"?: string;
   "payload": Record<string, unknown>;
   "intent"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody161Arguments = {
-  "body": ToolsCallParamsBody161ArgumentsBody;
+export type ToolsCallParamsBody176Arguments = {
+  "body": ToolsCallParamsBody176ArgumentsBody;
 };
 
-export type ToolsCallParamsBody161 = {
+export type ToolsCallParamsBody176 = {
   "name": "evidence_commit";
-  "arguments": ToolsCallParamsBody161Arguments;
+  "arguments": ToolsCallParamsBody176Arguments;
 };
 
-export type ToolsCallParamsBody162Arguments = {
+export type ToolsCallParamsBody177Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody162 = {
+export type ToolsCallParamsBody177 = {
   "name": "evidence_get";
-  "arguments": ToolsCallParamsBody162Arguments;
+  "arguments": ToolsCallParamsBody177Arguments;
 };
 
-export type ToolsCallParamsBody163ArgumentsQuery = {
+export type ToolsCallParamsBody178ArgumentsQuery = {
   "node_type"?: string;
   "ref_hash"?: string;
 };
 
-export type ToolsCallParamsBody163Arguments = {
-  "query"?: ToolsCallParamsBody163ArgumentsQuery;
+export type ToolsCallParamsBody178Arguments = {
+  "query"?: ToolsCallParamsBody178ArgumentsQuery;
 };
 
-export type ToolsCallParamsBody163 = {
+export type ToolsCallParamsBody178 = {
   "name": "graph_query";
-  "arguments"?: ToolsCallParamsBody163Arguments;
+  "arguments"?: ToolsCallParamsBody178Arguments;
 };
 
-export type ToolsCallParamsBody164ArgumentsBodyProtection = {
+export type ToolsCallParamsBody179ArgumentsBodyProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallParamsBody164ArgumentsBody = {
+export type ToolsCallParamsBody179ArgumentsBody = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -7134,25 +7480,25 @@ export type ToolsCallParamsBody164ArgumentsBody = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallParamsBody164ArgumentsBodyProtection;
+  "protection"?: ToolsCallParamsBody179ArgumentsBodyProtection;
 };
 
-export type ToolsCallParamsBody164Arguments = {
-  "body": ToolsCallParamsBody164ArgumentsBody;
+export type ToolsCallParamsBody179Arguments = {
+  "body": ToolsCallParamsBody179ArgumentsBody;
 };
 
-export type ToolsCallParamsBody164 = {
+export type ToolsCallParamsBody179 = {
   "name": "policy_evaluate";
-  "arguments": ToolsCallParamsBody164Arguments;
+  "arguments": ToolsCallParamsBody179Arguments;
 };
 
-export type ToolsCallParamsBody165ArgumentsBodyProtection = {
+export type ToolsCallParamsBody180ArgumentsBodyProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallParamsBody165ArgumentsBody = {
+export type ToolsCallParamsBody180ArgumentsBody = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -7161,35 +7507,35 @@ export type ToolsCallParamsBody165ArgumentsBody = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallParamsBody165ArgumentsBodyProtection;
+  "protection"?: ToolsCallParamsBody180ArgumentsBodyProtection;
 };
 
-export type ToolsCallParamsBody165Arguments = {
-  "body": ToolsCallParamsBody165ArgumentsBody;
+export type ToolsCallParamsBody180Arguments = {
+  "body": ToolsCallParamsBody180ArgumentsBody;
 };
 
-export type ToolsCallParamsBody165 = {
+export type ToolsCallParamsBody180 = {
   "name": "web_session";
-  "arguments": ToolsCallParamsBody165Arguments;
+  "arguments": ToolsCallParamsBody180Arguments;
 };
 
-export type ToolsCallParamsBody166Arguments = {
+export type ToolsCallParamsBody181Arguments = {
   "id": string;
   "query"?: Record<string, unknown>;
 };
 
-export type ToolsCallParamsBody166 = {
+export type ToolsCallParamsBody181 = {
   "name": "monitor_configuration";
-  "arguments": ToolsCallParamsBody166Arguments;
+  "arguments": ToolsCallParamsBody181Arguments;
 };
 
-export type ToolsCallParamsBody167ArgumentsBodyInputsItem = {
+export type ToolsCallParamsBody182ArgumentsBodyInputsItem = {
   "field": string;
   "value": string;
   "kind"?: "text" | "code" | "path" | "url";
 };
 
-export type ToolsCallParamsBody167ArgumentsBodyEdge = {
+export type ToolsCallParamsBody182ArgumentsBodyEdge = {
   "country"?: string;
   "asn"?: number;
   "tls_version"?: "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
@@ -7199,13 +7545,13 @@ export type ToolsCallParamsBody167ArgumentsBodyEdge = {
   "waf_score"?: number;
 };
 
-export type ToolsCallParamsBody167ArgumentsBodyProviderDetectionsItem = {
+export type ToolsCallParamsBody182ArgumentsBodyProviderDetectionsItem = {
   "model_id": string;
   "rule_id": string;
   "severity": "medium" | "high" | "critical";
 };
 
-export type ToolsCallParamsBody167ArgumentsBody = {
+export type ToolsCallParamsBody182ArgumentsBody = {
   "event_id": string;
   "request_id": string;
   "occurred_at": string;
@@ -7227,34 +7573,34 @@ export type ToolsCallParamsBody167ArgumentsBody = {
   "duration_ms"?: number;
   "request_bytes"?: number;
   "response_bytes"?: number;
-  "inputs"?: Array<ToolsCallParamsBody167ArgumentsBodyInputsItem>;
+  "inputs"?: Array<ToolsCallParamsBody182ArgumentsBodyInputsItem>;
   "signals"?: Array<"object_access_denied" | "function_access_denied" | "protected_field_rejected" | "authentication_failed" | "authentication_succeeded" | "session_rejected" | "outbound_destination_blocked" | "upload_quarantined" | "export_limit_exceeded" | "webhook_signature_rejected" | "webhook_replayed" | "cors_rejected" | "csrf_rejected" | "workflow_rejected" | "duplicate_execution_rejected" | "jwt_rejected" | "resource_limit_exceeded">;
   "authentication_subject"?: string;
-  "edge"?: ToolsCallParamsBody167ArgumentsBodyEdge;
-  "provider_detections"?: Array<ToolsCallParamsBody167ArgumentsBodyProviderDetectionsItem>;
+  "edge"?: ToolsCallParamsBody182ArgumentsBodyEdge;
+  "provider_detections"?: Array<ToolsCallParamsBody182ArgumentsBodyProviderDetectionsItem>;
   "enforcement"?: "none" | "observed" | "blocked" | "challenged" | "rate_limited" | "failed";
   "decision_id"?: string;
   "inspection"?: "complete" | "metadata_only" | "truncated" | "unsupported";
   "authorized_test"?: boolean;
 };
 
-export type ToolsCallParamsBody167Arguments = {
+export type ToolsCallParamsBody182Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody167ArgumentsBody;
+  "body": ToolsCallParamsBody182ArgumentsBody;
 };
 
-export type ToolsCallParamsBody167 = {
+export type ToolsCallParamsBody182 = {
   "name": "monitor_evaluate";
-  "arguments": ToolsCallParamsBody167Arguments;
+  "arguments": ToolsCallParamsBody182Arguments;
 };
 
-export type ToolsCallParamsBody168ArgumentsBodyEventsItemInputsItem = {
+export type ToolsCallParamsBody183ArgumentsBodyEventsItemInputsItem = {
   "field": string;
   "value": string;
   "kind"?: "text" | "code" | "path" | "url";
 };
 
-export type ToolsCallParamsBody168ArgumentsBodyEventsItemEdge = {
+export type ToolsCallParamsBody183ArgumentsBodyEventsItemEdge = {
   "country"?: string;
   "asn"?: number;
   "tls_version"?: "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
@@ -7264,13 +7610,13 @@ export type ToolsCallParamsBody168ArgumentsBodyEventsItemEdge = {
   "waf_score"?: number;
 };
 
-export type ToolsCallParamsBody168ArgumentsBodyEventsItemProviderDetectionsItem = {
+export type ToolsCallParamsBody183ArgumentsBodyEventsItemProviderDetectionsItem = {
   "model_id": string;
   "rule_id": string;
   "severity": "medium" | "high" | "critical";
 };
 
-export type ToolsCallParamsBody168ArgumentsBodyEventsItem = {
+export type ToolsCallParamsBody183ArgumentsBodyEventsItem = {
   "event_id": string;
   "request_id": string;
   "occurred_at": string;
@@ -7292,32 +7638,32 @@ export type ToolsCallParamsBody168ArgumentsBodyEventsItem = {
   "duration_ms"?: number;
   "request_bytes"?: number;
   "response_bytes"?: number;
-  "inputs"?: Array<ToolsCallParamsBody168ArgumentsBodyEventsItemInputsItem>;
+  "inputs"?: Array<ToolsCallParamsBody183ArgumentsBodyEventsItemInputsItem>;
   "signals"?: Array<"object_access_denied" | "function_access_denied" | "protected_field_rejected" | "authentication_failed" | "authentication_succeeded" | "session_rejected" | "outbound_destination_blocked" | "upload_quarantined" | "export_limit_exceeded" | "webhook_signature_rejected" | "webhook_replayed" | "cors_rejected" | "csrf_rejected" | "workflow_rejected" | "duplicate_execution_rejected" | "jwt_rejected" | "resource_limit_exceeded">;
   "authentication_subject"?: string;
-  "edge"?: ToolsCallParamsBody168ArgumentsBodyEventsItemEdge;
-  "provider_detections"?: Array<ToolsCallParamsBody168ArgumentsBodyEventsItemProviderDetectionsItem>;
+  "edge"?: ToolsCallParamsBody183ArgumentsBodyEventsItemEdge;
+  "provider_detections"?: Array<ToolsCallParamsBody183ArgumentsBodyEventsItemProviderDetectionsItem>;
   "enforcement"?: "none" | "observed" | "blocked" | "challenged" | "rate_limited" | "failed";
   "decision_id"?: string;
   "inspection"?: "complete" | "metadata_only" | "truncated" | "unsupported";
   "authorized_test"?: boolean;
 };
 
-export type ToolsCallParamsBody168ArgumentsBody = {
-  "events": Array<ToolsCallParamsBody168ArgumentsBodyEventsItem>;
+export type ToolsCallParamsBody183ArgumentsBody = {
+  "events": Array<ToolsCallParamsBody183ArgumentsBodyEventsItem>;
 };
 
-export type ToolsCallParamsBody168Arguments = {
+export type ToolsCallParamsBody183Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody168ArgumentsBody;
+  "body": ToolsCallParamsBody183ArgumentsBody;
 };
 
-export type ToolsCallParamsBody168 = {
+export type ToolsCallParamsBody183 = {
   "name": "monitor_traffic";
-  "arguments": ToolsCallParamsBody168Arguments;
+  "arguments": ToolsCallParamsBody183Arguments;
 };
 
-export type ToolsCallParamsBody169ArgumentsBody = {
+export type ToolsCallParamsBody184ArgumentsBody = {
   "event_id": string;
   "event_type": "heartbeat" | "transaction" | "alert";
   "severity"?: "info" | "warning" | "critical";
@@ -7325,18 +7671,18 @@ export type ToolsCallParamsBody169ArgumentsBody = {
   "transaction_hash"?: string;
 };
 
-export type ToolsCallParamsBody169Arguments = {
+export type ToolsCallParamsBody184Arguments = {
   "id": string;
-  "body": ToolsCallParamsBody169ArgumentsBody;
+  "body": ToolsCallParamsBody184ArgumentsBody;
 };
 
-export type ToolsCallParamsBody169 = {
+export type ToolsCallParamsBody184 = {
   "name": "monitor_event";
-  "arguments": ToolsCallParamsBody169Arguments;
+  "arguments": ToolsCallParamsBody184Arguments;
 };
 
 export type ToolsCallParams = {
-  "body": ToolsCallParamsBody0 | ToolsCallParamsBody1 | ToolsCallParamsBody2 | ToolsCallParamsBody3 | ToolsCallParamsBody4 | ToolsCallParamsBody5 | ToolsCallParamsBody6 | ToolsCallParamsBody7 | ToolsCallParamsBody8 | ToolsCallParamsBody9 | ToolsCallParamsBody10 | ToolsCallParamsBody11 | ToolsCallParamsBody12 | ToolsCallParamsBody13 | ToolsCallParamsBody14 | ToolsCallParamsBody15 | ToolsCallParamsBody16 | ToolsCallParamsBody17 | ToolsCallParamsBody18 | ToolsCallParamsBody19 | ToolsCallParamsBody20 | ToolsCallParamsBody21 | ToolsCallParamsBody22 | ToolsCallParamsBody23 | ToolsCallParamsBody24 | ToolsCallParamsBody25 | ToolsCallParamsBody26 | ToolsCallParamsBody27 | ToolsCallParamsBody28 | ToolsCallParamsBody29 | ToolsCallParamsBody30 | ToolsCallParamsBody31 | ToolsCallParamsBody32 | ToolsCallParamsBody33 | ToolsCallParamsBody34 | ToolsCallParamsBody35 | ToolsCallParamsBody36 | ToolsCallParamsBody37 | ToolsCallParamsBody38 | ToolsCallParamsBody39 | ToolsCallParamsBody40 | ToolsCallParamsBody41 | ToolsCallParamsBody42 | ToolsCallParamsBody43 | ToolsCallParamsBody44 | ToolsCallParamsBody45 | ToolsCallParamsBody46 | ToolsCallParamsBody47 | ToolsCallParamsBody48 | ToolsCallParamsBody49 | ToolsCallParamsBody50 | ToolsCallParamsBody51 | ToolsCallParamsBody52 | ToolsCallParamsBody53 | ToolsCallParamsBody54 | ToolsCallParamsBody55 | ToolsCallParamsBody56 | ToolsCallParamsBody57 | ToolsCallParamsBody58 | ToolsCallParamsBody59 | ToolsCallParamsBody60 | ToolsCallParamsBody61 | ToolsCallParamsBody62 | ToolsCallParamsBody63 | ToolsCallParamsBody64 | ToolsCallParamsBody65 | ToolsCallParamsBody66 | ToolsCallParamsBody67 | ToolsCallParamsBody68 | ToolsCallParamsBody69 | ToolsCallParamsBody70 | ToolsCallParamsBody71 | ToolsCallParamsBody72 | ToolsCallParamsBody73 | ToolsCallParamsBody74 | ToolsCallParamsBody75 | ToolsCallParamsBody76 | ToolsCallParamsBody77 | ToolsCallParamsBody78 | ToolsCallParamsBody79 | ToolsCallParamsBody80 | ToolsCallParamsBody81 | ToolsCallParamsBody82 | ToolsCallParamsBody83 | ToolsCallParamsBody84 | ToolsCallParamsBody85 | ToolsCallParamsBody86 | ToolsCallParamsBody87 | ToolsCallParamsBody88 | ToolsCallParamsBody89 | ToolsCallParamsBody90 | ToolsCallParamsBody91 | ToolsCallParamsBody92 | ToolsCallParamsBody93 | ToolsCallParamsBody94 | ToolsCallParamsBody95 | ToolsCallParamsBody96 | ToolsCallParamsBody97 | ToolsCallParamsBody98 | ToolsCallParamsBody99 | ToolsCallParamsBody100 | ToolsCallParamsBody101 | ToolsCallParamsBody102 | ToolsCallParamsBody103 | ToolsCallParamsBody104 | ToolsCallParamsBody105 | ToolsCallParamsBody106 | ToolsCallParamsBody107 | ToolsCallParamsBody108 | ToolsCallParamsBody109 | ToolsCallParamsBody110 | ToolsCallParamsBody111 | ToolsCallParamsBody112 | ToolsCallParamsBody113 | ToolsCallParamsBody114 | ToolsCallParamsBody115 | ToolsCallParamsBody116 | ToolsCallParamsBody117 | ToolsCallParamsBody118 | ToolsCallParamsBody119 | ToolsCallParamsBody120 | ToolsCallParamsBody121 | ToolsCallParamsBody122 | ToolsCallParamsBody123 | ToolsCallParamsBody124 | ToolsCallParamsBody125 | ToolsCallParamsBody126 | ToolsCallParamsBody127 | ToolsCallParamsBody128 | ToolsCallParamsBody129 | ToolsCallParamsBody130 | ToolsCallParamsBody131 | ToolsCallParamsBody132 | ToolsCallParamsBody133 | ToolsCallParamsBody134 | ToolsCallParamsBody135 | ToolsCallParamsBody136 | ToolsCallParamsBody137 | ToolsCallParamsBody138 | ToolsCallParamsBody139 | ToolsCallParamsBody140 | ToolsCallParamsBody141 | ToolsCallParamsBody142 | ToolsCallParamsBody143 | ToolsCallParamsBody144 | ToolsCallParamsBody145 | ToolsCallParamsBody146 | ToolsCallParamsBody147 | ToolsCallParamsBody148 | ToolsCallParamsBody149 | ToolsCallParamsBody150 | ToolsCallParamsBody151 | ToolsCallParamsBody152 | ToolsCallParamsBody153 | ToolsCallParamsBody154 | ToolsCallParamsBody155 | ToolsCallParamsBody156 | ToolsCallParamsBody157 | ToolsCallParamsBody158 | ToolsCallParamsBody159 | ToolsCallParamsBody160 | ToolsCallParamsBody161 | ToolsCallParamsBody162 | ToolsCallParamsBody163 | ToolsCallParamsBody164 | ToolsCallParamsBody165 | ToolsCallParamsBody166 | ToolsCallParamsBody167 | ToolsCallParamsBody168 | ToolsCallParamsBody169;
+  "body": ToolsCallParamsBody0 | ToolsCallParamsBody1 | ToolsCallParamsBody2 | ToolsCallParamsBody3 | ToolsCallParamsBody4 | ToolsCallParamsBody5 | ToolsCallParamsBody6 | ToolsCallParamsBody7 | ToolsCallParamsBody8 | ToolsCallParamsBody9 | ToolsCallParamsBody10 | ToolsCallParamsBody11 | ToolsCallParamsBody12 | ToolsCallParamsBody13 | ToolsCallParamsBody14 | ToolsCallParamsBody15 | ToolsCallParamsBody16 | ToolsCallParamsBody17 | ToolsCallParamsBody18 | ToolsCallParamsBody19 | ToolsCallParamsBody20 | ToolsCallParamsBody21 | ToolsCallParamsBody22 | ToolsCallParamsBody23 | ToolsCallParamsBody24 | ToolsCallParamsBody25 | ToolsCallParamsBody26 | ToolsCallParamsBody27 | ToolsCallParamsBody28 | ToolsCallParamsBody29 | ToolsCallParamsBody30 | ToolsCallParamsBody31 | ToolsCallParamsBody32 | ToolsCallParamsBody33 | ToolsCallParamsBody34 | ToolsCallParamsBody35 | ToolsCallParamsBody36 | ToolsCallParamsBody37 | ToolsCallParamsBody38 | ToolsCallParamsBody39 | ToolsCallParamsBody40 | ToolsCallParamsBody41 | ToolsCallParamsBody42 | ToolsCallParamsBody43 | ToolsCallParamsBody44 | ToolsCallParamsBody45 | ToolsCallParamsBody46 | ToolsCallParamsBody47 | ToolsCallParamsBody48 | ToolsCallParamsBody49 | ToolsCallParamsBody50 | ToolsCallParamsBody51 | ToolsCallParamsBody52 | ToolsCallParamsBody53 | ToolsCallParamsBody54 | ToolsCallParamsBody55 | ToolsCallParamsBody56 | ToolsCallParamsBody57 | ToolsCallParamsBody58 | ToolsCallParamsBody59 | ToolsCallParamsBody60 | ToolsCallParamsBody61 | ToolsCallParamsBody62 | ToolsCallParamsBody63 | ToolsCallParamsBody64 | ToolsCallParamsBody65 | ToolsCallParamsBody66 | ToolsCallParamsBody67 | ToolsCallParamsBody68 | ToolsCallParamsBody69 | ToolsCallParamsBody70 | ToolsCallParamsBody71 | ToolsCallParamsBody72 | ToolsCallParamsBody73 | ToolsCallParamsBody74 | ToolsCallParamsBody75 | ToolsCallParamsBody76 | ToolsCallParamsBody77 | ToolsCallParamsBody78 | ToolsCallParamsBody79 | ToolsCallParamsBody80 | ToolsCallParamsBody81 | ToolsCallParamsBody82 | ToolsCallParamsBody83 | ToolsCallParamsBody84 | ToolsCallParamsBody85 | ToolsCallParamsBody86 | ToolsCallParamsBody87 | ToolsCallParamsBody88 | ToolsCallParamsBody89 | ToolsCallParamsBody90 | ToolsCallParamsBody91 | ToolsCallParamsBody92 | ToolsCallParamsBody93 | ToolsCallParamsBody94 | ToolsCallParamsBody95 | ToolsCallParamsBody96 | ToolsCallParamsBody97 | ToolsCallParamsBody98 | ToolsCallParamsBody99 | ToolsCallParamsBody100 | ToolsCallParamsBody101 | ToolsCallParamsBody102 | ToolsCallParamsBody103 | ToolsCallParamsBody104 | ToolsCallParamsBody105 | ToolsCallParamsBody106 | ToolsCallParamsBody107 | ToolsCallParamsBody108 | ToolsCallParamsBody109 | ToolsCallParamsBody110 | ToolsCallParamsBody111 | ToolsCallParamsBody112 | ToolsCallParamsBody113 | ToolsCallParamsBody114 | ToolsCallParamsBody115 | ToolsCallParamsBody116 | ToolsCallParamsBody117 | ToolsCallParamsBody118 | ToolsCallParamsBody119 | ToolsCallParamsBody120 | ToolsCallParamsBody121 | ToolsCallParamsBody122 | ToolsCallParamsBody123 | ToolsCallParamsBody124 | ToolsCallParamsBody125 | ToolsCallParamsBody126 | ToolsCallParamsBody127 | ToolsCallParamsBody128 | ToolsCallParamsBody129 | ToolsCallParamsBody130 | ToolsCallParamsBody131 | ToolsCallParamsBody132 | ToolsCallParamsBody133 | ToolsCallParamsBody134 | ToolsCallParamsBody135 | ToolsCallParamsBody136 | ToolsCallParamsBody137 | ToolsCallParamsBody138 | ToolsCallParamsBody139 | ToolsCallParamsBody140 | ToolsCallParamsBody141 | ToolsCallParamsBody142 | ToolsCallParamsBody143 | ToolsCallParamsBody144 | ToolsCallParamsBody145 | ToolsCallParamsBody146 | ToolsCallParamsBody147 | ToolsCallParamsBody148 | ToolsCallParamsBody149 | ToolsCallParamsBody150 | ToolsCallParamsBody151 | ToolsCallParamsBody152 | ToolsCallParamsBody153 | ToolsCallParamsBody154 | ToolsCallParamsBody155 | ToolsCallParamsBody156 | ToolsCallParamsBody157 | ToolsCallParamsBody158 | ToolsCallParamsBody159 | ToolsCallParamsBody160 | ToolsCallParamsBody161 | ToolsCallParamsBody162 | ToolsCallParamsBody163 | ToolsCallParamsBody164 | ToolsCallParamsBody165 | ToolsCallParamsBody166 | ToolsCallParamsBody167 | ToolsCallParamsBody168 | ToolsCallParamsBody169 | ToolsCallParamsBody170 | ToolsCallParamsBody171 | ToolsCallParamsBody172 | ToolsCallParamsBody173 | ToolsCallParamsBody174 | ToolsCallParamsBody175 | ToolsCallParamsBody176 | ToolsCallParamsBody177 | ToolsCallParamsBody178 | ToolsCallParamsBody179 | ToolsCallParamsBody180 | ToolsCallParamsBody181 | ToolsCallParamsBody182 | ToolsCallParamsBody183 | ToolsCallParamsBody184;
 };
 
 export type ToolsCallResponseValue00Metadata = {
@@ -7984,73 +8330,163 @@ export type ToolsCallResponseValue073 = {
   "data": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue074Usage = {
-  "prompt_tokens"?: number;
-  "completion_tokens"?: number;
-  "total_tokens"?: number;
-};
-
-export type ToolsCallResponseValue074ChoicesItemMessage = {
-  "role"?: "assistant";
-  "content"?: string | null;
-  "tool_calls"?: Array<Record<string, unknown>>;
-};
-
-export type ToolsCallResponseValue074ChoicesItem = {
-  "index": 0;
-  "message": ToolsCallResponseValue074ChoicesItemMessage;
-  "finish_reason": "stop" | "length" | "tool_calls";
-};
-
 export type ToolsCallResponseValue074 = {
-  "id": string;
-  "object": "chat.completion";
-  "created": number;
-  "model": "proxy-1";
-  "usage": ToolsCallResponseValue074Usage;
-  "choices": Array<ToolsCallResponseValue074ChoicesItem>;
-};
-
-export type ToolsCallResponseValue075Usage = {
-  "prompt_tokens"?: number;
-  "completion_tokens"?: number;
-  "total_tokens"?: number;
-};
-
-export type ToolsCallResponseValue075ChoicesItemMessage = {
-  "role"?: "assistant";
-  "content"?: string | null;
-  "tool_calls"?: Array<Record<string, unknown>>;
-};
-
-export type ToolsCallResponseValue075ChoicesItem = {
-  "index": 0;
-  "message": ToolsCallResponseValue075ChoicesItemMessage;
-  "finish_reason": "stop" | "length" | "tool_calls";
+  "ok": true;
+  "data": Record<string, unknown>;
 };
 
 export type ToolsCallResponseValue075 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue076 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue077 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue078 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue079 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue080 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue081 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue082 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue083 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue084 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue085 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue086 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue087Context = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
+};
+
+export type ToolsCallResponseValue087Usage = {
+  "prompt_tokens"?: number;
+  "completion_tokens"?: number;
+  "total_tokens"?: number;
+};
+
+export type ToolsCallResponseValue087ChoicesItemMessage = {
+  "role"?: "assistant";
+  "content"?: string | null;
+  "tool_calls"?: Array<Record<string, unknown>>;
+};
+
+export type ToolsCallResponseValue087ChoicesItem = {
+  "index": 0;
+  "message": ToolsCallResponseValue087ChoicesItemMessage;
+  "finish_reason": "stop" | "length" | "tool_calls";
+};
+
+export type ToolsCallResponseValue087 = {
+  "context"?: ToolsCallResponseValue087Context;
   "id": string;
   "object": "chat.completion";
   "created": number;
   "model": "proxy-1";
-  "usage": ToolsCallResponseValue075Usage;
-  "choices": Array<ToolsCallResponseValue075ChoicesItem>;
+  "usage": ToolsCallResponseValue087Usage;
+  "choices": Array<ToolsCallResponseValue087ChoicesItem>;
 };
 
-export type ToolsCallResponseValue076DataItem = {
+export type ToolsCallResponseValue088 = {
+  "message": number;
+  "offset": number;
+  "content": string;
+  "total_characters": number;
+  "next_offset": number | null;
+  "format"?: string;
+};
+
+export type ToolsCallResponseValue089Context = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
+};
+
+export type ToolsCallResponseValue089Usage = {
+  "prompt_tokens"?: number;
+  "completion_tokens"?: number;
+  "total_tokens"?: number;
+};
+
+export type ToolsCallResponseValue089ChoicesItemMessage = {
+  "role"?: "assistant";
+  "content"?: string | null;
+  "tool_calls"?: Array<Record<string, unknown>>;
+};
+
+export type ToolsCallResponseValue089ChoicesItem = {
+  "index": 0;
+  "message": ToolsCallResponseValue089ChoicesItemMessage;
+  "finish_reason": "stop" | "length" | "tool_calls";
+};
+
+export type ToolsCallResponseValue089 = {
+  "context"?: ToolsCallResponseValue089Context;
+  "id": string;
+  "object": "chat.completion";
+  "created": number;
+  "model": "proxy-1";
+  "usage": ToolsCallResponseValue089Usage;
+  "choices": Array<ToolsCallResponseValue089ChoicesItem>;
+};
+
+export type ToolsCallResponseValue090DataItem = {
   "id": "proxy-1";
   "object": "model";
   "created": number;
   "owned_by": string;
 };
 
-export type ToolsCallResponseValue076 = {
+export type ToolsCallResponseValue090 = {
   "object"?: "list";
-  "data"?: Array<ToolsCallResponseValue076DataItem>;
+  "data"?: Array<ToolsCallResponseValue090DataItem>;
 };
 
-export type ToolsCallResponseValue077Capabilities = {
+export type ToolsCallResponseValue091Capabilities = {
   "images": boolean;
   "server_images": boolean;
   "events": number;
@@ -8065,14 +8501,14 @@ export type ToolsCallResponseValue077Capabilities = {
   "workspace_policy": "allow_all" | "standard";
 };
 
-export type ToolsCallResponseValue077BillingTrial = {
+export type ToolsCallResponseValue091BillingTrial = {
   "minutes": number;
   "starts_on": "first_message";
   "allow_all_expires_with_trial": boolean;
   "automatic_renewal": boolean;
 };
 
-export type ToolsCallResponseValue077BillingActivation = {
+export type ToolsCallResponseValue091BillingActivation = {
   "scope": string;
   "path": string;
   "tool": string;
@@ -8082,7 +8518,7 @@ export type ToolsCallResponseValue077BillingActivation = {
   "metered_api_key_cap": boolean;
 };
 
-export type ToolsCallResponseValue077Billing = {
+export type ToolsCallResponseValue091Billing = {
   "mode": "access_pass";
   "credits_per_day"?: number;
   "credits_per_hour": number;
@@ -8090,17 +8526,17 @@ export type ToolsCallResponseValue077Billing = {
   "max_hours": number;
   "usd_per_credit": number;
   "additional_message_credits": number;
-  "trial": ToolsCallResponseValue077BillingTrial;
-  "activation": ToolsCallResponseValue077BillingActivation;
+  "trial": ToolsCallResponseValue091BillingTrial;
+  "activation": ToolsCallResponseValue091BillingActivation;
 };
 
-export type ToolsCallResponseValue077Limits = {
+export type ToolsCallResponseValue091Limits = {
   "input_bytes": number;
   "output_tokens": number;
   "messages_per_minute": number;
 };
 
-export type ToolsCallResponseValue077 = {
+export type ToolsCallResponseValue091 = {
   "model": string;
   "environment": "sandbox" | "production";
   "protocol": 2;
@@ -8120,22 +8556,35 @@ export type ToolsCallResponseValue077 = {
   "trial_expires_at"?: string | null;
   "trial_message_limit"?: number;
   "trial_token_limit"?: number;
-  "capabilities": ToolsCallResponseValue077Capabilities;
-  "billing": ToolsCallResponseValue077Billing;
-  "limits": ToolsCallResponseValue077Limits;
+  "capabilities": ToolsCallResponseValue091Capabilities;
+  "billing": ToolsCallResponseValue091Billing;
+  "limits": ToolsCallResponseValue091Limits;
   "manage_url": string;
 };
 
-export type ToolsCallResponseValue078 = {
+export type ToolsCallResponseValue092 = {
   "id": string;
   "replay": boolean;
 };
 
-export type ToolsCallResponseValue079 = {
+export type ToolsCallResponseValue093 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue080Outcome = {
+export type ToolsCallResponseValue094ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue094Outcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
   "reason"?: string | null;
@@ -8143,21 +8592,22 @@ export type ToolsCallResponseValue080Outcome = {
   "evidence": Array<string>;
 };
 
-export type ToolsCallResponseValue080InputRequest = {
+export type ToolsCallResponseValue094InputRequest = {
   "id"?: string;
   "question"?: string;
   "options"?: Array<string>;
 };
 
-export type ToolsCallResponseValue080 = {
+export type ToolsCallResponseValue094 = {
+  "error_report"?: ToolsCallResponseValue094ErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
-  "outcome"?: ToolsCallResponseValue080Outcome;
+  "outcome"?: ToolsCallResponseValue094Outcome;
   "runtime"?: string;
   "output": string;
   "error"?: string | null;
-  "input_request"?: ToolsCallResponseValue080InputRequest;
+  "input_request"?: ToolsCallResponseValue094InputRequest;
   "waiting_for_resources"?: boolean;
   "plan"?: unknown;
   "resources"?: Array<Record<string, unknown>>;
@@ -8166,7 +8616,20 @@ export type ToolsCallResponseValue080 = {
   "usage"?: Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue081Outcome = {
+export type ToolsCallResponseValue095ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue095Outcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
   "reason"?: string | null;
@@ -8174,21 +8637,22 @@ export type ToolsCallResponseValue081Outcome = {
   "evidence": Array<string>;
 };
 
-export type ToolsCallResponseValue081InputRequest = {
+export type ToolsCallResponseValue095InputRequest = {
   "id"?: string;
   "question"?: string;
   "options"?: Array<string>;
 };
 
-export type ToolsCallResponseValue081 = {
+export type ToolsCallResponseValue095 = {
+  "error_report"?: ToolsCallResponseValue095ErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
-  "outcome"?: ToolsCallResponseValue081Outcome;
+  "outcome"?: ToolsCallResponseValue095Outcome;
   "runtime"?: string;
   "output": string;
   "error"?: string | null;
-  "input_request"?: ToolsCallResponseValue081InputRequest;
+  "input_request"?: ToolsCallResponseValue095InputRequest;
   "waiting_for_resources"?: boolean;
   "plan"?: unknown;
   "resources"?: Array<Record<string, unknown>>;
@@ -8197,15 +8661,60 @@ export type ToolsCallResponseValue081 = {
   "usage"?: Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue082 = {
+export type ToolsCallResponseValue096ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue096Outcome = {
+  "version": 1;
+  "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
+  "reason"?: string | null;
+  "remaining": Array<string>;
+  "evidence": Array<string>;
+};
+
+export type ToolsCallResponseValue096InputRequest = {
+  "id"?: string;
+  "question"?: string;
+  "options"?: Array<string>;
+};
+
+export type ToolsCallResponseValue096 = {
+  "error_report"?: ToolsCallResponseValue096ErrorReport;
+  "id": string;
+  "state": string;
+  "settled": boolean;
+  "outcome"?: ToolsCallResponseValue096Outcome;
+  "runtime"?: string;
+  "output": string;
+  "error"?: string | null;
+  "input_request"?: ToolsCallResponseValue096InputRequest;
+  "waiting_for_resources"?: boolean;
+  "plan"?: unknown;
+  "resources"?: Array<Record<string, unknown>>;
+  "execution"?: unknown;
+  "next_actions"?: Array<unknown>;
+  "usage"?: Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue097 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue083 = {
+export type ToolsCallResponseValue098 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue084RecordsItem = {
+export type ToolsCallResponseValue099RecordsItem = {
   "id": string;
   "kind": string;
   "name": string;
@@ -8218,8 +8727,8 @@ export type ToolsCallResponseValue084RecordsItem = {
   "unavailable"?: boolean;
 };
 
-export type ToolsCallResponseValue084 = {
-  "records": Array<ToolsCallResponseValue084RecordsItem>;
+export type ToolsCallResponseValue099 = {
+  "records": Array<ToolsCallResponseValue099RecordsItem>;
   "page": number;
   "total": number;
   "has_more": boolean;
@@ -8227,7 +8736,7 @@ export type ToolsCallResponseValue084 = {
   "state": string;
 };
 
-export type ToolsCallResponseValue085 = {
+export type ToolsCallResponseValue0100 = {
   "id": string;
   "edited_at"?: string;
   "name": string;
@@ -8237,12 +8746,12 @@ export type ToolsCallResponseValue085 = {
   "data": string;
 };
 
-export type ToolsCallResponseValue086 = {
+export type ToolsCallResponseValue0101 = {
   "ok": true;
   "archived": boolean;
 };
 
-export type ToolsCallResponseValue087ItemsItem = {
+export type ToolsCallResponseValue0102ItemsItem = {
   "kind": string;
   "id": string;
   "title": string;
@@ -8250,14 +8759,14 @@ export type ToolsCallResponseValue087ItemsItem = {
   "source"?: string;
 };
 
-export type ToolsCallResponseValue087 = {
-  "items": Array<ToolsCallResponseValue087ItemsItem>;
+export type ToolsCallResponseValue0102 = {
+  "items": Array<ToolsCallResponseValue0102ItemsItem>;
   "has_more": boolean;
   "page": number;
   "environment": string;
 };
 
-export type ToolsCallResponseValue088 = {
+export type ToolsCallResponseValue0103 = {
   "kind": string;
   "id": string;
   "title": string;
@@ -8268,14 +8777,14 @@ export type ToolsCallResponseValue088 = {
   "retrieved_at": string;
 };
 
-export type ToolsCallResponseValue0890SourcesItem = {
+export type ToolsCallResponseValue01040SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue0890 = {
+export type ToolsCallResponseValue01040 = {
   "content": string;
-  "sources": Array<ToolsCallResponseValue0890SourcesItem>;
+  "sources": Array<ToolsCallResponseValue01040SourcesItem>;
   "next_offset"?: number | null;
   "truncated"?: boolean;
   "source"?: string;
@@ -8283,25 +8792,25 @@ export type ToolsCallResponseValue0890 = {
   "id"?: string;
 };
 
-export type ToolsCallResponseValue0891ItemsItem = {
+export type ToolsCallResponseValue01041ItemsItem = {
   "kind": string;
   "id": string;
   "title": string;
 };
 
-export type ToolsCallResponseValue0891SourcesItem = {
+export type ToolsCallResponseValue01041SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue0891 = {
-  "items": Array<ToolsCallResponseValue0891ItemsItem>;
+export type ToolsCallResponseValue01041 = {
+  "items": Array<ToolsCallResponseValue01041ItemsItem>;
   "page": number;
   "has_more": boolean;
-  "sources": Array<ToolsCallResponseValue0891SourcesItem>;
+  "sources": Array<ToolsCallResponseValue01041SourcesItem>;
 };
 
-export type ToolsCallResponseValue0892RecordsItem = {
+export type ToolsCallResponseValue01042RecordsItem = {
   "provider": string;
   "source": string;
   "endpoint": string;
@@ -8309,42 +8818,42 @@ export type ToolsCallResponseValue0892RecordsItem = {
   "data": unknown | null;
 };
 
-export type ToolsCallResponseValue0892SourcesItem = {
+export type ToolsCallResponseValue01042SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue0892 = {
+export type ToolsCallResponseValue01042 = {
   "id": string;
-  "records": Array<ToolsCallResponseValue0892RecordsItem>;
-  "sources": Array<ToolsCallResponseValue0892SourcesItem>;
+  "records": Array<ToolsCallResponseValue01042RecordsItem>;
+  "sources": Array<ToolsCallResponseValue01042SourcesItem>;
 };
 
-export type ToolsCallResponseValue0893ItemsItem = {
+export type ToolsCallResponseValue01043ItemsItem = {
   "package": Record<string, unknown>;
   "status": string;
   "advisories"?: Array<Record<string, unknown>>;
 };
 
-export type ToolsCallResponseValue0893SourcesItem = {
+export type ToolsCallResponseValue01043SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue0893 = {
+export type ToolsCallResponseValue01043 = {
   "provider": string;
-  "items": Array<ToolsCallResponseValue0893ItemsItem>;
-  "sources": Array<ToolsCallResponseValue0893SourcesItem>;
+  "items": Array<ToolsCallResponseValue01043ItemsItem>;
+  "sources": Array<ToolsCallResponseValue01043SourcesItem>;
 };
 
-export type ToolsCallResponseValue090SourcesItem = {
+export type ToolsCallResponseValue0105SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue090 = {
+export type ToolsCallResponseValue0105 = {
   "content": string;
-  "sources": Array<ToolsCallResponseValue090SourcesItem>;
+  "sources": Array<ToolsCallResponseValue0105SourcesItem>;
   "next_offset"?: number | null;
   "truncated"?: boolean;
   "source"?: string;
@@ -8352,7 +8861,7 @@ export type ToolsCallResponseValue090 = {
   "id"?: string;
 };
 
-export type ToolsCallResponseValue091OffersItemResources = {
+export type ToolsCallResponseValue0106OffersItemResources = {
   "credits_per_minute": number;
   "available_slots": number;
   "total_slots": number;
@@ -8362,17 +8871,17 @@ export type ToolsCallResponseValue091OffersItemResources = {
   "daily_limit_reached"?: boolean;
 };
 
-export type ToolsCallResponseValue091OffersItem = {
+export type ToolsCallResponseValue0106OffersItem = {
   "id": "website" | "reviews";
   "status": "available" | "busy" | "daily_limit" | "unavailable";
   "workloads": Array<string>;
   "website_profiles": Array<string>;
-  "resources"?: ToolsCallResponseValue091OffersItemResources;
+  "resources"?: ToolsCallResponseValue0106OffersItemResources;
 };
 
-export type ToolsCallResponseValue091 = {
+export type ToolsCallResponseValue0106 = {
   "available": boolean;
-  "offers": Array<ToolsCallResponseValue091OffersItem>;
+  "offers": Array<ToolsCallResponseValue0106OffersItem>;
   "workloads": Array<string>;
   "website_profiles": Array<string>;
   "review_workers": boolean;
@@ -8383,7 +8892,7 @@ export type ToolsCallResponseValue091 = {
   "bounded_execution": true;
 };
 
-export type ToolsCallResponseValue092MarketsItem = {
+export type ToolsCallResponseValue0107MarketsItem = {
   "id": string;
   "name": string;
   "tier": string;
@@ -8392,15 +8901,15 @@ export type ToolsCallResponseValue092MarketsItem = {
   "available_hosts": number | null;
 };
 
-export type ToolsCallResponseValue092 = {
+export type ToolsCallResponseValue0107 = {
   "source": "nosana";
   "status": "live" | "partial" | "unavailable";
   "fetched_at": string;
   "rental_available": false;
-  "markets": Array<ToolsCallResponseValue092MarketsItem>;
+  "markets": Array<ToolsCallResponseValue0107MarketsItem>;
 };
 
-export type ToolsCallResponseValue093TargetsItem = {
+export type ToolsCallResponseValue0108TargetsItem = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -8415,11 +8924,11 @@ export type ToolsCallResponseValue093TargetsItem = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue093 = {
-  "targets": Array<ToolsCallResponseValue093TargetsItem>;
+export type ToolsCallResponseValue0108 = {
+  "targets": Array<ToolsCallResponseValue0108TargetsItem>;
 };
 
-export type ToolsCallResponseValue094Target = {
+export type ToolsCallResponseValue0109Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -8434,12 +8943,12 @@ export type ToolsCallResponseValue094Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue094 = {
-  "target": ToolsCallResponseValue094Target;
+export type ToolsCallResponseValue0109 = {
+  "target": ToolsCallResponseValue0109Target;
   "reused": boolean;
 };
 
-export type ToolsCallResponseValue095Target = {
+export type ToolsCallResponseValue0110Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -8454,15 +8963,15 @@ export type ToolsCallResponseValue095Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue095 = {
-  "target": ToolsCallResponseValue095Target;
+export type ToolsCallResponseValue0110 = {
+  "target": ToolsCallResponseValue0110Target;
 };
 
-export type ToolsCallResponseValue096 = {
+export type ToolsCallResponseValue0111 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue097Target = {
+export type ToolsCallResponseValue0112Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -8477,11 +8986,11 @@ export type ToolsCallResponseValue097Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue097 = {
-  "target": ToolsCallResponseValue097Target;
+export type ToolsCallResponseValue0112 = {
+  "target": ToolsCallResponseValue0112Target;
 };
 
-export type ToolsCallResponseValue098Target = {
+export type ToolsCallResponseValue0113Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -8496,11 +9005,11 @@ export type ToolsCallResponseValue098Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue098 = {
-  "target": ToolsCallResponseValue098Target;
+export type ToolsCallResponseValue0113 = {
+  "target": ToolsCallResponseValue0113Target;
 };
 
-export type ToolsCallResponseValue099TargetsItem = {
+export type ToolsCallResponseValue0114TargetsItem = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -8515,23 +9024,23 @@ export type ToolsCallResponseValue099TargetsItem = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue099 = {
-  "targets": Array<ToolsCallResponseValue099TargetsItem>;
+export type ToolsCallResponseValue0114 = {
+  "targets": Array<ToolsCallResponseValue0114TargetsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue0100DomainsItem = {
+export type ToolsCallResponseValue0115DomainsItem = {
   "domain": string;
   "hosts": number;
   "connections": number;
 };
 
-export type ToolsCallResponseValue0100 = {
-  "domains": Array<ToolsCallResponseValue0100DomainsItem>;
+export type ToolsCallResponseValue0115 = {
+  "domains": Array<ToolsCallResponseValue0115DomainsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue0101RowsItem = {
+export type ToolsCallResponseValue0116RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -8548,29 +9057,29 @@ export type ToolsCallResponseValue0101RowsItem = {
   "summary": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue0101Target = {
+export type ToolsCallResponseValue0116Target = {
   "id": string;
   "kind": string;
   "name": string;
   "location": string;
 };
 
-export type ToolsCallResponseValue0101Findings = {
+export type ToolsCallResponseValue0116Findings = {
   "open": number;
   "resolved": number;
   "accepted": number;
   "false_positive": number;
 };
 
-export type ToolsCallResponseValue0101 = {
-  "rows": Array<ToolsCallResponseValue0101RowsItem>;
+export type ToolsCallResponseValue0116 = {
+  "rows": Array<ToolsCallResponseValue0116RowsItem>;
   "total": number;
   "next": number | null;
-  "target": ToolsCallResponseValue0101Target | null;
-  "findings": ToolsCallResponseValue0101Findings | null;
+  "target": ToolsCallResponseValue0116Target | null;
+  "findings": ToolsCallResponseValue0116Findings | null;
 };
 
-export type ToolsCallResponseValue0102RowsItem = {
+export type ToolsCallResponseValue0117RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -8583,18 +9092,18 @@ export type ToolsCallResponseValue0102RowsItem = {
   "budget"?: number | null;
 };
 
-export type ToolsCallResponseValue0102Next = {
+export type ToolsCallResponseValue0117Next = {
   "website": number;
   "protocol": number;
 };
 
-export type ToolsCallResponseValue0102 = {
-  "rows": Array<ToolsCallResponseValue0102RowsItem>;
+export type ToolsCallResponseValue0117 = {
+  "rows": Array<ToolsCallResponseValue0117RowsItem>;
   "total": number;
-  "next": ToolsCallResponseValue0102Next | null;
+  "next": ToolsCallResponseValue0117Next | null;
 };
 
-export type ToolsCallResponseValue0103RowsItem = {
+export type ToolsCallResponseValue0118RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -8607,18 +9116,18 @@ export type ToolsCallResponseValue0103RowsItem = {
   "budget"?: number | null;
 };
 
-export type ToolsCallResponseValue0103Next = {
+export type ToolsCallResponseValue0118Next = {
   "website": number;
   "protocol": number;
 };
 
-export type ToolsCallResponseValue0103 = {
-  "rows": Array<ToolsCallResponseValue0103RowsItem>;
+export type ToolsCallResponseValue0118 = {
+  "rows": Array<ToolsCallResponseValue0118RowsItem>;
   "total": number;
-  "next": ToolsCallResponseValue0103Next | null;
+  "next": ToolsCallResponseValue0118Next | null;
 };
 
-export type ToolsCallResponseValue0104Rental = {
+export type ToolsCallResponseValue0119Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8637,12 +9146,12 @@ export type ToolsCallResponseValue0104Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0104 = {
-  "rental": ToolsCallResponseValue0104Rental;
+export type ToolsCallResponseValue0119 = {
+  "rental": ToolsCallResponseValue0119Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0105Rental = {
+export type ToolsCallResponseValue0120Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8661,12 +9170,12 @@ export type ToolsCallResponseValue0105Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0105 = {
-  "rental": ToolsCallResponseValue0105Rental;
+export type ToolsCallResponseValue0120 = {
+  "rental": ToolsCallResponseValue0120Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0106Rental = {
+export type ToolsCallResponseValue0121Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8685,12 +9194,12 @@ export type ToolsCallResponseValue0106Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0106 = {
-  "rental": ToolsCallResponseValue0106Rental;
+export type ToolsCallResponseValue0121 = {
+  "rental": ToolsCallResponseValue0121Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0107Rental = {
+export type ToolsCallResponseValue0122Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8709,12 +9218,12 @@ export type ToolsCallResponseValue0107Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0107 = {
-  "rental": ToolsCallResponseValue0107Rental;
+export type ToolsCallResponseValue0122 = {
+  "rental": ToolsCallResponseValue0122Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0108Rental = {
+export type ToolsCallResponseValue0123Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8733,12 +9242,12 @@ export type ToolsCallResponseValue0108Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0108 = {
-  "rental": ToolsCallResponseValue0108Rental;
+export type ToolsCallResponseValue0123 = {
+  "rental": ToolsCallResponseValue0123Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0109RentalsItem = {
+export type ToolsCallResponseValue0124RentalsItem = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8757,19 +9266,19 @@ export type ToolsCallResponseValue0109RentalsItem = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0109Pagination = {
+export type ToolsCallResponseValue0124Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue0109 = {
-  "rentals": Array<ToolsCallResponseValue0109RentalsItem>;
-  "pagination": ToolsCallResponseValue0109Pagination;
+export type ToolsCallResponseValue0124 = {
+  "rentals": Array<ToolsCallResponseValue0124RentalsItem>;
+  "pagination": ToolsCallResponseValue0124Pagination;
 };
 
-export type ToolsCallResponseValue0110RentalsItem = {
+export type ToolsCallResponseValue0125RentalsItem = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8788,54 +9297,54 @@ export type ToolsCallResponseValue0110RentalsItem = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue0110 = {
-  "rentals": Array<ToolsCallResponseValue0110RentalsItem>;
+export type ToolsCallResponseValue0125 = {
+  "rentals": Array<ToolsCallResponseValue0125RentalsItem>;
   "refresh_pending": Array<string>;
 };
 
-export type ToolsCallResponseValue0111 = {
+export type ToolsCallResponseValue0126 = {
   "state": string;
   "report": unknown;
 };
 
-export type ToolsCallResponseValue0112PlanTasksItem = {
+export type ToolsCallResponseValue0127PlanTasksItem = {
   "id": string;
   "title": string;
   "severity": string;
 };
 
-export type ToolsCallResponseValue0112PlanCoverageItem = {
+export type ToolsCallResponseValue0127PlanCoverageItem = {
   "stage": string;
   "status": string;
 };
 
-export type ToolsCallResponseValue0112PlanSourceReportsItem = {
+export type ToolsCallResponseValue0127PlanSourceReportsItem = {
   "id": string;
   "revision": string;
   "importedAt": string;
   "tools": Array<string>;
 };
 
-export type ToolsCallResponseValue0112Plan = {
+export type ToolsCallResponseValue0127Plan = {
   "version": number;
   "scanId": string;
   "scanDate": string | null;
   "filename": string;
   "target": string;
   "status": string;
-  "tasks": Array<ToolsCallResponseValue0112PlanTasksItem>;
-  "coverage": Array<ToolsCallResponseValue0112PlanCoverageItem>;
+  "tasks": Array<ToolsCallResponseValue0127PlanTasksItem>;
+  "coverage": Array<ToolsCallResponseValue0127PlanCoverageItem>;
   "gaps": Array<unknown>;
   "limitations": Array<string>;
   "cases": Array<Record<string, unknown>>;
-  "sourceReports": Array<ToolsCallResponseValue0112PlanSourceReportsItem>;
+  "sourceReports": Array<ToolsCallResponseValue0127PlanSourceReportsItem>;
 };
 
-export type ToolsCallResponseValue0112 = {
-  "plan": ToolsCallResponseValue0112Plan;
+export type ToolsCallResponseValue0127 = {
+  "plan": ToolsCallResponseValue0127Plan;
 };
 
-export type ToolsCallResponseValue0113FindingsItem = {
+export type ToolsCallResponseValue0128FindingsItem = {
   "id": string;
   "target_id": string;
   "title": string;
@@ -8847,20 +9356,20 @@ export type ToolsCallResponseValue0113FindingsItem = {
   "evidence"?: unknown;
 };
 
-export type ToolsCallResponseValue0113 = {
-  "findings": Array<ToolsCallResponseValue0113FindingsItem>;
+export type ToolsCallResponseValue0128 = {
+  "findings": Array<ToolsCallResponseValue0128FindingsItem>;
 };
 
-export type ToolsCallResponseValue0114Finding = {
+export type ToolsCallResponseValue0129Finding = {
   "id": string;
   "status": "open" | "accepted" | "false_positive" | "resolved";
 };
 
-export type ToolsCallResponseValue0114 = {
-  "finding": ToolsCallResponseValue0114Finding;
+export type ToolsCallResponseValue0129 = {
+  "finding": ToolsCallResponseValue0129Finding;
 };
 
-export type ToolsCallResponseValue0115IdentitiesItem = {
+export type ToolsCallResponseValue0130IdentitiesItem = {
   "id": string;
   "target_id": string;
   "name": string;
@@ -8869,11 +9378,11 @@ export type ToolsCallResponseValue0115IdentitiesItem = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0115 = {
-  "identities": Array<ToolsCallResponseValue0115IdentitiesItem>;
+export type ToolsCallResponseValue0130 = {
+  "identities": Array<ToolsCallResponseValue0130IdentitiesItem>;
 };
 
-export type ToolsCallResponseValue0116Identity = {
+export type ToolsCallResponseValue0131Identity = {
   "id": string;
   "target_id": string;
   "name": string;
@@ -8882,15 +9391,15 @@ export type ToolsCallResponseValue0116Identity = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0116 = {
-  "identity": ToolsCallResponseValue0116Identity;
+export type ToolsCallResponseValue0131 = {
+  "identity": ToolsCallResponseValue0131Identity;
 };
 
-export type ToolsCallResponseValue0117 = {
+export type ToolsCallResponseValue0132 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue0118AssessmentsItem = {
+export type ToolsCallResponseValue0133AssessmentsItem = {
   "id": string;
   "product": string;
   "status": string;
@@ -8900,12 +9409,12 @@ export type ToolsCallResponseValue0118AssessmentsItem = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue0118 = {
-  "assessments": Array<ToolsCallResponseValue0118AssessmentsItem>;
+export type ToolsCallResponseValue0133 = {
+  "assessments": Array<ToolsCallResponseValue0133AssessmentsItem>;
   "next_offset": number | null;
 };
 
-export type ToolsCallResponseValue01190Assessment = {
+export type ToolsCallResponseValue01340Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -8915,7 +9424,7 @@ export type ToolsCallResponseValue01190Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue01190StepsItem = {
+export type ToolsCallResponseValue01340StepsItem = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -8925,25 +9434,25 @@ export type ToolsCallResponseValue01190StepsItem = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue01190RetestsItem = {
+export type ToolsCallResponseValue01340RetestsItem = {
   "step_id": string;
   "outcome": string;
 };
 
-export type ToolsCallResponseValue01190Remaining = {
+export type ToolsCallResponseValue01340Remaining = {
   "steps": number;
   "requests": number;
   "credits": number;
 };
 
-export type ToolsCallResponseValue01190 = {
-  "assessment": ToolsCallResponseValue01190Assessment;
-  "steps": Array<ToolsCallResponseValue01190StepsItem>;
-  "retests": Array<ToolsCallResponseValue01190RetestsItem>;
-  "remaining": ToolsCallResponseValue01190Remaining;
+export type ToolsCallResponseValue01340 = {
+  "assessment": ToolsCallResponseValue01340Assessment;
+  "steps": Array<ToolsCallResponseValue01340StepsItem>;
+  "retests": Array<ToolsCallResponseValue01340RetestsItem>;
+  "remaining": ToolsCallResponseValue01340Remaining;
 };
 
-export type ToolsCallResponseValue01191Assessment = {
+export type ToolsCallResponseValue01341Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -8953,7 +9462,7 @@ export type ToolsCallResponseValue01191Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue01191InitialRental = {
+export type ToolsCallResponseValue01341InitialRental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -8972,18 +9481,18 @@ export type ToolsCallResponseValue01191InitialRental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue01191Initial = {
+export type ToolsCallResponseValue01341Initial = {
   "step_id": string;
-  "rental": ToolsCallResponseValue01191InitialRental;
+  "rental": ToolsCallResponseValue01341InitialRental;
   "source": string;
 };
 
-export type ToolsCallResponseValue01191 = {
-  "assessment": ToolsCallResponseValue01191Assessment;
-  "initial"?: ToolsCallResponseValue01191Initial;
+export type ToolsCallResponseValue01341 = {
+  "assessment": ToolsCallResponseValue01341Assessment;
+  "initial"?: ToolsCallResponseValue01341Initial;
 };
 
-export type ToolsCallResponseValue01192Rental = {
+export type ToolsCallResponseValue01342Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -9002,13 +9511,13 @@ export type ToolsCallResponseValue01192Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue01192 = {
+export type ToolsCallResponseValue01342 = {
   "step_id": string;
-  "rental": ToolsCallResponseValue01192Rental;
+  "rental": ToolsCallResponseValue01342Rental;
   "source": string;
 };
 
-export type ToolsCallResponseValue0120Assessment = {
+export type ToolsCallResponseValue0135Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -9018,7 +9527,7 @@ export type ToolsCallResponseValue0120Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue0120StepsItem = {
+export type ToolsCallResponseValue0135StepsItem = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -9028,25 +9537,25 @@ export type ToolsCallResponseValue0120StepsItem = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue0120RetestsItem = {
+export type ToolsCallResponseValue0135RetestsItem = {
   "step_id": string;
   "outcome": string;
 };
 
-export type ToolsCallResponseValue0120Remaining = {
+export type ToolsCallResponseValue0135Remaining = {
   "steps": number;
   "requests": number;
   "credits": number;
 };
 
-export type ToolsCallResponseValue0120 = {
-  "assessment": ToolsCallResponseValue0120Assessment;
-  "steps": Array<ToolsCallResponseValue0120StepsItem>;
-  "retests": Array<ToolsCallResponseValue0120RetestsItem>;
-  "remaining": ToolsCallResponseValue0120Remaining;
+export type ToolsCallResponseValue0135 = {
+  "assessment": ToolsCallResponseValue0135Assessment;
+  "steps": Array<ToolsCallResponseValue0135StepsItem>;
+  "retests": Array<ToolsCallResponseValue0135RetestsItem>;
+  "remaining": ToolsCallResponseValue0135Remaining;
 };
 
-export type ToolsCallResponseValue0121 = {
+export type ToolsCallResponseValue0136 = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -9056,19 +9565,19 @@ export type ToolsCallResponseValue0121 = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue0122 = {
+export type ToolsCallResponseValue0137 = {
   "id": string;
   "findings": number;
   "tools": Array<string>;
 };
 
-export type ToolsCallResponseValue0123TemplatesItemDefinition0RequestProtection = {
+export type ToolsCallResponseValue0138TemplatesItemDefinition0RequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallResponseValue0123TemplatesItemDefinition0Request = {
+export type ToolsCallResponseValue0138TemplatesItemDefinition0Request = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -9077,18 +9586,18 @@ export type ToolsCallResponseValue0123TemplatesItemDefinition0Request = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallResponseValue0123TemplatesItemDefinition0RequestProtection;
+  "protection"?: ToolsCallResponseValue0138TemplatesItemDefinition0RequestProtection;
 };
 
-export type ToolsCallResponseValue0123TemplatesItemDefinition0 = {
+export type ToolsCallResponseValue0138TemplatesItemDefinition0 = {
   "kind": "review";
-  "request": ToolsCallResponseValue0123TemplatesItemDefinition0Request;
+  "request": ToolsCallResponseValue0138TemplatesItemDefinition0Request;
   "rate"?: number;
   "duration"?: number;
   "concurrency"?: number;
 };
 
-export type ToolsCallResponseValue0123TemplatesItemDefinition1 = {
+export type ToolsCallResponseValue0138TemplatesItemDefinition1 = {
   "kind": "website";
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load";
   "duration": number;
@@ -9098,26 +9607,26 @@ export type ToolsCallResponseValue0123TemplatesItemDefinition1 = {
   "include_browser": boolean;
 };
 
-export type ToolsCallResponseValue0123TemplatesItemDefinition2ParametersItem = {
+export type ToolsCallResponseValue0138TemplatesItemDefinition2ParametersItem = {
   "name": string;
   "in": "path" | "query" | "header" | "cookie";
   "required": boolean;
   "value": string;
 };
 
-export type ToolsCallResponseValue0123TemplatesItemDefinition2 = {
+export type ToolsCallResponseValue0138TemplatesItemDefinition2 = {
   "kind": "api_request";
   "method": string;
   "path": string;
   "base_url": string;
-  "parameters": Array<ToolsCallResponseValue0123TemplatesItemDefinition2ParametersItem>;
+  "parameters": Array<ToolsCallResponseValue0138TemplatesItemDefinition2ParametersItem>;
   "body"?: unknown;
   "content_type"?: string;
   "requires_auth": boolean;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue0123TemplatesItem = {
+export type ToolsCallResponseValue0138TemplatesItem = {
   "id": string;
   "slug": string;
   "name": string;
@@ -9125,21 +9634,21 @@ export type ToolsCallResponseValue0123TemplatesItem = {
   "category": string;
   "workloads": Array<"pentest" | "load_test">;
   "tags": Array<string>;
-  "definition": ToolsCallResponseValue0123TemplatesItemDefinition0 | ToolsCallResponseValue0123TemplatesItemDefinition1 | ToolsCallResponseValue0123TemplatesItemDefinition2;
+  "definition": ToolsCallResponseValue0138TemplatesItemDefinition0 | ToolsCallResponseValue0138TemplatesItemDefinition1 | ToolsCallResponseValue0138TemplatesItemDefinition2;
   "organization_id": string | null;
 };
 
-export type ToolsCallResponseValue0123 = {
-  "templates": Array<ToolsCallResponseValue0123TemplatesItem>;
+export type ToolsCallResponseValue0138 = {
+  "templates": Array<ToolsCallResponseValue0138TemplatesItem>;
 };
 
-export type ToolsCallResponseValue01240TemplatesItemDefinition0RequestProtection = {
+export type ToolsCallResponseValue01390TemplatesItemDefinition0RequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallResponseValue01240TemplatesItemDefinition0Request = {
+export type ToolsCallResponseValue01390TemplatesItemDefinition0Request = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -9148,18 +9657,18 @@ export type ToolsCallResponseValue01240TemplatesItemDefinition0Request = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallResponseValue01240TemplatesItemDefinition0RequestProtection;
+  "protection"?: ToolsCallResponseValue01390TemplatesItemDefinition0RequestProtection;
 };
 
-export type ToolsCallResponseValue01240TemplatesItemDefinition0 = {
+export type ToolsCallResponseValue01390TemplatesItemDefinition0 = {
   "kind": "review";
-  "request": ToolsCallResponseValue01240TemplatesItemDefinition0Request;
+  "request": ToolsCallResponseValue01390TemplatesItemDefinition0Request;
   "rate"?: number;
   "duration"?: number;
   "concurrency"?: number;
 };
 
-export type ToolsCallResponseValue01240TemplatesItemDefinition1 = {
+export type ToolsCallResponseValue01390TemplatesItemDefinition1 = {
   "kind": "website";
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load";
   "duration": number;
@@ -9169,87 +9678,87 @@ export type ToolsCallResponseValue01240TemplatesItemDefinition1 = {
   "include_browser": boolean;
 };
 
-export type ToolsCallResponseValue01240TemplatesItemDefinition2ParametersItem = {
+export type ToolsCallResponseValue01390TemplatesItemDefinition2ParametersItem = {
   "name": string;
   "in": "path" | "query" | "header" | "cookie";
   "required": boolean;
   "value": string;
 };
 
-export type ToolsCallResponseValue01240TemplatesItemDefinition2 = {
+export type ToolsCallResponseValue01390TemplatesItemDefinition2 = {
   "kind": "api_request";
   "method": string;
   "path": string;
   "base_url": string;
-  "parameters": Array<ToolsCallResponseValue01240TemplatesItemDefinition2ParametersItem>;
+  "parameters": Array<ToolsCallResponseValue01390TemplatesItemDefinition2ParametersItem>;
   "body"?: unknown;
   "content_type"?: string;
   "requires_auth": boolean;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue01240TemplatesItem = {
+export type ToolsCallResponseValue01390TemplatesItem = {
   "slug": string;
   "name": string;
   "description": string;
   "category": string;
   "workloads": Array<"pentest" | "load_test">;
   "tags": Array<string>;
-  "definition": ToolsCallResponseValue01240TemplatesItemDefinition0 | ToolsCallResponseValue01240TemplatesItemDefinition1 | ToolsCallResponseValue01240TemplatesItemDefinition2;
+  "definition": ToolsCallResponseValue01390TemplatesItemDefinition0 | ToolsCallResponseValue01390TemplatesItemDefinition1 | ToolsCallResponseValue01390TemplatesItemDefinition2;
 };
 
-export type ToolsCallResponseValue01240 = {
-  "templates": Array<ToolsCallResponseValue01240TemplatesItem>;
+export type ToolsCallResponseValue01390 = {
+  "templates": Array<ToolsCallResponseValue01390TemplatesItem>;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue01241 = {
+export type ToolsCallResponseValue01391 = {
   "imported": unknown;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue0125 = {
+export type ToolsCallResponseValue0140 = {
   "removed": boolean;
 };
 
-export type ToolsCallResponseValue0126ChainsItemSimulation = {
+export type ToolsCallResponseValue0141ChainsItemSimulation = {
   "supported": boolean;
   "ready": boolean;
 };
 
-export type ToolsCallResponseValue0126ChainsItem = {
+export type ToolsCallResponseValue0141ChainsItem = {
   "key": string;
   "name": string;
   "family": string;
   "configured": boolean;
-  "simulation": ToolsCallResponseValue0126ChainsItemSimulation;
+  "simulation": ToolsCallResponseValue0141ChainsItemSimulation;
 };
 
-export type ToolsCallResponseValue0126 = {
-  "chains": Array<ToolsCallResponseValue0126ChainsItem>;
+export type ToolsCallResponseValue0141 = {
+  "chains": Array<ToolsCallResponseValue0141ChainsItem>;
 };
 
-export type ToolsCallResponseValue0127ProtocolsItemDeploymentsItem = {
+export type ToolsCallResponseValue0142ProtocolsItemDeploymentsItem = {
   "chain": string;
   "address": string;
   "label": string;
   "source": string;
 };
 
-export type ToolsCallResponseValue0127ProtocolsItem = {
+export type ToolsCallResponseValue0142ProtocolsItem = {
   "slug": string;
   "name": string;
   "category": string;
   "chains": Array<string>;
-  "deployments": Array<ToolsCallResponseValue0127ProtocolsItemDeploymentsItem>;
+  "deployments": Array<ToolsCallResponseValue0142ProtocolsItemDeploymentsItem>;
 };
 
-export type ToolsCallResponseValue0127 = {
-  "protocols": Array<ToolsCallResponseValue0127ProtocolsItem>;
+export type ToolsCallResponseValue0142 = {
+  "protocols": Array<ToolsCallResponseValue0142ProtocolsItem>;
   "unavailable": boolean;
 };
 
-export type ToolsCallResponseValue0128TargetsItem = {
+export type ToolsCallResponseValue0143TargetsItem = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9258,12 +9767,12 @@ export type ToolsCallResponseValue0128TargetsItem = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0128 = {
-  "targets": Array<ToolsCallResponseValue0128TargetsItem>;
+export type ToolsCallResponseValue0143 = {
+  "targets": Array<ToolsCallResponseValue0143TargetsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue0129Target = {
+export type ToolsCallResponseValue0144Target = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9272,12 +9781,12 @@ export type ToolsCallResponseValue0129Target = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0129 = {
-  "target": ToolsCallResponseValue0129Target;
+export type ToolsCallResponseValue0144 = {
+  "target": ToolsCallResponseValue0144Target;
   "reused": boolean;
 };
 
-export type ToolsCallResponseValue0130Target = {
+export type ToolsCallResponseValue0145Target = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9286,11 +9795,11 @@ export type ToolsCallResponseValue0130Target = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0130 = {
-  "target": ToolsCallResponseValue0130Target;
+export type ToolsCallResponseValue0145 = {
+  "target": ToolsCallResponseValue0145Target;
 };
 
-export type ToolsCallResponseValue0131RunTarget = {
+export type ToolsCallResponseValue0146RunTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9299,7 +9808,7 @@ export type ToolsCallResponseValue0131RunTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0131Run = {
+export type ToolsCallResponseValue0146Run = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9309,14 +9818,14 @@ export type ToolsCallResponseValue0131Run = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0131RunTarget;
+  "target"?: ToolsCallResponseValue0146RunTarget;
 };
 
-export type ToolsCallResponseValue0131 = {
-  "run": ToolsCallResponseValue0131Run;
+export type ToolsCallResponseValue0146 = {
+  "run": ToolsCallResponseValue0146Run;
 };
 
-export type ToolsCallResponseValue0132RunsItemTarget = {
+export type ToolsCallResponseValue0147RunsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9325,7 +9834,7 @@ export type ToolsCallResponseValue0132RunsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0132RunsItem = {
+export type ToolsCallResponseValue0147RunsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9335,15 +9844,15 @@ export type ToolsCallResponseValue0132RunsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0132RunsItemTarget;
+  "target"?: ToolsCallResponseValue0147RunsItemTarget;
 };
 
-export type ToolsCallResponseValue0132 = {
-  "runs": Array<ToolsCallResponseValue0132RunsItem>;
+export type ToolsCallResponseValue0147 = {
+  "runs": Array<ToolsCallResponseValue0147RunsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue0133RunTarget = {
+export type ToolsCallResponseValue0148RunTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9352,7 +9861,7 @@ export type ToolsCallResponseValue0133RunTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0133Run = {
+export type ToolsCallResponseValue0148Run = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9362,14 +9871,14 @@ export type ToolsCallResponseValue0133Run = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0133RunTarget;
+  "target"?: ToolsCallResponseValue0148RunTarget;
 };
 
-export type ToolsCallResponseValue0133 = {
-  "run": ToolsCallResponseValue0133Run;
+export type ToolsCallResponseValue0148 = {
+  "run": ToolsCallResponseValue0148Run;
 };
 
-export type ToolsCallResponseValue0134Job = {
+export type ToolsCallResponseValue0149Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -9378,24 +9887,24 @@ export type ToolsCallResponseValue0134Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue0134 = {
-  "job": ToolsCallResponseValue0134Job;
+export type ToolsCallResponseValue0149 = {
+  "job": ToolsCallResponseValue0149Job;
 };
 
-export type ToolsCallResponseValue0135ChunksItem = {
+export type ToolsCallResponseValue0150ChunksItem = {
   "id": string;
   "item_id": string;
   "part": number;
   "content": string;
 };
 
-export type ToolsCallResponseValue0135 = {
-  "chunks": Array<ToolsCallResponseValue0135ChunksItem>;
+export type ToolsCallResponseValue0150 = {
+  "chunks": Array<ToolsCallResponseValue0150ChunksItem>;
   "next": string | null;
   "revision": number;
 };
 
-export type ToolsCallResponseValue0136Job = {
+export type ToolsCallResponseValue0151Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -9404,11 +9913,11 @@ export type ToolsCallResponseValue0136Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue0136 = {
-  "job": ToolsCallResponseValue0136Job;
+export type ToolsCallResponseValue0151 = {
+  "job": ToolsCallResponseValue0151Job;
 };
 
-export type ToolsCallResponseValue0137Job = {
+export type ToolsCallResponseValue0152Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -9417,11 +9926,11 @@ export type ToolsCallResponseValue0137Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue0137 = {
-  "job": ToolsCallResponseValue0137Job;
+export type ToolsCallResponseValue0152 = {
+  "job": ToolsCallResponseValue0152Job;
 };
 
-export type ToolsCallResponseValue0138SimulationTarget = {
+export type ToolsCallResponseValue0153SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9430,7 +9939,7 @@ export type ToolsCallResponseValue0138SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0138Simulation = {
+export type ToolsCallResponseValue0153Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9440,14 +9949,14 @@ export type ToolsCallResponseValue0138Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0138SimulationTarget;
+  "target"?: ToolsCallResponseValue0153SimulationTarget;
 };
 
-export type ToolsCallResponseValue0138 = {
-  "simulation": ToolsCallResponseValue0138Simulation;
+export type ToolsCallResponseValue0153 = {
+  "simulation": ToolsCallResponseValue0153Simulation;
 };
 
-export type ToolsCallResponseValue0139SimulationsItemTarget = {
+export type ToolsCallResponseValue0154SimulationsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9456,7 +9965,7 @@ export type ToolsCallResponseValue0139SimulationsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0139SimulationsItem = {
+export type ToolsCallResponseValue0154SimulationsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9466,15 +9975,15 @@ export type ToolsCallResponseValue0139SimulationsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0139SimulationsItemTarget;
+  "target"?: ToolsCallResponseValue0154SimulationsItemTarget;
 };
 
-export type ToolsCallResponseValue0139 = {
-  "simulations": Array<ToolsCallResponseValue0139SimulationsItem>;
+export type ToolsCallResponseValue0154 = {
+  "simulations": Array<ToolsCallResponseValue0154SimulationsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue0140SimulationTarget = {
+export type ToolsCallResponseValue0155SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9483,7 +9992,7 @@ export type ToolsCallResponseValue0140SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0140Simulation = {
+export type ToolsCallResponseValue0155Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9493,14 +10002,14 @@ export type ToolsCallResponseValue0140Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0140SimulationTarget;
+  "target"?: ToolsCallResponseValue0155SimulationTarget;
 };
 
-export type ToolsCallResponseValue0140 = {
-  "simulation": ToolsCallResponseValue0140Simulation;
+export type ToolsCallResponseValue0155 = {
+  "simulation": ToolsCallResponseValue0155Simulation;
 };
 
-export type ToolsCallResponseValue0141SimulationTarget = {
+export type ToolsCallResponseValue0156SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9509,7 +10018,7 @@ export type ToolsCallResponseValue0141SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0141Simulation = {
+export type ToolsCallResponseValue0156Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9519,14 +10028,14 @@ export type ToolsCallResponseValue0141Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0141SimulationTarget;
+  "target"?: ToolsCallResponseValue0156SimulationTarget;
 };
 
-export type ToolsCallResponseValue0141 = {
-  "simulation": ToolsCallResponseValue0141Simulation;
+export type ToolsCallResponseValue0156 = {
+  "simulation": ToolsCallResponseValue0156Simulation;
 };
 
-export type ToolsCallResponseValue0142VerificationTarget = {
+export type ToolsCallResponseValue0157VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9535,7 +10044,7 @@ export type ToolsCallResponseValue0142VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0142Verification = {
+export type ToolsCallResponseValue0157Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9545,14 +10054,14 @@ export type ToolsCallResponseValue0142Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0142VerificationTarget;
+  "target"?: ToolsCallResponseValue0157VerificationTarget;
 };
 
-export type ToolsCallResponseValue0142 = {
-  "verification": ToolsCallResponseValue0142Verification;
+export type ToolsCallResponseValue0157 = {
+  "verification": ToolsCallResponseValue0157Verification;
 };
 
-export type ToolsCallResponseValue0143VerificationsItemTarget = {
+export type ToolsCallResponseValue0158VerificationsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9561,7 +10070,7 @@ export type ToolsCallResponseValue0143VerificationsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0143VerificationsItem = {
+export type ToolsCallResponseValue0158VerificationsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9571,15 +10080,15 @@ export type ToolsCallResponseValue0143VerificationsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0143VerificationsItemTarget;
+  "target"?: ToolsCallResponseValue0158VerificationsItemTarget;
 };
 
-export type ToolsCallResponseValue0143 = {
-  "verifications": Array<ToolsCallResponseValue0143VerificationsItem>;
+export type ToolsCallResponseValue0158 = {
+  "verifications": Array<ToolsCallResponseValue0158VerificationsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue0144VerificationTarget = {
+export type ToolsCallResponseValue0159VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9588,7 +10097,7 @@ export type ToolsCallResponseValue0144VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0144Verification = {
+export type ToolsCallResponseValue0159Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9598,14 +10107,14 @@ export type ToolsCallResponseValue0144Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0144VerificationTarget;
+  "target"?: ToolsCallResponseValue0159VerificationTarget;
 };
 
-export type ToolsCallResponseValue0144 = {
-  "verification": ToolsCallResponseValue0144Verification;
+export type ToolsCallResponseValue0159 = {
+  "verification": ToolsCallResponseValue0159Verification;
 };
 
-export type ToolsCallResponseValue0145VerificationTarget = {
+export type ToolsCallResponseValue0160VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9614,7 +10123,7 @@ export type ToolsCallResponseValue0145VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0145Verification = {
+export type ToolsCallResponseValue0160Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9624,14 +10133,14 @@ export type ToolsCallResponseValue0145Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0145VerificationTarget;
+  "target"?: ToolsCallResponseValue0160VerificationTarget;
 };
 
-export type ToolsCallResponseValue0145 = {
-  "verification": ToolsCallResponseValue0145Verification;
+export type ToolsCallResponseValue0160 = {
+  "verification": ToolsCallResponseValue0160Verification;
 };
 
-export type ToolsCallResponseValue0146VerificationTarget = {
+export type ToolsCallResponseValue0161VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9640,7 +10149,7 @@ export type ToolsCallResponseValue0146VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0146Verification = {
+export type ToolsCallResponseValue0161Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9650,14 +10159,14 @@ export type ToolsCallResponseValue0146Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0146VerificationTarget;
+  "target"?: ToolsCallResponseValue0161VerificationTarget;
 };
 
-export type ToolsCallResponseValue0146 = {
-  "verification": ToolsCallResponseValue0146Verification;
+export type ToolsCallResponseValue0161 = {
+  "verification": ToolsCallResponseValue0161Verification;
 };
 
-export type ToolsCallResponseValue0147VerificationTarget = {
+export type ToolsCallResponseValue0162VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -9666,7 +10175,7 @@ export type ToolsCallResponseValue0147VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0147Verification = {
+export type ToolsCallResponseValue0162Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -9676,14 +10185,14 @@ export type ToolsCallResponseValue0147Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue0147VerificationTarget;
+  "target"?: ToolsCallResponseValue0162VerificationTarget;
 };
 
-export type ToolsCallResponseValue0147 = {
-  "verification": ToolsCallResponseValue0147Verification;
+export type ToolsCallResponseValue0162 = {
+  "verification": ToolsCallResponseValue0162Verification;
 };
 
-export type ToolsCallResponseValue0148RowsItem = {
+export type ToolsCallResponseValue0163RowsItem = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -9698,7 +10207,7 @@ export type ToolsCallResponseValue0148RowsItem = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue0148EventsItem = {
+export type ToolsCallResponseValue0163EventsItem = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -9712,7 +10221,7 @@ export type ToolsCallResponseValue0148EventsItem = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0148RecentItem = {
+export type ToolsCallResponseValue0163RecentItem = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -9726,14 +10235,14 @@ export type ToolsCallResponseValue0148RecentItem = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0148Points = {
+export type ToolsCallResponseValue0163Points = {
   "total_points": number;
   "new_scan_count": number;
   "rescan_count": number;
   "last_awarded_at": string | null;
 };
 
-export type ToolsCallResponseValue0148Stats = {
+export type ToolsCallResponseValue0163Stats = {
   "total_resources": number;
   "safe_count": number;
   "review_count": number;
@@ -9741,33 +10250,33 @@ export type ToolsCallResponseValue0148Stats = {
   "published_count": number;
 };
 
-export type ToolsCallResponseValue0148Pagination = {
+export type ToolsCallResponseValue0163Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue0148EventsPagination = {
+export type ToolsCallResponseValue0163EventsPagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue0148 = {
-  "rows": Array<ToolsCallResponseValue0148RowsItem>;
-  "events": Array<ToolsCallResponseValue0148EventsItem>;
-  "recent": Array<ToolsCallResponseValue0148RecentItem>;
+export type ToolsCallResponseValue0163 = {
+  "rows": Array<ToolsCallResponseValue0163RowsItem>;
+  "events": Array<ToolsCallResponseValue0163EventsItem>;
+  "recent": Array<ToolsCallResponseValue0163RecentItem>;
   "runningCount": number;
-  "points": ToolsCallResponseValue0148Points;
-  "stats": ToolsCallResponseValue0148Stats;
-  "pagination": ToolsCallResponseValue0148Pagination;
-  "eventsPagination": ToolsCallResponseValue0148EventsPagination;
+  "points": ToolsCallResponseValue0163Points;
+  "stats": ToolsCallResponseValue0163Stats;
+  "pagination": ToolsCallResponseValue0163Pagination;
+  "eventsPagination": ToolsCallResponseValue0163EventsPagination;
   "syncError": string | null;
 };
 
-export type ToolsCallResponseValue0149Event = {
+export type ToolsCallResponseValue0164Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -9781,7 +10290,7 @@ export type ToolsCallResponseValue0149Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0149Resource = {
+export type ToolsCallResponseValue0164Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -9796,15 +10305,15 @@ export type ToolsCallResponseValue0149Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue0149 = {
+export type ToolsCallResponseValue0164 = {
   "action": string;
-  "event"?: ToolsCallResponseValue0149Event | null;
-  "resource"?: ToolsCallResponseValue0149Resource | null;
+  "event"?: ToolsCallResponseValue0164Event | null;
+  "resource"?: ToolsCallResponseValue0164Resource | null;
   "cooldown"?: boolean;
   "pointsAwarded"?: number;
 };
 
-export type ToolsCallResponseValue0150Event = {
+export type ToolsCallResponseValue0165Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -9818,12 +10327,12 @@ export type ToolsCallResponseValue0150Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0150 = {
+export type ToolsCallResponseValue0165 = {
   "accepted": true;
-  "event": ToolsCallResponseValue0150Event | null;
+  "event": ToolsCallResponseValue0165Event | null;
 };
 
-export type ToolsCallResponseValue0151Event = {
+export type ToolsCallResponseValue0166Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -9837,7 +10346,7 @@ export type ToolsCallResponseValue0151Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0151Resource = {
+export type ToolsCallResponseValue0166Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -9852,12 +10361,12 @@ export type ToolsCallResponseValue0151Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue0151 = {
-  "event": ToolsCallResponseValue0151Event;
-  "resource": ToolsCallResponseValue0151Resource | null;
+export type ToolsCallResponseValue0166 = {
+  "event": ToolsCallResponseValue0166Event;
+  "resource": ToolsCallResponseValue0166Resource | null;
 };
 
-export type ToolsCallResponseValue0152Event = {
+export type ToolsCallResponseValue0167Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -9871,7 +10380,7 @@ export type ToolsCallResponseValue0152Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0152Resource = {
+export type ToolsCallResponseValue0167Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -9886,12 +10395,12 @@ export type ToolsCallResponseValue0152Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue0152 = {
-  "event": ToolsCallResponseValue0152Event;
-  "resource": ToolsCallResponseValue0152Resource | null;
+export type ToolsCallResponseValue0167 = {
+  "event": ToolsCallResponseValue0167Event;
+  "resource": ToolsCallResponseValue0167Resource | null;
 };
 
-export type ToolsCallResponseValue0153Event = {
+export type ToolsCallResponseValue0168Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -9905,7 +10414,7 @@ export type ToolsCallResponseValue0153Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0153Resource = {
+export type ToolsCallResponseValue0168Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -9920,49 +10429,49 @@ export type ToolsCallResponseValue0153Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue0153 = {
-  "event": ToolsCallResponseValue0153Event;
-  "resource": ToolsCallResponseValue0153Resource | null;
+export type ToolsCallResponseValue0168 = {
+  "event": ToolsCallResponseValue0168Event;
+  "resource": ToolsCallResponseValue0168Resource | null;
 };
 
-export type ToolsCallResponseValue01540 = {
+export type ToolsCallResponseValue01690 = {
   "report": Record<string, unknown>;
   "next": number | null;
   "batch"?: number;
 };
 
-export type ToolsCallResponseValue01541SummaryRequestsItem = {
+export type ToolsCallResponseValue01691SummaryRequestsItem = {
   "path": string;
   "method": string;
   "status": number | null;
   "duration_ms": number;
 };
 
-export type ToolsCallResponseValue01541Summary = {
-  "requests": Array<ToolsCallResponseValue01541SummaryRequestsItem>;
+export type ToolsCallResponseValue01691Summary = {
+  "requests": Array<ToolsCallResponseValue01691SummaryRequestsItem>;
   "findings": Array<Record<string, unknown>>;
   "coverage": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue01541 = {
-  "summary": ToolsCallResponseValue01541Summary;
+export type ToolsCallResponseValue01691 = {
+  "summary": ToolsCallResponseValue01691Summary;
   "batch": number;
 };
 
-export type ToolsCallResponseValue0155HistoryItem = {
+export type ToolsCallResponseValue0170HistoryItem = {
   "scan_id": string;
   "status": string | null;
   "captured_at": string;
 };
 
-export type ToolsCallResponseValue0155Pagination = {
+export type ToolsCallResponseValue0170Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue0155Scan = {
+export type ToolsCallResponseValue0170Scan = {
   "scan_id": string;
   "resource_id": string;
   "evidence_hash": string;
@@ -9978,7 +10487,7 @@ export type ToolsCallResponseValue0155Scan = {
   "onchain"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0155Verdict = {
+export type ToolsCallResponseValue0170Verdict = {
   "schema_version": string;
   "resource_id": string;
   "evidence_hash": string;
@@ -9987,38 +10496,38 @@ export type ToolsCallResponseValue0155Verdict = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue0155 = {
-  "history": Array<ToolsCallResponseValue0155HistoryItem>;
-  "pagination": ToolsCallResponseValue0155Pagination;
-  "scan": ToolsCallResponseValue0155Scan;
-  "verdict": ToolsCallResponseValue0155Verdict | null;
+export type ToolsCallResponseValue0170 = {
+  "history": Array<ToolsCallResponseValue0170HistoryItem>;
+  "pagination": ToolsCallResponseValue0170Pagination;
+  "scan": ToolsCallResponseValue0170Scan;
+  "verdict": ToolsCallResponseValue0170Verdict | null;
 };
 
-export type ToolsCallResponseValue0156HistoryItem = {
+export type ToolsCallResponseValue0171HistoryItem = {
   "scan_id": string;
   "status": string | null;
   "captured_at": string;
 };
 
-export type ToolsCallResponseValue0156Pagination = {
+export type ToolsCallResponseValue0171Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue0156 = {
-  "history": Array<ToolsCallResponseValue0156HistoryItem>;
-  "pagination": ToolsCallResponseValue0156Pagination;
+export type ToolsCallResponseValue0171 = {
+  "history": Array<ToolsCallResponseValue0171HistoryItem>;
+  "pagination": ToolsCallResponseValue0171Pagination;
 };
 
-export type ToolsCallResponseValue0157 = {
+export type ToolsCallResponseValue0172 = {
   "report": Record<string, unknown>;
   "next": number | null;
   "batch"?: number;
 };
 
-export type ToolsCallResponseValue0158RunsItem = {
+export type ToolsCallResponseValue0173RunsItem = {
   "id": string;
   "scan_id": string;
   "check_key": string;
@@ -10033,35 +10542,35 @@ export type ToolsCallResponseValue0158RunsItem = {
   "attempts": number;
 };
 
-export type ToolsCallResponseValue0158 = {
-  "runs": Array<ToolsCallResponseValue0158RunsItem>;
+export type ToolsCallResponseValue0173 = {
+  "runs": Array<ToolsCallResponseValue0173RunsItem>;
 };
 
-export type ToolsCallResponseValue0159 = {
+export type ToolsCallResponseValue0174 = {
   "id": string;
 };
 
-export type ToolsCallResponseValue0160 = {
+export type ToolsCallResponseValue0175 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue01610WebsitesItem = {
+export type ToolsCallResponseValue01760WebsitesItem = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue01610 = {
-  "websites": Array<ToolsCallResponseValue01610WebsitesItem>;
+export type ToolsCallResponseValue01760 = {
+  "websites": Array<ToolsCallResponseValue01760WebsitesItem>;
 };
 
-export type ToolsCallResponseValue01611Website = {
+export type ToolsCallResponseValue01761Website = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue01611ResourcesItem = {
+export type ToolsCallResponseValue01761ResourcesItem = {
   "resource_id": string;
   "display": string;
   "latest_status": string;
@@ -10069,40 +10578,40 @@ export type ToolsCallResponseValue01611ResourcesItem = {
   "latest_scan_id": string | null;
 };
 
-export type ToolsCallResponseValue01611EvidenceItem = {
+export type ToolsCallResponseValue01761EvidenceItem = {
   "resource_id": string;
   "scan_id": string;
   "status": string;
   "is_safe": boolean | null;
 };
 
-export type ToolsCallResponseValue01611StatementsItem = {
+export type ToolsCallResponseValue01761StatementsItem = {
   "id": string;
   "subject_id": string;
   "kind": string;
 };
 
-export type ToolsCallResponseValue01611RelatedSitesItem = {
+export type ToolsCallResponseValue01761RelatedSitesItem = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue01611 = {
-  "website": ToolsCallResponseValue01611Website;
-  "resources": Array<ToolsCallResponseValue01611ResourcesItem>;
+export type ToolsCallResponseValue01761 = {
+  "website": ToolsCallResponseValue01761Website;
+  "resources": Array<ToolsCallResponseValue01761ResourcesItem>;
   "resources_total": number;
-  "evidence": Array<ToolsCallResponseValue01611EvidenceItem>;
-  "statements": Array<ToolsCallResponseValue01611StatementsItem>;
-  "related_sites": Array<ToolsCallResponseValue01611RelatedSitesItem>;
+  "evidence": Array<ToolsCallResponseValue01761EvidenceItem>;
+  "statements": Array<ToolsCallResponseValue01761StatementsItem>;
+  "related_sites": Array<ToolsCallResponseValue01761RelatedSitesItem>;
   "next": string | null;
 };
 
-export type ToolsCallResponseValue0162 = {
+export type ToolsCallResponseValue0177 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue0163 = {
+export type ToolsCallResponseValue0178 = {
   "ok": true;
   "execution_id": string;
   "request_id": string;
@@ -10115,64 +10624,64 @@ export type ToolsCallResponseValue0163 = {
   "report"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue0164 = {
+export type ToolsCallResponseValue0179 = {
   "ok": true;
   "execution_id": string;
   "status": "submitted" | "failed" | "unknown";
   "settlement_status": "unverified";
 };
 
-export type ToolsCallResponseValue0165NetworksItem = {
+export type ToolsCallResponseValue0180NetworksItem = {
   "network": string;
   "decoded": Array<string>;
   "unsupported": Array<string>;
 };
 
-export type ToolsCallResponseValue0165BehaviorModels = {
+export type ToolsCallResponseValue0180BehaviorModels = {
   "configured": boolean;
   "profiles": Array<Record<string, unknown>>;
 };
 
-export type ToolsCallResponseValue0165Execution = {
+export type ToolsCallResponseValue0180Execution = {
   "required_checks": Array<string>;
   "max_age_seconds": number;
   "one_time_claim_required": true;
 };
 
-export type ToolsCallResponseValue0165 = {
+export type ToolsCallResponseValue0180 = {
   "ok": true;
   "schema": "proximus-security-capabilities-v1";
   "engine_version": string;
   "catalog_count": number;
-  "networks": Array<ToolsCallResponseValue0165NetworksItem>;
-  "behavior_models": ToolsCallResponseValue0165BehaviorModels;
-  "execution": ToolsCallResponseValue0165Execution;
+  "networks": Array<ToolsCallResponseValue0180NetworksItem>;
+  "behavior_models": ToolsCallResponseValue0180BehaviorModels;
+  "execution": ToolsCallResponseValue0180Execution;
   "limitations": Array<string>;
 };
 
-export type ToolsCallResponseValue0166RailsItemNetworksItem = {
+export type ToolsCallResponseValue0181RailsItemNetworksItem = {
   "chain": string;
   "available": boolean;
   "reason": string | null;
 };
 
-export type ToolsCallResponseValue0166RailsItem = {
+export type ToolsCallResponseValue0181RailsItem = {
   "rail": "near" | "solana" | "evm" | "bitcoin";
   "available": boolean;
   "chain": string | null;
   "reason": string | null;
   "assets": Array<string>;
-  "networks"?: Array<ToolsCallResponseValue0166RailsItemNetworksItem>;
+  "networks"?: Array<ToolsCallResponseValue0181RailsItemNetworksItem>;
 };
 
-export type ToolsCallResponseValue0166 = {
+export type ToolsCallResponseValue0181 = {
   "ok": true;
   "review_billing": "workspace_credits";
   "fee_collection": "explicit_transfer";
-  "rails": Array<ToolsCallResponseValue0166RailsItem>;
+  "rails": Array<ToolsCallResponseValue0181RailsItem>;
 };
 
-export type ToolsCallResponseValue0167 = {
+export type ToolsCallResponseValue0182 = {
   "ok": true;
   "quote_id": string;
   "review_request_id": string;
@@ -10191,7 +10700,7 @@ export type ToolsCallResponseValue0167 = {
   "collection_status": "unpaid" | "confirmed";
 };
 
-export type ToolsCallResponseValue0168Settlement = {
+export type ToolsCallResponseValue0183Settlement = {
   "status": "confirmed";
   "transaction_reference": string;
   "block_reference": string;
@@ -10203,83 +10712,83 @@ export type ToolsCallResponseValue0168Settlement = {
   "source": "configured_chain_rpc";
 };
 
-export type ToolsCallResponseValue0168 = {
+export type ToolsCallResponseValue0183 = {
   "ok": true;
   "quote_id": string;
   "replayed": boolean;
-  "settlement": ToolsCallResponseValue0168Settlement;
+  "settlement": ToolsCallResponseValue0183Settlement;
 };
 
-export type ToolsCallResponseValue0169PolicyActionsItem = {
+export type ToolsCallResponseValue0184PolicyActionsItem = {
   "model_id": string;
   "action": "observe" | "challenge" | "block";
 };
 
-export type ToolsCallResponseValue0169Policy = {
+export type ToolsCallResponseValue0184Policy = {
   "mode"?: "observe" | "enforce";
   "create_cases"?: boolean;
-  "actions"?: Array<ToolsCallResponseValue0169PolicyActionsItem>;
+  "actions"?: Array<ToolsCallResponseValue0184PolicyActionsItem>;
   "request_limit_per_minute"?: number;
   "authentication_failures_per_five_minutes"?: number;
   "probing_failures_per_five_minutes"?: number;
 };
 
-export type ToolsCallResponseValue0169Access = {
+export type ToolsCallResponseValue0184Access = {
   "period_id": string;
   "starts_at": string;
   "ends_at": string;
   "request_limit": number;
-  "plan": "trial" | "monthly" | "daily";
+  "plan": "trial" | "monthly" | "daily" | "subscription";
 };
 
-export type ToolsCallResponseValue0169CapabilitiesLimits = {
+export type ToolsCallResponseValue0184CapabilitiesLimits = {
   "events_per_batch": number;
   "body_bytes": number;
   "event_age_hours": number;
   "raw_log_retention_days": number;
 };
 
-export type ToolsCallResponseValue0169CapabilitiesBehaviorModels = {
+export type ToolsCallResponseValue0184CapabilitiesBehaviorModels = {
   "status": "not_evaluated";
   "active": Array<string>;
 };
 
-export type ToolsCallResponseValue0169CapabilitiesEnforcement = {
+export type ToolsCallResponseValue0184CapabilitiesEnforcement = {
   "owner": "application";
   "default_mode": "observe";
   "actions": Array<"observe" | "challenge" | "block">;
 };
 
-export type ToolsCallResponseValue0169Capabilities = {
+export type ToolsCallResponseValue0184Capabilities = {
   "version": string;
   "catalog_version": string;
   "detector_version": string;
   "model_ids": Array<string>;
-  "limits": ToolsCallResponseValue0169CapabilitiesLimits;
+  "limits": ToolsCallResponseValue0184CapabilitiesLimits;
   "inspection": Array<string>;
-  "behavior_models": ToolsCallResponseValue0169CapabilitiesBehaviorModels;
-  "enforcement": ToolsCallResponseValue0169CapabilitiesEnforcement;
+  "behavior_models": ToolsCallResponseValue0184CapabilitiesBehaviorModels;
+  "enforcement": ToolsCallResponseValue0184CapabilitiesEnforcement;
   "processing"?: string;
   "key_revocation_cache_seconds"?: number;
 };
 
-export type ToolsCallResponseValue0169 = {
+export type ToolsCallResponseValue0184 = {
   "ok": true;
   "integration_id": string;
   "environment": "sandbox" | "production";
   "revision": number;
-  "policy": ToolsCallResponseValue0169Policy;
-  "access": ToolsCallResponseValue0169Access | null;
-  "capabilities": ToolsCallResponseValue0169Capabilities;
+  "policy": ToolsCallResponseValue0184Policy;
+  "access": ToolsCallResponseValue0184Access | null;
+  "capabilities": ToolsCallResponseValue0184Capabilities;
 };
 
-export type ToolsCallResponseValue0170DetectionsItemEvidence = {
+export type ToolsCallResponseValue0185DetectionsItemEvidence = {
   "field"?: string;
   "signal"?: string;
   "count"?: number;
 };
 
-export type ToolsCallResponseValue0170DetectionsItemExplanation = {
+export type ToolsCallResponseValue0185DetectionsItemExplanation = {
   "title": string;
   "summary": string;
   "evidence": string;
@@ -10290,25 +10799,25 @@ export type ToolsCallResponseValue0170DetectionsItemExplanation = {
   "limitation": string;
 };
 
-export type ToolsCallResponseValue0170DetectionsItem = {
+export type ToolsCallResponseValue0185DetectionsItem = {
   "model_id": string;
   "detector_id": string;
   "detector_version": number;
   "severity": "medium" | "high" | "critical";
   "confidence": "medium" | "high";
-  "evidence": ToolsCallResponseValue0170DetectionsItemEvidence;
+  "evidence": ToolsCallResponseValue0185DetectionsItemEvidence;
   "stage": "attempt" | "reported_control" | "pattern";
-  "explanation": ToolsCallResponseValue0170DetectionsItemExplanation;
+  "explanation": ToolsCallResponseValue0185DetectionsItemExplanation;
 };
 
-export type ToolsCallResponseValue0170Coverage = {
+export type ToolsCallResponseValue0185Coverage = {
   "inspection": "complete" | "metadata_only" | "truncated" | "unsupported";
   "window_evaluated": boolean;
   "window_complete": boolean;
   "behavior_models": "not_evaluated";
 };
 
-export type ToolsCallResponseValue0170 = {
+export type ToolsCallResponseValue0185 = {
   "ok": true;
   "status": 200;
   "id": string;
@@ -10317,22 +10826,22 @@ export type ToolsCallResponseValue0170 = {
   "environment": "sandbox" | "production";
   "action": "observe" | "challenge" | "block";
   "mode": "observe" | "enforce";
-  "detections": Array<ToolsCallResponseValue0170DetectionsItem>;
+  "detections": Array<ToolsCallResponseValue0185DetectionsItem>;
   "catalog_version": string;
   "detector_version": string;
   "policy_revision": number;
   "received_at": string;
   "replayed": boolean;
-  "coverage": ToolsCallResponseValue0170Coverage;
+  "coverage": ToolsCallResponseValue0185Coverage;
 };
 
-export type ToolsCallResponseValue0171ReceiptsItem0DetectionsItemEvidence = {
+export type ToolsCallResponseValue0186ReceiptsItem0DetectionsItemEvidence = {
   "field"?: string;
   "signal"?: string;
   "count"?: number;
 };
 
-export type ToolsCallResponseValue0171ReceiptsItem0DetectionsItemExplanation = {
+export type ToolsCallResponseValue0186ReceiptsItem0DetectionsItemExplanation = {
   "title": string;
   "summary": string;
   "evidence": string;
@@ -10343,25 +10852,25 @@ export type ToolsCallResponseValue0171ReceiptsItem0DetectionsItemExplanation = {
   "limitation": string;
 };
 
-export type ToolsCallResponseValue0171ReceiptsItem0DetectionsItem = {
+export type ToolsCallResponseValue0186ReceiptsItem0DetectionsItem = {
   "model_id": string;
   "detector_id": string;
   "detector_version": number;
   "severity": "medium" | "high" | "critical";
   "confidence": "medium" | "high";
-  "evidence": ToolsCallResponseValue0171ReceiptsItem0DetectionsItemEvidence;
+  "evidence": ToolsCallResponseValue0186ReceiptsItem0DetectionsItemEvidence;
   "stage": "attempt" | "reported_control" | "pattern";
-  "explanation": ToolsCallResponseValue0171ReceiptsItem0DetectionsItemExplanation;
+  "explanation": ToolsCallResponseValue0186ReceiptsItem0DetectionsItemExplanation;
 };
 
-export type ToolsCallResponseValue0171ReceiptsItem0Coverage = {
+export type ToolsCallResponseValue0186ReceiptsItem0Coverage = {
   "inspection": "complete" | "metadata_only" | "truncated" | "unsupported";
   "window_evaluated": boolean;
   "window_complete": boolean;
   "behavior_models": "not_evaluated";
 };
 
-export type ToolsCallResponseValue0171ReceiptsItem0 = {
+export type ToolsCallResponseValue0186ReceiptsItem0 = {
   "ok": true;
   "status": 200;
   "id": string;
@@ -10370,25 +10879,25 @@ export type ToolsCallResponseValue0171ReceiptsItem0 = {
   "environment": "sandbox" | "production";
   "action": "observe" | "challenge" | "block";
   "mode": "observe" | "enforce";
-  "detections": Array<ToolsCallResponseValue0171ReceiptsItem0DetectionsItem>;
+  "detections": Array<ToolsCallResponseValue0186ReceiptsItem0DetectionsItem>;
   "catalog_version": string;
   "detector_version": string;
   "policy_revision": number;
   "received_at": string;
   "replayed": boolean;
-  "coverage": ToolsCallResponseValue0171ReceiptsItem0Coverage;
+  "coverage": ToolsCallResponseValue0186ReceiptsItem0Coverage;
 };
 
-export type ToolsCallResponseValue0171ReceiptsItem1 = {
+export type ToolsCallResponseValue0186ReceiptsItem1 = {
   "ok": false;
   "event_id": string;
   "status": number;
   "error": string;
 };
 
-export type ToolsCallResponseValue0171 = {
+export type ToolsCallResponseValue0186 = {
   "ok": boolean;
-  "receipts": Array<ToolsCallResponseValue0171ReceiptsItem0 | ToolsCallResponseValue0171ReceiptsItem1>;
+  "receipts": Array<ToolsCallResponseValue0186ReceiptsItem0 | ToolsCallResponseValue0186ReceiptsItem1>;
 };
 
 export type ToolsCallResponseValue10Metadata = {
@@ -11036,73 +11545,163 @@ export type ToolsCallResponseValue173 = {
   "data": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue174Usage = {
-  "prompt_tokens"?: number;
-  "completion_tokens"?: number;
-  "total_tokens"?: number;
-};
-
-export type ToolsCallResponseValue174ChoicesItemMessage = {
-  "role"?: "assistant";
-  "content"?: string | null;
-  "tool_calls"?: Array<Record<string, unknown>>;
-};
-
-export type ToolsCallResponseValue174ChoicesItem = {
-  "index": 0;
-  "message": ToolsCallResponseValue174ChoicesItemMessage;
-  "finish_reason": "stop" | "length" | "tool_calls";
-};
-
 export type ToolsCallResponseValue174 = {
-  "id": string;
-  "object": "chat.completion";
-  "created": number;
-  "model": "proxy-1";
-  "usage": ToolsCallResponseValue174Usage;
-  "choices": Array<ToolsCallResponseValue174ChoicesItem>;
-};
-
-export type ToolsCallResponseValue175Usage = {
-  "prompt_tokens"?: number;
-  "completion_tokens"?: number;
-  "total_tokens"?: number;
-};
-
-export type ToolsCallResponseValue175ChoicesItemMessage = {
-  "role"?: "assistant";
-  "content"?: string | null;
-  "tool_calls"?: Array<Record<string, unknown>>;
-};
-
-export type ToolsCallResponseValue175ChoicesItem = {
-  "index": 0;
-  "message": ToolsCallResponseValue175ChoicesItemMessage;
-  "finish_reason": "stop" | "length" | "tool_calls";
+  "ok": true;
+  "data": Record<string, unknown>;
 };
 
 export type ToolsCallResponseValue175 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue176 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue177 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue178 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue179 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue180 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue181 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue182 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue183 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue184 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue185 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue186 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue187Context = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
+};
+
+export type ToolsCallResponseValue187Usage = {
+  "prompt_tokens"?: number;
+  "completion_tokens"?: number;
+  "total_tokens"?: number;
+};
+
+export type ToolsCallResponseValue187ChoicesItemMessage = {
+  "role"?: "assistant";
+  "content"?: string | null;
+  "tool_calls"?: Array<Record<string, unknown>>;
+};
+
+export type ToolsCallResponseValue187ChoicesItem = {
+  "index": 0;
+  "message": ToolsCallResponseValue187ChoicesItemMessage;
+  "finish_reason": "stop" | "length" | "tool_calls";
+};
+
+export type ToolsCallResponseValue187 = {
+  "context"?: ToolsCallResponseValue187Context;
   "id": string;
   "object": "chat.completion";
   "created": number;
   "model": "proxy-1";
-  "usage": ToolsCallResponseValue175Usage;
-  "choices": Array<ToolsCallResponseValue175ChoicesItem>;
+  "usage": ToolsCallResponseValue187Usage;
+  "choices": Array<ToolsCallResponseValue187ChoicesItem>;
 };
 
-export type ToolsCallResponseValue176DataItem = {
+export type ToolsCallResponseValue188 = {
+  "message": number;
+  "offset": number;
+  "content": string;
+  "total_characters": number;
+  "next_offset": number | null;
+  "format"?: string;
+};
+
+export type ToolsCallResponseValue189Context = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
+};
+
+export type ToolsCallResponseValue189Usage = {
+  "prompt_tokens"?: number;
+  "completion_tokens"?: number;
+  "total_tokens"?: number;
+};
+
+export type ToolsCallResponseValue189ChoicesItemMessage = {
+  "role"?: "assistant";
+  "content"?: string | null;
+  "tool_calls"?: Array<Record<string, unknown>>;
+};
+
+export type ToolsCallResponseValue189ChoicesItem = {
+  "index": 0;
+  "message": ToolsCallResponseValue189ChoicesItemMessage;
+  "finish_reason": "stop" | "length" | "tool_calls";
+};
+
+export type ToolsCallResponseValue189 = {
+  "context"?: ToolsCallResponseValue189Context;
+  "id": string;
+  "object": "chat.completion";
+  "created": number;
+  "model": "proxy-1";
+  "usage": ToolsCallResponseValue189Usage;
+  "choices": Array<ToolsCallResponseValue189ChoicesItem>;
+};
+
+export type ToolsCallResponseValue190DataItem = {
   "id": "proxy-1";
   "object": "model";
   "created": number;
   "owned_by": string;
 };
 
-export type ToolsCallResponseValue176 = {
+export type ToolsCallResponseValue190 = {
   "object"?: "list";
-  "data"?: Array<ToolsCallResponseValue176DataItem>;
+  "data"?: Array<ToolsCallResponseValue190DataItem>;
 };
 
-export type ToolsCallResponseValue177Capabilities = {
+export type ToolsCallResponseValue191Capabilities = {
   "images": boolean;
   "server_images": boolean;
   "events": number;
@@ -11117,14 +11716,14 @@ export type ToolsCallResponseValue177Capabilities = {
   "workspace_policy": "allow_all" | "standard";
 };
 
-export type ToolsCallResponseValue177BillingTrial = {
+export type ToolsCallResponseValue191BillingTrial = {
   "minutes": number;
   "starts_on": "first_message";
   "allow_all_expires_with_trial": boolean;
   "automatic_renewal": boolean;
 };
 
-export type ToolsCallResponseValue177BillingActivation = {
+export type ToolsCallResponseValue191BillingActivation = {
   "scope": string;
   "path": string;
   "tool": string;
@@ -11134,7 +11733,7 @@ export type ToolsCallResponseValue177BillingActivation = {
   "metered_api_key_cap": boolean;
 };
 
-export type ToolsCallResponseValue177Billing = {
+export type ToolsCallResponseValue191Billing = {
   "mode": "access_pass";
   "credits_per_day"?: number;
   "credits_per_hour": number;
@@ -11142,17 +11741,17 @@ export type ToolsCallResponseValue177Billing = {
   "max_hours": number;
   "usd_per_credit": number;
   "additional_message_credits": number;
-  "trial": ToolsCallResponseValue177BillingTrial;
-  "activation": ToolsCallResponseValue177BillingActivation;
+  "trial": ToolsCallResponseValue191BillingTrial;
+  "activation": ToolsCallResponseValue191BillingActivation;
 };
 
-export type ToolsCallResponseValue177Limits = {
+export type ToolsCallResponseValue191Limits = {
   "input_bytes": number;
   "output_tokens": number;
   "messages_per_minute": number;
 };
 
-export type ToolsCallResponseValue177 = {
+export type ToolsCallResponseValue191 = {
   "model": string;
   "environment": "sandbox" | "production";
   "protocol": 2;
@@ -11172,22 +11771,35 @@ export type ToolsCallResponseValue177 = {
   "trial_expires_at"?: string | null;
   "trial_message_limit"?: number;
   "trial_token_limit"?: number;
-  "capabilities": ToolsCallResponseValue177Capabilities;
-  "billing": ToolsCallResponseValue177Billing;
-  "limits": ToolsCallResponseValue177Limits;
+  "capabilities": ToolsCallResponseValue191Capabilities;
+  "billing": ToolsCallResponseValue191Billing;
+  "limits": ToolsCallResponseValue191Limits;
   "manage_url": string;
 };
 
-export type ToolsCallResponseValue178 = {
+export type ToolsCallResponseValue192 = {
   "id": string;
   "replay": boolean;
 };
 
-export type ToolsCallResponseValue179 = {
+export type ToolsCallResponseValue193 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue180Outcome = {
+export type ToolsCallResponseValue194ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue194Outcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
   "reason"?: string | null;
@@ -11195,21 +11807,22 @@ export type ToolsCallResponseValue180Outcome = {
   "evidence": Array<string>;
 };
 
-export type ToolsCallResponseValue180InputRequest = {
+export type ToolsCallResponseValue194InputRequest = {
   "id"?: string;
   "question"?: string;
   "options"?: Array<string>;
 };
 
-export type ToolsCallResponseValue180 = {
+export type ToolsCallResponseValue194 = {
+  "error_report"?: ToolsCallResponseValue194ErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
-  "outcome"?: ToolsCallResponseValue180Outcome;
+  "outcome"?: ToolsCallResponseValue194Outcome;
   "runtime"?: string;
   "output": string;
   "error"?: string | null;
-  "input_request"?: ToolsCallResponseValue180InputRequest;
+  "input_request"?: ToolsCallResponseValue194InputRequest;
   "waiting_for_resources"?: boolean;
   "plan"?: unknown;
   "resources"?: Array<Record<string, unknown>>;
@@ -11218,7 +11831,20 @@ export type ToolsCallResponseValue180 = {
   "usage"?: Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue181Outcome = {
+export type ToolsCallResponseValue195ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue195Outcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
   "reason"?: string | null;
@@ -11226,21 +11852,22 @@ export type ToolsCallResponseValue181Outcome = {
   "evidence": Array<string>;
 };
 
-export type ToolsCallResponseValue181InputRequest = {
+export type ToolsCallResponseValue195InputRequest = {
   "id"?: string;
   "question"?: string;
   "options"?: Array<string>;
 };
 
-export type ToolsCallResponseValue181 = {
+export type ToolsCallResponseValue195 = {
+  "error_report"?: ToolsCallResponseValue195ErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
-  "outcome"?: ToolsCallResponseValue181Outcome;
+  "outcome"?: ToolsCallResponseValue195Outcome;
   "runtime"?: string;
   "output": string;
   "error"?: string | null;
-  "input_request"?: ToolsCallResponseValue181InputRequest;
+  "input_request"?: ToolsCallResponseValue195InputRequest;
   "waiting_for_resources"?: boolean;
   "plan"?: unknown;
   "resources"?: Array<Record<string, unknown>>;
@@ -11249,15 +11876,60 @@ export type ToolsCallResponseValue181 = {
   "usage"?: Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue182 = {
+export type ToolsCallResponseValue196ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue196Outcome = {
+  "version": 1;
+  "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
+  "reason"?: string | null;
+  "remaining": Array<string>;
+  "evidence": Array<string>;
+};
+
+export type ToolsCallResponseValue196InputRequest = {
+  "id"?: string;
+  "question"?: string;
+  "options"?: Array<string>;
+};
+
+export type ToolsCallResponseValue196 = {
+  "error_report"?: ToolsCallResponseValue196ErrorReport;
+  "id": string;
+  "state": string;
+  "settled": boolean;
+  "outcome"?: ToolsCallResponseValue196Outcome;
+  "runtime"?: string;
+  "output": string;
+  "error"?: string | null;
+  "input_request"?: ToolsCallResponseValue196InputRequest;
+  "waiting_for_resources"?: boolean;
+  "plan"?: unknown;
+  "resources"?: Array<Record<string, unknown>>;
+  "execution"?: unknown;
+  "next_actions"?: Array<unknown>;
+  "usage"?: Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue197 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue183 = {
+export type ToolsCallResponseValue198 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue184RecordsItem = {
+export type ToolsCallResponseValue199RecordsItem = {
   "id": string;
   "kind": string;
   "name": string;
@@ -11270,8 +11942,8 @@ export type ToolsCallResponseValue184RecordsItem = {
   "unavailable"?: boolean;
 };
 
-export type ToolsCallResponseValue184 = {
-  "records": Array<ToolsCallResponseValue184RecordsItem>;
+export type ToolsCallResponseValue199 = {
+  "records": Array<ToolsCallResponseValue199RecordsItem>;
   "page": number;
   "total": number;
   "has_more": boolean;
@@ -11279,7 +11951,7 @@ export type ToolsCallResponseValue184 = {
   "state": string;
 };
 
-export type ToolsCallResponseValue185 = {
+export type ToolsCallResponseValue1100 = {
   "id": string;
   "edited_at"?: string;
   "name": string;
@@ -11289,12 +11961,12 @@ export type ToolsCallResponseValue185 = {
   "data": string;
 };
 
-export type ToolsCallResponseValue186 = {
+export type ToolsCallResponseValue1101 = {
   "ok": true;
   "archived": boolean;
 };
 
-export type ToolsCallResponseValue187ItemsItem = {
+export type ToolsCallResponseValue1102ItemsItem = {
   "kind": string;
   "id": string;
   "title": string;
@@ -11302,14 +11974,14 @@ export type ToolsCallResponseValue187ItemsItem = {
   "source"?: string;
 };
 
-export type ToolsCallResponseValue187 = {
-  "items": Array<ToolsCallResponseValue187ItemsItem>;
+export type ToolsCallResponseValue1102 = {
+  "items": Array<ToolsCallResponseValue1102ItemsItem>;
   "has_more": boolean;
   "page": number;
   "environment": string;
 };
 
-export type ToolsCallResponseValue188 = {
+export type ToolsCallResponseValue1103 = {
   "kind": string;
   "id": string;
   "title": string;
@@ -11320,14 +11992,14 @@ export type ToolsCallResponseValue188 = {
   "retrieved_at": string;
 };
 
-export type ToolsCallResponseValue1890SourcesItem = {
+export type ToolsCallResponseValue11040SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue1890 = {
+export type ToolsCallResponseValue11040 = {
   "content": string;
-  "sources": Array<ToolsCallResponseValue1890SourcesItem>;
+  "sources": Array<ToolsCallResponseValue11040SourcesItem>;
   "next_offset"?: number | null;
   "truncated"?: boolean;
   "source"?: string;
@@ -11335,25 +12007,25 @@ export type ToolsCallResponseValue1890 = {
   "id"?: string;
 };
 
-export type ToolsCallResponseValue1891ItemsItem = {
+export type ToolsCallResponseValue11041ItemsItem = {
   "kind": string;
   "id": string;
   "title": string;
 };
 
-export type ToolsCallResponseValue1891SourcesItem = {
+export type ToolsCallResponseValue11041SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue1891 = {
-  "items": Array<ToolsCallResponseValue1891ItemsItem>;
+export type ToolsCallResponseValue11041 = {
+  "items": Array<ToolsCallResponseValue11041ItemsItem>;
   "page": number;
   "has_more": boolean;
-  "sources": Array<ToolsCallResponseValue1891SourcesItem>;
+  "sources": Array<ToolsCallResponseValue11041SourcesItem>;
 };
 
-export type ToolsCallResponseValue1892RecordsItem = {
+export type ToolsCallResponseValue11042RecordsItem = {
   "provider": string;
   "source": string;
   "endpoint": string;
@@ -11361,42 +12033,42 @@ export type ToolsCallResponseValue1892RecordsItem = {
   "data": unknown | null;
 };
 
-export type ToolsCallResponseValue1892SourcesItem = {
+export type ToolsCallResponseValue11042SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue1892 = {
+export type ToolsCallResponseValue11042 = {
   "id": string;
-  "records": Array<ToolsCallResponseValue1892RecordsItem>;
-  "sources": Array<ToolsCallResponseValue1892SourcesItem>;
+  "records": Array<ToolsCallResponseValue11042RecordsItem>;
+  "sources": Array<ToolsCallResponseValue11042SourcesItem>;
 };
 
-export type ToolsCallResponseValue1893ItemsItem = {
+export type ToolsCallResponseValue11043ItemsItem = {
   "package": Record<string, unknown>;
   "status": string;
   "advisories"?: Array<Record<string, unknown>>;
 };
 
-export type ToolsCallResponseValue1893SourcesItem = {
+export type ToolsCallResponseValue11043SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue1893 = {
+export type ToolsCallResponseValue11043 = {
   "provider": string;
-  "items": Array<ToolsCallResponseValue1893ItemsItem>;
-  "sources": Array<ToolsCallResponseValue1893SourcesItem>;
+  "items": Array<ToolsCallResponseValue11043ItemsItem>;
+  "sources": Array<ToolsCallResponseValue11043SourcesItem>;
 };
 
-export type ToolsCallResponseValue190SourcesItem = {
+export type ToolsCallResponseValue1105SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue190 = {
+export type ToolsCallResponseValue1105 = {
   "content": string;
-  "sources": Array<ToolsCallResponseValue190SourcesItem>;
+  "sources": Array<ToolsCallResponseValue1105SourcesItem>;
   "next_offset"?: number | null;
   "truncated"?: boolean;
   "source"?: string;
@@ -11404,7 +12076,7 @@ export type ToolsCallResponseValue190 = {
   "id"?: string;
 };
 
-export type ToolsCallResponseValue191OffersItemResources = {
+export type ToolsCallResponseValue1106OffersItemResources = {
   "credits_per_minute": number;
   "available_slots": number;
   "total_slots": number;
@@ -11414,17 +12086,17 @@ export type ToolsCallResponseValue191OffersItemResources = {
   "daily_limit_reached"?: boolean;
 };
 
-export type ToolsCallResponseValue191OffersItem = {
+export type ToolsCallResponseValue1106OffersItem = {
   "id": "website" | "reviews";
   "status": "available" | "busy" | "daily_limit" | "unavailable";
   "workloads": Array<string>;
   "website_profiles": Array<string>;
-  "resources"?: ToolsCallResponseValue191OffersItemResources;
+  "resources"?: ToolsCallResponseValue1106OffersItemResources;
 };
 
-export type ToolsCallResponseValue191 = {
+export type ToolsCallResponseValue1106 = {
   "available": boolean;
-  "offers": Array<ToolsCallResponseValue191OffersItem>;
+  "offers": Array<ToolsCallResponseValue1106OffersItem>;
   "workloads": Array<string>;
   "website_profiles": Array<string>;
   "review_workers": boolean;
@@ -11435,7 +12107,7 @@ export type ToolsCallResponseValue191 = {
   "bounded_execution": true;
 };
 
-export type ToolsCallResponseValue192MarketsItem = {
+export type ToolsCallResponseValue1107MarketsItem = {
   "id": string;
   "name": string;
   "tier": string;
@@ -11444,15 +12116,15 @@ export type ToolsCallResponseValue192MarketsItem = {
   "available_hosts": number | null;
 };
 
-export type ToolsCallResponseValue192 = {
+export type ToolsCallResponseValue1107 = {
   "source": "nosana";
   "status": "live" | "partial" | "unavailable";
   "fetched_at": string;
   "rental_available": false;
-  "markets": Array<ToolsCallResponseValue192MarketsItem>;
+  "markets": Array<ToolsCallResponseValue1107MarketsItem>;
 };
 
-export type ToolsCallResponseValue193TargetsItem = {
+export type ToolsCallResponseValue1108TargetsItem = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -11467,11 +12139,11 @@ export type ToolsCallResponseValue193TargetsItem = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue193 = {
-  "targets": Array<ToolsCallResponseValue193TargetsItem>;
+export type ToolsCallResponseValue1108 = {
+  "targets": Array<ToolsCallResponseValue1108TargetsItem>;
 };
 
-export type ToolsCallResponseValue194Target = {
+export type ToolsCallResponseValue1109Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -11486,12 +12158,12 @@ export type ToolsCallResponseValue194Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue194 = {
-  "target": ToolsCallResponseValue194Target;
+export type ToolsCallResponseValue1109 = {
+  "target": ToolsCallResponseValue1109Target;
   "reused": boolean;
 };
 
-export type ToolsCallResponseValue195Target = {
+export type ToolsCallResponseValue1110Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -11506,15 +12178,15 @@ export type ToolsCallResponseValue195Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue195 = {
-  "target": ToolsCallResponseValue195Target;
+export type ToolsCallResponseValue1110 = {
+  "target": ToolsCallResponseValue1110Target;
 };
 
-export type ToolsCallResponseValue196 = {
+export type ToolsCallResponseValue1111 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue197Target = {
+export type ToolsCallResponseValue1112Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -11529,11 +12201,11 @@ export type ToolsCallResponseValue197Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue197 = {
-  "target": ToolsCallResponseValue197Target;
+export type ToolsCallResponseValue1112 = {
+  "target": ToolsCallResponseValue1112Target;
 };
 
-export type ToolsCallResponseValue198Target = {
+export type ToolsCallResponseValue1113Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -11548,11 +12220,11 @@ export type ToolsCallResponseValue198Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue198 = {
-  "target": ToolsCallResponseValue198Target;
+export type ToolsCallResponseValue1113 = {
+  "target": ToolsCallResponseValue1113Target;
 };
 
-export type ToolsCallResponseValue199TargetsItem = {
+export type ToolsCallResponseValue1114TargetsItem = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -11567,23 +12239,23 @@ export type ToolsCallResponseValue199TargetsItem = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue199 = {
-  "targets": Array<ToolsCallResponseValue199TargetsItem>;
+export type ToolsCallResponseValue1114 = {
+  "targets": Array<ToolsCallResponseValue1114TargetsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue1100DomainsItem = {
+export type ToolsCallResponseValue1115DomainsItem = {
   "domain": string;
   "hosts": number;
   "connections": number;
 };
 
-export type ToolsCallResponseValue1100 = {
-  "domains": Array<ToolsCallResponseValue1100DomainsItem>;
+export type ToolsCallResponseValue1115 = {
+  "domains": Array<ToolsCallResponseValue1115DomainsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue1101RowsItem = {
+export type ToolsCallResponseValue1116RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -11600,29 +12272,29 @@ export type ToolsCallResponseValue1101RowsItem = {
   "summary": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue1101Target = {
+export type ToolsCallResponseValue1116Target = {
   "id": string;
   "kind": string;
   "name": string;
   "location": string;
 };
 
-export type ToolsCallResponseValue1101Findings = {
+export type ToolsCallResponseValue1116Findings = {
   "open": number;
   "resolved": number;
   "accepted": number;
   "false_positive": number;
 };
 
-export type ToolsCallResponseValue1101 = {
-  "rows": Array<ToolsCallResponseValue1101RowsItem>;
+export type ToolsCallResponseValue1116 = {
+  "rows": Array<ToolsCallResponseValue1116RowsItem>;
   "total": number;
   "next": number | null;
-  "target": ToolsCallResponseValue1101Target | null;
-  "findings": ToolsCallResponseValue1101Findings | null;
+  "target": ToolsCallResponseValue1116Target | null;
+  "findings": ToolsCallResponseValue1116Findings | null;
 };
 
-export type ToolsCallResponseValue1102RowsItem = {
+export type ToolsCallResponseValue1117RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -11635,18 +12307,18 @@ export type ToolsCallResponseValue1102RowsItem = {
   "budget"?: number | null;
 };
 
-export type ToolsCallResponseValue1102Next = {
+export type ToolsCallResponseValue1117Next = {
   "website": number;
   "protocol": number;
 };
 
-export type ToolsCallResponseValue1102 = {
-  "rows": Array<ToolsCallResponseValue1102RowsItem>;
+export type ToolsCallResponseValue1117 = {
+  "rows": Array<ToolsCallResponseValue1117RowsItem>;
   "total": number;
-  "next": ToolsCallResponseValue1102Next | null;
+  "next": ToolsCallResponseValue1117Next | null;
 };
 
-export type ToolsCallResponseValue1103RowsItem = {
+export type ToolsCallResponseValue1118RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -11659,18 +12331,18 @@ export type ToolsCallResponseValue1103RowsItem = {
   "budget"?: number | null;
 };
 
-export type ToolsCallResponseValue1103Next = {
+export type ToolsCallResponseValue1118Next = {
   "website": number;
   "protocol": number;
 };
 
-export type ToolsCallResponseValue1103 = {
-  "rows": Array<ToolsCallResponseValue1103RowsItem>;
+export type ToolsCallResponseValue1118 = {
+  "rows": Array<ToolsCallResponseValue1118RowsItem>;
   "total": number;
-  "next": ToolsCallResponseValue1103Next | null;
+  "next": ToolsCallResponseValue1118Next | null;
 };
 
-export type ToolsCallResponseValue1104Rental = {
+export type ToolsCallResponseValue1119Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -11689,12 +12361,12 @@ export type ToolsCallResponseValue1104Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1104 = {
-  "rental": ToolsCallResponseValue1104Rental;
+export type ToolsCallResponseValue1119 = {
+  "rental": ToolsCallResponseValue1119Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1105Rental = {
+export type ToolsCallResponseValue1120Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -11713,12 +12385,12 @@ export type ToolsCallResponseValue1105Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1105 = {
-  "rental": ToolsCallResponseValue1105Rental;
+export type ToolsCallResponseValue1120 = {
+  "rental": ToolsCallResponseValue1120Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1106Rental = {
+export type ToolsCallResponseValue1121Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -11737,12 +12409,12 @@ export type ToolsCallResponseValue1106Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1106 = {
-  "rental": ToolsCallResponseValue1106Rental;
+export type ToolsCallResponseValue1121 = {
+  "rental": ToolsCallResponseValue1121Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1107Rental = {
+export type ToolsCallResponseValue1122Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -11761,12 +12433,12 @@ export type ToolsCallResponseValue1107Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1107 = {
-  "rental": ToolsCallResponseValue1107Rental;
+export type ToolsCallResponseValue1122 = {
+  "rental": ToolsCallResponseValue1122Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1108Rental = {
+export type ToolsCallResponseValue1123Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -11785,12 +12457,12 @@ export type ToolsCallResponseValue1108Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1108 = {
-  "rental": ToolsCallResponseValue1108Rental;
+export type ToolsCallResponseValue1123 = {
+  "rental": ToolsCallResponseValue1123Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1109RentalsItem = {
+export type ToolsCallResponseValue1124RentalsItem = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -11809,19 +12481,19 @@ export type ToolsCallResponseValue1109RentalsItem = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1109Pagination = {
+export type ToolsCallResponseValue1124Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue1109 = {
-  "rentals": Array<ToolsCallResponseValue1109RentalsItem>;
-  "pagination": ToolsCallResponseValue1109Pagination;
+export type ToolsCallResponseValue1124 = {
+  "rentals": Array<ToolsCallResponseValue1124RentalsItem>;
+  "pagination": ToolsCallResponseValue1124Pagination;
 };
 
-export type ToolsCallResponseValue1110RentalsItem = {
+export type ToolsCallResponseValue1125RentalsItem = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -11840,54 +12512,54 @@ export type ToolsCallResponseValue1110RentalsItem = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue1110 = {
-  "rentals": Array<ToolsCallResponseValue1110RentalsItem>;
+export type ToolsCallResponseValue1125 = {
+  "rentals": Array<ToolsCallResponseValue1125RentalsItem>;
   "refresh_pending": Array<string>;
 };
 
-export type ToolsCallResponseValue1111 = {
+export type ToolsCallResponseValue1126 = {
   "state": string;
   "report": unknown;
 };
 
-export type ToolsCallResponseValue1112PlanTasksItem = {
+export type ToolsCallResponseValue1127PlanTasksItem = {
   "id": string;
   "title": string;
   "severity": string;
 };
 
-export type ToolsCallResponseValue1112PlanCoverageItem = {
+export type ToolsCallResponseValue1127PlanCoverageItem = {
   "stage": string;
   "status": string;
 };
 
-export type ToolsCallResponseValue1112PlanSourceReportsItem = {
+export type ToolsCallResponseValue1127PlanSourceReportsItem = {
   "id": string;
   "revision": string;
   "importedAt": string;
   "tools": Array<string>;
 };
 
-export type ToolsCallResponseValue1112Plan = {
+export type ToolsCallResponseValue1127Plan = {
   "version": number;
   "scanId": string;
   "scanDate": string | null;
   "filename": string;
   "target": string;
   "status": string;
-  "tasks": Array<ToolsCallResponseValue1112PlanTasksItem>;
-  "coverage": Array<ToolsCallResponseValue1112PlanCoverageItem>;
+  "tasks": Array<ToolsCallResponseValue1127PlanTasksItem>;
+  "coverage": Array<ToolsCallResponseValue1127PlanCoverageItem>;
   "gaps": Array<unknown>;
   "limitations": Array<string>;
   "cases": Array<Record<string, unknown>>;
-  "sourceReports": Array<ToolsCallResponseValue1112PlanSourceReportsItem>;
+  "sourceReports": Array<ToolsCallResponseValue1127PlanSourceReportsItem>;
 };
 
-export type ToolsCallResponseValue1112 = {
-  "plan": ToolsCallResponseValue1112Plan;
+export type ToolsCallResponseValue1127 = {
+  "plan": ToolsCallResponseValue1127Plan;
 };
 
-export type ToolsCallResponseValue1113FindingsItem = {
+export type ToolsCallResponseValue1128FindingsItem = {
   "id": string;
   "target_id": string;
   "title": string;
@@ -11899,20 +12571,20 @@ export type ToolsCallResponseValue1113FindingsItem = {
   "evidence"?: unknown;
 };
 
-export type ToolsCallResponseValue1113 = {
-  "findings": Array<ToolsCallResponseValue1113FindingsItem>;
+export type ToolsCallResponseValue1128 = {
+  "findings": Array<ToolsCallResponseValue1128FindingsItem>;
 };
 
-export type ToolsCallResponseValue1114Finding = {
+export type ToolsCallResponseValue1129Finding = {
   "id": string;
   "status": "open" | "accepted" | "false_positive" | "resolved";
 };
 
-export type ToolsCallResponseValue1114 = {
-  "finding": ToolsCallResponseValue1114Finding;
+export type ToolsCallResponseValue1129 = {
+  "finding": ToolsCallResponseValue1129Finding;
 };
 
-export type ToolsCallResponseValue1115IdentitiesItem = {
+export type ToolsCallResponseValue1130IdentitiesItem = {
   "id": string;
   "target_id": string;
   "name": string;
@@ -11921,11 +12593,11 @@ export type ToolsCallResponseValue1115IdentitiesItem = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1115 = {
-  "identities": Array<ToolsCallResponseValue1115IdentitiesItem>;
+export type ToolsCallResponseValue1130 = {
+  "identities": Array<ToolsCallResponseValue1130IdentitiesItem>;
 };
 
-export type ToolsCallResponseValue1116Identity = {
+export type ToolsCallResponseValue1131Identity = {
   "id": string;
   "target_id": string;
   "name": string;
@@ -11934,15 +12606,15 @@ export type ToolsCallResponseValue1116Identity = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1116 = {
-  "identity": ToolsCallResponseValue1116Identity;
+export type ToolsCallResponseValue1131 = {
+  "identity": ToolsCallResponseValue1131Identity;
 };
 
-export type ToolsCallResponseValue1117 = {
+export type ToolsCallResponseValue1132 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue1118AssessmentsItem = {
+export type ToolsCallResponseValue1133AssessmentsItem = {
   "id": string;
   "product": string;
   "status": string;
@@ -11952,12 +12624,12 @@ export type ToolsCallResponseValue1118AssessmentsItem = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue1118 = {
-  "assessments": Array<ToolsCallResponseValue1118AssessmentsItem>;
+export type ToolsCallResponseValue1133 = {
+  "assessments": Array<ToolsCallResponseValue1133AssessmentsItem>;
   "next_offset": number | null;
 };
 
-export type ToolsCallResponseValue11190Assessment = {
+export type ToolsCallResponseValue11340Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -11967,7 +12639,7 @@ export type ToolsCallResponseValue11190Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue11190StepsItem = {
+export type ToolsCallResponseValue11340StepsItem = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -11977,25 +12649,25 @@ export type ToolsCallResponseValue11190StepsItem = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue11190RetestsItem = {
+export type ToolsCallResponseValue11340RetestsItem = {
   "step_id": string;
   "outcome": string;
 };
 
-export type ToolsCallResponseValue11190Remaining = {
+export type ToolsCallResponseValue11340Remaining = {
   "steps": number;
   "requests": number;
   "credits": number;
 };
 
-export type ToolsCallResponseValue11190 = {
-  "assessment": ToolsCallResponseValue11190Assessment;
-  "steps": Array<ToolsCallResponseValue11190StepsItem>;
-  "retests": Array<ToolsCallResponseValue11190RetestsItem>;
-  "remaining": ToolsCallResponseValue11190Remaining;
+export type ToolsCallResponseValue11340 = {
+  "assessment": ToolsCallResponseValue11340Assessment;
+  "steps": Array<ToolsCallResponseValue11340StepsItem>;
+  "retests": Array<ToolsCallResponseValue11340RetestsItem>;
+  "remaining": ToolsCallResponseValue11340Remaining;
 };
 
-export type ToolsCallResponseValue11191Assessment = {
+export type ToolsCallResponseValue11341Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -12005,7 +12677,7 @@ export type ToolsCallResponseValue11191Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue11191InitialRental = {
+export type ToolsCallResponseValue11341InitialRental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -12024,18 +12696,18 @@ export type ToolsCallResponseValue11191InitialRental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue11191Initial = {
+export type ToolsCallResponseValue11341Initial = {
   "step_id": string;
-  "rental": ToolsCallResponseValue11191InitialRental;
+  "rental": ToolsCallResponseValue11341InitialRental;
   "source": string;
 };
 
-export type ToolsCallResponseValue11191 = {
-  "assessment": ToolsCallResponseValue11191Assessment;
-  "initial"?: ToolsCallResponseValue11191Initial;
+export type ToolsCallResponseValue11341 = {
+  "assessment": ToolsCallResponseValue11341Assessment;
+  "initial"?: ToolsCallResponseValue11341Initial;
 };
 
-export type ToolsCallResponseValue11192Rental = {
+export type ToolsCallResponseValue11342Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -12054,13 +12726,13 @@ export type ToolsCallResponseValue11192Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue11192 = {
+export type ToolsCallResponseValue11342 = {
   "step_id": string;
-  "rental": ToolsCallResponseValue11192Rental;
+  "rental": ToolsCallResponseValue11342Rental;
   "source": string;
 };
 
-export type ToolsCallResponseValue1120Assessment = {
+export type ToolsCallResponseValue1135Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -12070,7 +12742,7 @@ export type ToolsCallResponseValue1120Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue1120StepsItem = {
+export type ToolsCallResponseValue1135StepsItem = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -12080,25 +12752,25 @@ export type ToolsCallResponseValue1120StepsItem = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue1120RetestsItem = {
+export type ToolsCallResponseValue1135RetestsItem = {
   "step_id": string;
   "outcome": string;
 };
 
-export type ToolsCallResponseValue1120Remaining = {
+export type ToolsCallResponseValue1135Remaining = {
   "steps": number;
   "requests": number;
   "credits": number;
 };
 
-export type ToolsCallResponseValue1120 = {
-  "assessment": ToolsCallResponseValue1120Assessment;
-  "steps": Array<ToolsCallResponseValue1120StepsItem>;
-  "retests": Array<ToolsCallResponseValue1120RetestsItem>;
-  "remaining": ToolsCallResponseValue1120Remaining;
+export type ToolsCallResponseValue1135 = {
+  "assessment": ToolsCallResponseValue1135Assessment;
+  "steps": Array<ToolsCallResponseValue1135StepsItem>;
+  "retests": Array<ToolsCallResponseValue1135RetestsItem>;
+  "remaining": ToolsCallResponseValue1135Remaining;
 };
 
-export type ToolsCallResponseValue1121 = {
+export type ToolsCallResponseValue1136 = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -12108,19 +12780,19 @@ export type ToolsCallResponseValue1121 = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue1122 = {
+export type ToolsCallResponseValue1137 = {
   "id": string;
   "findings": number;
   "tools": Array<string>;
 };
 
-export type ToolsCallResponseValue1123TemplatesItemDefinition0RequestProtection = {
+export type ToolsCallResponseValue1138TemplatesItemDefinition0RequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallResponseValue1123TemplatesItemDefinition0Request = {
+export type ToolsCallResponseValue1138TemplatesItemDefinition0Request = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -12129,18 +12801,18 @@ export type ToolsCallResponseValue1123TemplatesItemDefinition0Request = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallResponseValue1123TemplatesItemDefinition0RequestProtection;
+  "protection"?: ToolsCallResponseValue1138TemplatesItemDefinition0RequestProtection;
 };
 
-export type ToolsCallResponseValue1123TemplatesItemDefinition0 = {
+export type ToolsCallResponseValue1138TemplatesItemDefinition0 = {
   "kind": "review";
-  "request": ToolsCallResponseValue1123TemplatesItemDefinition0Request;
+  "request": ToolsCallResponseValue1138TemplatesItemDefinition0Request;
   "rate"?: number;
   "duration"?: number;
   "concurrency"?: number;
 };
 
-export type ToolsCallResponseValue1123TemplatesItemDefinition1 = {
+export type ToolsCallResponseValue1138TemplatesItemDefinition1 = {
   "kind": "website";
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load";
   "duration": number;
@@ -12150,26 +12822,26 @@ export type ToolsCallResponseValue1123TemplatesItemDefinition1 = {
   "include_browser": boolean;
 };
 
-export type ToolsCallResponseValue1123TemplatesItemDefinition2ParametersItem = {
+export type ToolsCallResponseValue1138TemplatesItemDefinition2ParametersItem = {
   "name": string;
   "in": "path" | "query" | "header" | "cookie";
   "required": boolean;
   "value": string;
 };
 
-export type ToolsCallResponseValue1123TemplatesItemDefinition2 = {
+export type ToolsCallResponseValue1138TemplatesItemDefinition2 = {
   "kind": "api_request";
   "method": string;
   "path": string;
   "base_url": string;
-  "parameters": Array<ToolsCallResponseValue1123TemplatesItemDefinition2ParametersItem>;
+  "parameters": Array<ToolsCallResponseValue1138TemplatesItemDefinition2ParametersItem>;
   "body"?: unknown;
   "content_type"?: string;
   "requires_auth": boolean;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue1123TemplatesItem = {
+export type ToolsCallResponseValue1138TemplatesItem = {
   "id": string;
   "slug": string;
   "name": string;
@@ -12177,21 +12849,21 @@ export type ToolsCallResponseValue1123TemplatesItem = {
   "category": string;
   "workloads": Array<"pentest" | "load_test">;
   "tags": Array<string>;
-  "definition": ToolsCallResponseValue1123TemplatesItemDefinition0 | ToolsCallResponseValue1123TemplatesItemDefinition1 | ToolsCallResponseValue1123TemplatesItemDefinition2;
+  "definition": ToolsCallResponseValue1138TemplatesItemDefinition0 | ToolsCallResponseValue1138TemplatesItemDefinition1 | ToolsCallResponseValue1138TemplatesItemDefinition2;
   "organization_id": string | null;
 };
 
-export type ToolsCallResponseValue1123 = {
-  "templates": Array<ToolsCallResponseValue1123TemplatesItem>;
+export type ToolsCallResponseValue1138 = {
+  "templates": Array<ToolsCallResponseValue1138TemplatesItem>;
 };
 
-export type ToolsCallResponseValue11240TemplatesItemDefinition0RequestProtection = {
+export type ToolsCallResponseValue11390TemplatesItemDefinition0RequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallResponseValue11240TemplatesItemDefinition0Request = {
+export type ToolsCallResponseValue11390TemplatesItemDefinition0Request = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -12200,18 +12872,18 @@ export type ToolsCallResponseValue11240TemplatesItemDefinition0Request = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallResponseValue11240TemplatesItemDefinition0RequestProtection;
+  "protection"?: ToolsCallResponseValue11390TemplatesItemDefinition0RequestProtection;
 };
 
-export type ToolsCallResponseValue11240TemplatesItemDefinition0 = {
+export type ToolsCallResponseValue11390TemplatesItemDefinition0 = {
   "kind": "review";
-  "request": ToolsCallResponseValue11240TemplatesItemDefinition0Request;
+  "request": ToolsCallResponseValue11390TemplatesItemDefinition0Request;
   "rate"?: number;
   "duration"?: number;
   "concurrency"?: number;
 };
 
-export type ToolsCallResponseValue11240TemplatesItemDefinition1 = {
+export type ToolsCallResponseValue11390TemplatesItemDefinition1 = {
   "kind": "website";
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load";
   "duration": number;
@@ -12221,87 +12893,87 @@ export type ToolsCallResponseValue11240TemplatesItemDefinition1 = {
   "include_browser": boolean;
 };
 
-export type ToolsCallResponseValue11240TemplatesItemDefinition2ParametersItem = {
+export type ToolsCallResponseValue11390TemplatesItemDefinition2ParametersItem = {
   "name": string;
   "in": "path" | "query" | "header" | "cookie";
   "required": boolean;
   "value": string;
 };
 
-export type ToolsCallResponseValue11240TemplatesItemDefinition2 = {
+export type ToolsCallResponseValue11390TemplatesItemDefinition2 = {
   "kind": "api_request";
   "method": string;
   "path": string;
   "base_url": string;
-  "parameters": Array<ToolsCallResponseValue11240TemplatesItemDefinition2ParametersItem>;
+  "parameters": Array<ToolsCallResponseValue11390TemplatesItemDefinition2ParametersItem>;
   "body"?: unknown;
   "content_type"?: string;
   "requires_auth": boolean;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue11240TemplatesItem = {
+export type ToolsCallResponseValue11390TemplatesItem = {
   "slug": string;
   "name": string;
   "description": string;
   "category": string;
   "workloads": Array<"pentest" | "load_test">;
   "tags": Array<string>;
-  "definition": ToolsCallResponseValue11240TemplatesItemDefinition0 | ToolsCallResponseValue11240TemplatesItemDefinition1 | ToolsCallResponseValue11240TemplatesItemDefinition2;
+  "definition": ToolsCallResponseValue11390TemplatesItemDefinition0 | ToolsCallResponseValue11390TemplatesItemDefinition1 | ToolsCallResponseValue11390TemplatesItemDefinition2;
 };
 
-export type ToolsCallResponseValue11240 = {
-  "templates": Array<ToolsCallResponseValue11240TemplatesItem>;
+export type ToolsCallResponseValue11390 = {
+  "templates": Array<ToolsCallResponseValue11390TemplatesItem>;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue11241 = {
+export type ToolsCallResponseValue11391 = {
   "imported": unknown;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue1125 = {
+export type ToolsCallResponseValue1140 = {
   "removed": boolean;
 };
 
-export type ToolsCallResponseValue1126ChainsItemSimulation = {
+export type ToolsCallResponseValue1141ChainsItemSimulation = {
   "supported": boolean;
   "ready": boolean;
 };
 
-export type ToolsCallResponseValue1126ChainsItem = {
+export type ToolsCallResponseValue1141ChainsItem = {
   "key": string;
   "name": string;
   "family": string;
   "configured": boolean;
-  "simulation": ToolsCallResponseValue1126ChainsItemSimulation;
+  "simulation": ToolsCallResponseValue1141ChainsItemSimulation;
 };
 
-export type ToolsCallResponseValue1126 = {
-  "chains": Array<ToolsCallResponseValue1126ChainsItem>;
+export type ToolsCallResponseValue1141 = {
+  "chains": Array<ToolsCallResponseValue1141ChainsItem>;
 };
 
-export type ToolsCallResponseValue1127ProtocolsItemDeploymentsItem = {
+export type ToolsCallResponseValue1142ProtocolsItemDeploymentsItem = {
   "chain": string;
   "address": string;
   "label": string;
   "source": string;
 };
 
-export type ToolsCallResponseValue1127ProtocolsItem = {
+export type ToolsCallResponseValue1142ProtocolsItem = {
   "slug": string;
   "name": string;
   "category": string;
   "chains": Array<string>;
-  "deployments": Array<ToolsCallResponseValue1127ProtocolsItemDeploymentsItem>;
+  "deployments": Array<ToolsCallResponseValue1142ProtocolsItemDeploymentsItem>;
 };
 
-export type ToolsCallResponseValue1127 = {
-  "protocols": Array<ToolsCallResponseValue1127ProtocolsItem>;
+export type ToolsCallResponseValue1142 = {
+  "protocols": Array<ToolsCallResponseValue1142ProtocolsItem>;
   "unavailable": boolean;
 };
 
-export type ToolsCallResponseValue1128TargetsItem = {
+export type ToolsCallResponseValue1143TargetsItem = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12310,12 +12982,12 @@ export type ToolsCallResponseValue1128TargetsItem = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1128 = {
-  "targets": Array<ToolsCallResponseValue1128TargetsItem>;
+export type ToolsCallResponseValue1143 = {
+  "targets": Array<ToolsCallResponseValue1143TargetsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue1129Target = {
+export type ToolsCallResponseValue1144Target = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12324,12 +12996,12 @@ export type ToolsCallResponseValue1129Target = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1129 = {
-  "target": ToolsCallResponseValue1129Target;
+export type ToolsCallResponseValue1144 = {
+  "target": ToolsCallResponseValue1144Target;
   "reused": boolean;
 };
 
-export type ToolsCallResponseValue1130Target = {
+export type ToolsCallResponseValue1145Target = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12338,11 +13010,11 @@ export type ToolsCallResponseValue1130Target = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1130 = {
-  "target": ToolsCallResponseValue1130Target;
+export type ToolsCallResponseValue1145 = {
+  "target": ToolsCallResponseValue1145Target;
 };
 
-export type ToolsCallResponseValue1131RunTarget = {
+export type ToolsCallResponseValue1146RunTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12351,7 +13023,7 @@ export type ToolsCallResponseValue1131RunTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1131Run = {
+export type ToolsCallResponseValue1146Run = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12361,14 +13033,14 @@ export type ToolsCallResponseValue1131Run = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1131RunTarget;
+  "target"?: ToolsCallResponseValue1146RunTarget;
 };
 
-export type ToolsCallResponseValue1131 = {
-  "run": ToolsCallResponseValue1131Run;
+export type ToolsCallResponseValue1146 = {
+  "run": ToolsCallResponseValue1146Run;
 };
 
-export type ToolsCallResponseValue1132RunsItemTarget = {
+export type ToolsCallResponseValue1147RunsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12377,7 +13049,7 @@ export type ToolsCallResponseValue1132RunsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1132RunsItem = {
+export type ToolsCallResponseValue1147RunsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12387,15 +13059,15 @@ export type ToolsCallResponseValue1132RunsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1132RunsItemTarget;
+  "target"?: ToolsCallResponseValue1147RunsItemTarget;
 };
 
-export type ToolsCallResponseValue1132 = {
-  "runs": Array<ToolsCallResponseValue1132RunsItem>;
+export type ToolsCallResponseValue1147 = {
+  "runs": Array<ToolsCallResponseValue1147RunsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue1133RunTarget = {
+export type ToolsCallResponseValue1148RunTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12404,7 +13076,7 @@ export type ToolsCallResponseValue1133RunTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1133Run = {
+export type ToolsCallResponseValue1148Run = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12414,14 +13086,14 @@ export type ToolsCallResponseValue1133Run = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1133RunTarget;
+  "target"?: ToolsCallResponseValue1148RunTarget;
 };
 
-export type ToolsCallResponseValue1133 = {
-  "run": ToolsCallResponseValue1133Run;
+export type ToolsCallResponseValue1148 = {
+  "run": ToolsCallResponseValue1148Run;
 };
 
-export type ToolsCallResponseValue1134Job = {
+export type ToolsCallResponseValue1149Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -12430,24 +13102,24 @@ export type ToolsCallResponseValue1134Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue1134 = {
-  "job": ToolsCallResponseValue1134Job;
+export type ToolsCallResponseValue1149 = {
+  "job": ToolsCallResponseValue1149Job;
 };
 
-export type ToolsCallResponseValue1135ChunksItem = {
+export type ToolsCallResponseValue1150ChunksItem = {
   "id": string;
   "item_id": string;
   "part": number;
   "content": string;
 };
 
-export type ToolsCallResponseValue1135 = {
-  "chunks": Array<ToolsCallResponseValue1135ChunksItem>;
+export type ToolsCallResponseValue1150 = {
+  "chunks": Array<ToolsCallResponseValue1150ChunksItem>;
   "next": string | null;
   "revision": number;
 };
 
-export type ToolsCallResponseValue1136Job = {
+export type ToolsCallResponseValue1151Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -12456,11 +13128,11 @@ export type ToolsCallResponseValue1136Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue1136 = {
-  "job": ToolsCallResponseValue1136Job;
+export type ToolsCallResponseValue1151 = {
+  "job": ToolsCallResponseValue1151Job;
 };
 
-export type ToolsCallResponseValue1137Job = {
+export type ToolsCallResponseValue1152Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -12469,11 +13141,11 @@ export type ToolsCallResponseValue1137Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue1137 = {
-  "job": ToolsCallResponseValue1137Job;
+export type ToolsCallResponseValue1152 = {
+  "job": ToolsCallResponseValue1152Job;
 };
 
-export type ToolsCallResponseValue1138SimulationTarget = {
+export type ToolsCallResponseValue1153SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12482,7 +13154,7 @@ export type ToolsCallResponseValue1138SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1138Simulation = {
+export type ToolsCallResponseValue1153Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12492,14 +13164,14 @@ export type ToolsCallResponseValue1138Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1138SimulationTarget;
+  "target"?: ToolsCallResponseValue1153SimulationTarget;
 };
 
-export type ToolsCallResponseValue1138 = {
-  "simulation": ToolsCallResponseValue1138Simulation;
+export type ToolsCallResponseValue1153 = {
+  "simulation": ToolsCallResponseValue1153Simulation;
 };
 
-export type ToolsCallResponseValue1139SimulationsItemTarget = {
+export type ToolsCallResponseValue1154SimulationsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12508,7 +13180,7 @@ export type ToolsCallResponseValue1139SimulationsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1139SimulationsItem = {
+export type ToolsCallResponseValue1154SimulationsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12518,15 +13190,15 @@ export type ToolsCallResponseValue1139SimulationsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1139SimulationsItemTarget;
+  "target"?: ToolsCallResponseValue1154SimulationsItemTarget;
 };
 
-export type ToolsCallResponseValue1139 = {
-  "simulations": Array<ToolsCallResponseValue1139SimulationsItem>;
+export type ToolsCallResponseValue1154 = {
+  "simulations": Array<ToolsCallResponseValue1154SimulationsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue1140SimulationTarget = {
+export type ToolsCallResponseValue1155SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12535,7 +13207,7 @@ export type ToolsCallResponseValue1140SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1140Simulation = {
+export type ToolsCallResponseValue1155Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12545,14 +13217,14 @@ export type ToolsCallResponseValue1140Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1140SimulationTarget;
+  "target"?: ToolsCallResponseValue1155SimulationTarget;
 };
 
-export type ToolsCallResponseValue1140 = {
-  "simulation": ToolsCallResponseValue1140Simulation;
+export type ToolsCallResponseValue1155 = {
+  "simulation": ToolsCallResponseValue1155Simulation;
 };
 
-export type ToolsCallResponseValue1141SimulationTarget = {
+export type ToolsCallResponseValue1156SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12561,7 +13233,7 @@ export type ToolsCallResponseValue1141SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1141Simulation = {
+export type ToolsCallResponseValue1156Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12571,14 +13243,14 @@ export type ToolsCallResponseValue1141Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1141SimulationTarget;
+  "target"?: ToolsCallResponseValue1156SimulationTarget;
 };
 
-export type ToolsCallResponseValue1141 = {
-  "simulation": ToolsCallResponseValue1141Simulation;
+export type ToolsCallResponseValue1156 = {
+  "simulation": ToolsCallResponseValue1156Simulation;
 };
 
-export type ToolsCallResponseValue1142VerificationTarget = {
+export type ToolsCallResponseValue1157VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12587,7 +13259,7 @@ export type ToolsCallResponseValue1142VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1142Verification = {
+export type ToolsCallResponseValue1157Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12597,14 +13269,14 @@ export type ToolsCallResponseValue1142Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1142VerificationTarget;
+  "target"?: ToolsCallResponseValue1157VerificationTarget;
 };
 
-export type ToolsCallResponseValue1142 = {
-  "verification": ToolsCallResponseValue1142Verification;
+export type ToolsCallResponseValue1157 = {
+  "verification": ToolsCallResponseValue1157Verification;
 };
 
-export type ToolsCallResponseValue1143VerificationsItemTarget = {
+export type ToolsCallResponseValue1158VerificationsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12613,7 +13285,7 @@ export type ToolsCallResponseValue1143VerificationsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1143VerificationsItem = {
+export type ToolsCallResponseValue1158VerificationsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12623,15 +13295,15 @@ export type ToolsCallResponseValue1143VerificationsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1143VerificationsItemTarget;
+  "target"?: ToolsCallResponseValue1158VerificationsItemTarget;
 };
 
-export type ToolsCallResponseValue1143 = {
-  "verifications": Array<ToolsCallResponseValue1143VerificationsItem>;
+export type ToolsCallResponseValue1158 = {
+  "verifications": Array<ToolsCallResponseValue1158VerificationsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue1144VerificationTarget = {
+export type ToolsCallResponseValue1159VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12640,7 +13312,7 @@ export type ToolsCallResponseValue1144VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1144Verification = {
+export type ToolsCallResponseValue1159Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12650,14 +13322,14 @@ export type ToolsCallResponseValue1144Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1144VerificationTarget;
+  "target"?: ToolsCallResponseValue1159VerificationTarget;
 };
 
-export type ToolsCallResponseValue1144 = {
-  "verification": ToolsCallResponseValue1144Verification;
+export type ToolsCallResponseValue1159 = {
+  "verification": ToolsCallResponseValue1159Verification;
 };
 
-export type ToolsCallResponseValue1145VerificationTarget = {
+export type ToolsCallResponseValue1160VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12666,7 +13338,7 @@ export type ToolsCallResponseValue1145VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1145Verification = {
+export type ToolsCallResponseValue1160Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12676,14 +13348,14 @@ export type ToolsCallResponseValue1145Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1145VerificationTarget;
+  "target"?: ToolsCallResponseValue1160VerificationTarget;
 };
 
-export type ToolsCallResponseValue1145 = {
-  "verification": ToolsCallResponseValue1145Verification;
+export type ToolsCallResponseValue1160 = {
+  "verification": ToolsCallResponseValue1160Verification;
 };
 
-export type ToolsCallResponseValue1146VerificationTarget = {
+export type ToolsCallResponseValue1161VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12692,7 +13364,7 @@ export type ToolsCallResponseValue1146VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1146Verification = {
+export type ToolsCallResponseValue1161Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12702,14 +13374,14 @@ export type ToolsCallResponseValue1146Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1146VerificationTarget;
+  "target"?: ToolsCallResponseValue1161VerificationTarget;
 };
 
-export type ToolsCallResponseValue1146 = {
-  "verification": ToolsCallResponseValue1146Verification;
+export type ToolsCallResponseValue1161 = {
+  "verification": ToolsCallResponseValue1161Verification;
 };
 
-export type ToolsCallResponseValue1147VerificationTarget = {
+export type ToolsCallResponseValue1162VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -12718,7 +13390,7 @@ export type ToolsCallResponseValue1147VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1147Verification = {
+export type ToolsCallResponseValue1162Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -12728,14 +13400,14 @@ export type ToolsCallResponseValue1147Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue1147VerificationTarget;
+  "target"?: ToolsCallResponseValue1162VerificationTarget;
 };
 
-export type ToolsCallResponseValue1147 = {
-  "verification": ToolsCallResponseValue1147Verification;
+export type ToolsCallResponseValue1162 = {
+  "verification": ToolsCallResponseValue1162Verification;
 };
 
-export type ToolsCallResponseValue1148RowsItem = {
+export type ToolsCallResponseValue1163RowsItem = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -12750,7 +13422,7 @@ export type ToolsCallResponseValue1148RowsItem = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue1148EventsItem = {
+export type ToolsCallResponseValue1163EventsItem = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -12764,7 +13436,7 @@ export type ToolsCallResponseValue1148EventsItem = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1148RecentItem = {
+export type ToolsCallResponseValue1163RecentItem = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -12778,14 +13450,14 @@ export type ToolsCallResponseValue1148RecentItem = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1148Points = {
+export type ToolsCallResponseValue1163Points = {
   "total_points": number;
   "new_scan_count": number;
   "rescan_count": number;
   "last_awarded_at": string | null;
 };
 
-export type ToolsCallResponseValue1148Stats = {
+export type ToolsCallResponseValue1163Stats = {
   "total_resources": number;
   "safe_count": number;
   "review_count": number;
@@ -12793,33 +13465,33 @@ export type ToolsCallResponseValue1148Stats = {
   "published_count": number;
 };
 
-export type ToolsCallResponseValue1148Pagination = {
+export type ToolsCallResponseValue1163Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue1148EventsPagination = {
+export type ToolsCallResponseValue1163EventsPagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue1148 = {
-  "rows": Array<ToolsCallResponseValue1148RowsItem>;
-  "events": Array<ToolsCallResponseValue1148EventsItem>;
-  "recent": Array<ToolsCallResponseValue1148RecentItem>;
+export type ToolsCallResponseValue1163 = {
+  "rows": Array<ToolsCallResponseValue1163RowsItem>;
+  "events": Array<ToolsCallResponseValue1163EventsItem>;
+  "recent": Array<ToolsCallResponseValue1163RecentItem>;
   "runningCount": number;
-  "points": ToolsCallResponseValue1148Points;
-  "stats": ToolsCallResponseValue1148Stats;
-  "pagination": ToolsCallResponseValue1148Pagination;
-  "eventsPagination": ToolsCallResponseValue1148EventsPagination;
+  "points": ToolsCallResponseValue1163Points;
+  "stats": ToolsCallResponseValue1163Stats;
+  "pagination": ToolsCallResponseValue1163Pagination;
+  "eventsPagination": ToolsCallResponseValue1163EventsPagination;
   "syncError": string | null;
 };
 
-export type ToolsCallResponseValue1149Event = {
+export type ToolsCallResponseValue1164Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -12833,7 +13505,7 @@ export type ToolsCallResponseValue1149Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1149Resource = {
+export type ToolsCallResponseValue1164Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -12848,15 +13520,15 @@ export type ToolsCallResponseValue1149Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue1149 = {
+export type ToolsCallResponseValue1164 = {
   "action": string;
-  "event"?: ToolsCallResponseValue1149Event | null;
-  "resource"?: ToolsCallResponseValue1149Resource | null;
+  "event"?: ToolsCallResponseValue1164Event | null;
+  "resource"?: ToolsCallResponseValue1164Resource | null;
   "cooldown"?: boolean;
   "pointsAwarded"?: number;
 };
 
-export type ToolsCallResponseValue1150Event = {
+export type ToolsCallResponseValue1165Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -12870,12 +13542,12 @@ export type ToolsCallResponseValue1150Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1150 = {
+export type ToolsCallResponseValue1165 = {
   "accepted": true;
-  "event": ToolsCallResponseValue1150Event | null;
+  "event": ToolsCallResponseValue1165Event | null;
 };
 
-export type ToolsCallResponseValue1151Event = {
+export type ToolsCallResponseValue1166Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -12889,7 +13561,7 @@ export type ToolsCallResponseValue1151Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1151Resource = {
+export type ToolsCallResponseValue1166Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -12904,12 +13576,12 @@ export type ToolsCallResponseValue1151Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue1151 = {
-  "event": ToolsCallResponseValue1151Event;
-  "resource": ToolsCallResponseValue1151Resource | null;
+export type ToolsCallResponseValue1166 = {
+  "event": ToolsCallResponseValue1166Event;
+  "resource": ToolsCallResponseValue1166Resource | null;
 };
 
-export type ToolsCallResponseValue1152Event = {
+export type ToolsCallResponseValue1167Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -12923,7 +13595,7 @@ export type ToolsCallResponseValue1152Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1152Resource = {
+export type ToolsCallResponseValue1167Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -12938,12 +13610,12 @@ export type ToolsCallResponseValue1152Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue1152 = {
-  "event": ToolsCallResponseValue1152Event;
-  "resource": ToolsCallResponseValue1152Resource | null;
+export type ToolsCallResponseValue1167 = {
+  "event": ToolsCallResponseValue1167Event;
+  "resource": ToolsCallResponseValue1167Resource | null;
 };
 
-export type ToolsCallResponseValue1153Event = {
+export type ToolsCallResponseValue1168Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -12957,7 +13629,7 @@ export type ToolsCallResponseValue1153Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1153Resource = {
+export type ToolsCallResponseValue1168Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -12972,49 +13644,49 @@ export type ToolsCallResponseValue1153Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue1153 = {
-  "event": ToolsCallResponseValue1153Event;
-  "resource": ToolsCallResponseValue1153Resource | null;
+export type ToolsCallResponseValue1168 = {
+  "event": ToolsCallResponseValue1168Event;
+  "resource": ToolsCallResponseValue1168Resource | null;
 };
 
-export type ToolsCallResponseValue11540 = {
+export type ToolsCallResponseValue11690 = {
   "report": Record<string, unknown>;
   "next": number | null;
   "batch"?: number;
 };
 
-export type ToolsCallResponseValue11541SummaryRequestsItem = {
+export type ToolsCallResponseValue11691SummaryRequestsItem = {
   "path": string;
   "method": string;
   "status": number | null;
   "duration_ms": number;
 };
 
-export type ToolsCallResponseValue11541Summary = {
-  "requests": Array<ToolsCallResponseValue11541SummaryRequestsItem>;
+export type ToolsCallResponseValue11691Summary = {
+  "requests": Array<ToolsCallResponseValue11691SummaryRequestsItem>;
   "findings": Array<Record<string, unknown>>;
   "coverage": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue11541 = {
-  "summary": ToolsCallResponseValue11541Summary;
+export type ToolsCallResponseValue11691 = {
+  "summary": ToolsCallResponseValue11691Summary;
   "batch": number;
 };
 
-export type ToolsCallResponseValue1155HistoryItem = {
+export type ToolsCallResponseValue1170HistoryItem = {
   "scan_id": string;
   "status": string | null;
   "captured_at": string;
 };
 
-export type ToolsCallResponseValue1155Pagination = {
+export type ToolsCallResponseValue1170Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue1155Scan = {
+export type ToolsCallResponseValue1170Scan = {
   "scan_id": string;
   "resource_id": string;
   "evidence_hash": string;
@@ -13030,7 +13702,7 @@ export type ToolsCallResponseValue1155Scan = {
   "onchain"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1155Verdict = {
+export type ToolsCallResponseValue1170Verdict = {
   "schema_version": string;
   "resource_id": string;
   "evidence_hash": string;
@@ -13039,38 +13711,38 @@ export type ToolsCallResponseValue1155Verdict = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue1155 = {
-  "history": Array<ToolsCallResponseValue1155HistoryItem>;
-  "pagination": ToolsCallResponseValue1155Pagination;
-  "scan": ToolsCallResponseValue1155Scan;
-  "verdict": ToolsCallResponseValue1155Verdict | null;
+export type ToolsCallResponseValue1170 = {
+  "history": Array<ToolsCallResponseValue1170HistoryItem>;
+  "pagination": ToolsCallResponseValue1170Pagination;
+  "scan": ToolsCallResponseValue1170Scan;
+  "verdict": ToolsCallResponseValue1170Verdict | null;
 };
 
-export type ToolsCallResponseValue1156HistoryItem = {
+export type ToolsCallResponseValue1171HistoryItem = {
   "scan_id": string;
   "status": string | null;
   "captured_at": string;
 };
 
-export type ToolsCallResponseValue1156Pagination = {
+export type ToolsCallResponseValue1171Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue1156 = {
-  "history": Array<ToolsCallResponseValue1156HistoryItem>;
-  "pagination": ToolsCallResponseValue1156Pagination;
+export type ToolsCallResponseValue1171 = {
+  "history": Array<ToolsCallResponseValue1171HistoryItem>;
+  "pagination": ToolsCallResponseValue1171Pagination;
 };
 
-export type ToolsCallResponseValue1157 = {
+export type ToolsCallResponseValue1172 = {
   "report": Record<string, unknown>;
   "next": number | null;
   "batch"?: number;
 };
 
-export type ToolsCallResponseValue1158RunsItem = {
+export type ToolsCallResponseValue1173RunsItem = {
   "id": string;
   "scan_id": string;
   "check_key": string;
@@ -13085,35 +13757,35 @@ export type ToolsCallResponseValue1158RunsItem = {
   "attempts": number;
 };
 
-export type ToolsCallResponseValue1158 = {
-  "runs": Array<ToolsCallResponseValue1158RunsItem>;
+export type ToolsCallResponseValue1173 = {
+  "runs": Array<ToolsCallResponseValue1173RunsItem>;
 };
 
-export type ToolsCallResponseValue1159 = {
+export type ToolsCallResponseValue1174 = {
   "id": string;
 };
 
-export type ToolsCallResponseValue1160 = {
+export type ToolsCallResponseValue1175 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue11610WebsitesItem = {
+export type ToolsCallResponseValue11760WebsitesItem = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue11610 = {
-  "websites": Array<ToolsCallResponseValue11610WebsitesItem>;
+export type ToolsCallResponseValue11760 = {
+  "websites": Array<ToolsCallResponseValue11760WebsitesItem>;
 };
 
-export type ToolsCallResponseValue11611Website = {
+export type ToolsCallResponseValue11761Website = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue11611ResourcesItem = {
+export type ToolsCallResponseValue11761ResourcesItem = {
   "resource_id": string;
   "display": string;
   "latest_status": string;
@@ -13121,40 +13793,40 @@ export type ToolsCallResponseValue11611ResourcesItem = {
   "latest_scan_id": string | null;
 };
 
-export type ToolsCallResponseValue11611EvidenceItem = {
+export type ToolsCallResponseValue11761EvidenceItem = {
   "resource_id": string;
   "scan_id": string;
   "status": string;
   "is_safe": boolean | null;
 };
 
-export type ToolsCallResponseValue11611StatementsItem = {
+export type ToolsCallResponseValue11761StatementsItem = {
   "id": string;
   "subject_id": string;
   "kind": string;
 };
 
-export type ToolsCallResponseValue11611RelatedSitesItem = {
+export type ToolsCallResponseValue11761RelatedSitesItem = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue11611 = {
-  "website": ToolsCallResponseValue11611Website;
-  "resources": Array<ToolsCallResponseValue11611ResourcesItem>;
+export type ToolsCallResponseValue11761 = {
+  "website": ToolsCallResponseValue11761Website;
+  "resources": Array<ToolsCallResponseValue11761ResourcesItem>;
   "resources_total": number;
-  "evidence": Array<ToolsCallResponseValue11611EvidenceItem>;
-  "statements": Array<ToolsCallResponseValue11611StatementsItem>;
-  "related_sites": Array<ToolsCallResponseValue11611RelatedSitesItem>;
+  "evidence": Array<ToolsCallResponseValue11761EvidenceItem>;
+  "statements": Array<ToolsCallResponseValue11761StatementsItem>;
+  "related_sites": Array<ToolsCallResponseValue11761RelatedSitesItem>;
   "next": string | null;
 };
 
-export type ToolsCallResponseValue1162 = {
+export type ToolsCallResponseValue1177 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue1163 = {
+export type ToolsCallResponseValue1178 = {
   "ok": true;
   "execution_id": string;
   "request_id": string;
@@ -13167,64 +13839,64 @@ export type ToolsCallResponseValue1163 = {
   "report"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue1164 = {
+export type ToolsCallResponseValue1179 = {
   "ok": true;
   "execution_id": string;
   "status": "submitted" | "failed" | "unknown";
   "settlement_status": "unverified";
 };
 
-export type ToolsCallResponseValue1165NetworksItem = {
+export type ToolsCallResponseValue1180NetworksItem = {
   "network": string;
   "decoded": Array<string>;
   "unsupported": Array<string>;
 };
 
-export type ToolsCallResponseValue1165BehaviorModels = {
+export type ToolsCallResponseValue1180BehaviorModels = {
   "configured": boolean;
   "profiles": Array<Record<string, unknown>>;
 };
 
-export type ToolsCallResponseValue1165Execution = {
+export type ToolsCallResponseValue1180Execution = {
   "required_checks": Array<string>;
   "max_age_seconds": number;
   "one_time_claim_required": true;
 };
 
-export type ToolsCallResponseValue1165 = {
+export type ToolsCallResponseValue1180 = {
   "ok": true;
   "schema": "proximus-security-capabilities-v1";
   "engine_version": string;
   "catalog_count": number;
-  "networks": Array<ToolsCallResponseValue1165NetworksItem>;
-  "behavior_models": ToolsCallResponseValue1165BehaviorModels;
-  "execution": ToolsCallResponseValue1165Execution;
+  "networks": Array<ToolsCallResponseValue1180NetworksItem>;
+  "behavior_models": ToolsCallResponseValue1180BehaviorModels;
+  "execution": ToolsCallResponseValue1180Execution;
   "limitations": Array<string>;
 };
 
-export type ToolsCallResponseValue1166RailsItemNetworksItem = {
+export type ToolsCallResponseValue1181RailsItemNetworksItem = {
   "chain": string;
   "available": boolean;
   "reason": string | null;
 };
 
-export type ToolsCallResponseValue1166RailsItem = {
+export type ToolsCallResponseValue1181RailsItem = {
   "rail": "near" | "solana" | "evm" | "bitcoin";
   "available": boolean;
   "chain": string | null;
   "reason": string | null;
   "assets": Array<string>;
-  "networks"?: Array<ToolsCallResponseValue1166RailsItemNetworksItem>;
+  "networks"?: Array<ToolsCallResponseValue1181RailsItemNetworksItem>;
 };
 
-export type ToolsCallResponseValue1166 = {
+export type ToolsCallResponseValue1181 = {
   "ok": true;
   "review_billing": "workspace_credits";
   "fee_collection": "explicit_transfer";
-  "rails": Array<ToolsCallResponseValue1166RailsItem>;
+  "rails": Array<ToolsCallResponseValue1181RailsItem>;
 };
 
-export type ToolsCallResponseValue1167 = {
+export type ToolsCallResponseValue1182 = {
   "ok": true;
   "quote_id": string;
   "review_request_id": string;
@@ -13243,7 +13915,7 @@ export type ToolsCallResponseValue1167 = {
   "collection_status": "unpaid" | "confirmed";
 };
 
-export type ToolsCallResponseValue1168Settlement = {
+export type ToolsCallResponseValue1183Settlement = {
   "status": "confirmed";
   "transaction_reference": string;
   "block_reference": string;
@@ -13255,83 +13927,83 @@ export type ToolsCallResponseValue1168Settlement = {
   "source": "configured_chain_rpc";
 };
 
-export type ToolsCallResponseValue1168 = {
+export type ToolsCallResponseValue1183 = {
   "ok": true;
   "quote_id": string;
   "replayed": boolean;
-  "settlement": ToolsCallResponseValue1168Settlement;
+  "settlement": ToolsCallResponseValue1183Settlement;
 };
 
-export type ToolsCallResponseValue1169PolicyActionsItem = {
+export type ToolsCallResponseValue1184PolicyActionsItem = {
   "model_id": string;
   "action": "observe" | "challenge" | "block";
 };
 
-export type ToolsCallResponseValue1169Policy = {
+export type ToolsCallResponseValue1184Policy = {
   "mode"?: "observe" | "enforce";
   "create_cases"?: boolean;
-  "actions"?: Array<ToolsCallResponseValue1169PolicyActionsItem>;
+  "actions"?: Array<ToolsCallResponseValue1184PolicyActionsItem>;
   "request_limit_per_minute"?: number;
   "authentication_failures_per_five_minutes"?: number;
   "probing_failures_per_five_minutes"?: number;
 };
 
-export type ToolsCallResponseValue1169Access = {
+export type ToolsCallResponseValue1184Access = {
   "period_id": string;
   "starts_at": string;
   "ends_at": string;
   "request_limit": number;
-  "plan": "trial" | "monthly" | "daily";
+  "plan": "trial" | "monthly" | "daily" | "subscription";
 };
 
-export type ToolsCallResponseValue1169CapabilitiesLimits = {
+export type ToolsCallResponseValue1184CapabilitiesLimits = {
   "events_per_batch": number;
   "body_bytes": number;
   "event_age_hours": number;
   "raw_log_retention_days": number;
 };
 
-export type ToolsCallResponseValue1169CapabilitiesBehaviorModels = {
+export type ToolsCallResponseValue1184CapabilitiesBehaviorModels = {
   "status": "not_evaluated";
   "active": Array<string>;
 };
 
-export type ToolsCallResponseValue1169CapabilitiesEnforcement = {
+export type ToolsCallResponseValue1184CapabilitiesEnforcement = {
   "owner": "application";
   "default_mode": "observe";
   "actions": Array<"observe" | "challenge" | "block">;
 };
 
-export type ToolsCallResponseValue1169Capabilities = {
+export type ToolsCallResponseValue1184Capabilities = {
   "version": string;
   "catalog_version": string;
   "detector_version": string;
   "model_ids": Array<string>;
-  "limits": ToolsCallResponseValue1169CapabilitiesLimits;
+  "limits": ToolsCallResponseValue1184CapabilitiesLimits;
   "inspection": Array<string>;
-  "behavior_models": ToolsCallResponseValue1169CapabilitiesBehaviorModels;
-  "enforcement": ToolsCallResponseValue1169CapabilitiesEnforcement;
+  "behavior_models": ToolsCallResponseValue1184CapabilitiesBehaviorModels;
+  "enforcement": ToolsCallResponseValue1184CapabilitiesEnforcement;
   "processing"?: string;
   "key_revocation_cache_seconds"?: number;
 };
 
-export type ToolsCallResponseValue1169 = {
+export type ToolsCallResponseValue1184 = {
   "ok": true;
   "integration_id": string;
   "environment": "sandbox" | "production";
   "revision": number;
-  "policy": ToolsCallResponseValue1169Policy;
-  "access": ToolsCallResponseValue1169Access | null;
-  "capabilities": ToolsCallResponseValue1169Capabilities;
+  "policy": ToolsCallResponseValue1184Policy;
+  "access": ToolsCallResponseValue1184Access | null;
+  "capabilities": ToolsCallResponseValue1184Capabilities;
 };
 
-export type ToolsCallResponseValue1170DetectionsItemEvidence = {
+export type ToolsCallResponseValue1185DetectionsItemEvidence = {
   "field"?: string;
   "signal"?: string;
   "count"?: number;
 };
 
-export type ToolsCallResponseValue1170DetectionsItemExplanation = {
+export type ToolsCallResponseValue1185DetectionsItemExplanation = {
   "title": string;
   "summary": string;
   "evidence": string;
@@ -13342,25 +14014,25 @@ export type ToolsCallResponseValue1170DetectionsItemExplanation = {
   "limitation": string;
 };
 
-export type ToolsCallResponseValue1170DetectionsItem = {
+export type ToolsCallResponseValue1185DetectionsItem = {
   "model_id": string;
   "detector_id": string;
   "detector_version": number;
   "severity": "medium" | "high" | "critical";
   "confidence": "medium" | "high";
-  "evidence": ToolsCallResponseValue1170DetectionsItemEvidence;
+  "evidence": ToolsCallResponseValue1185DetectionsItemEvidence;
   "stage": "attempt" | "reported_control" | "pattern";
-  "explanation": ToolsCallResponseValue1170DetectionsItemExplanation;
+  "explanation": ToolsCallResponseValue1185DetectionsItemExplanation;
 };
 
-export type ToolsCallResponseValue1170Coverage = {
+export type ToolsCallResponseValue1185Coverage = {
   "inspection": "complete" | "metadata_only" | "truncated" | "unsupported";
   "window_evaluated": boolean;
   "window_complete": boolean;
   "behavior_models": "not_evaluated";
 };
 
-export type ToolsCallResponseValue1170 = {
+export type ToolsCallResponseValue1185 = {
   "ok": true;
   "status": 200;
   "id": string;
@@ -13369,22 +14041,22 @@ export type ToolsCallResponseValue1170 = {
   "environment": "sandbox" | "production";
   "action": "observe" | "challenge" | "block";
   "mode": "observe" | "enforce";
-  "detections": Array<ToolsCallResponseValue1170DetectionsItem>;
+  "detections": Array<ToolsCallResponseValue1185DetectionsItem>;
   "catalog_version": string;
   "detector_version": string;
   "policy_revision": number;
   "received_at": string;
   "replayed": boolean;
-  "coverage": ToolsCallResponseValue1170Coverage;
+  "coverage": ToolsCallResponseValue1185Coverage;
 };
 
-export type ToolsCallResponseValue1171ReceiptsItem0DetectionsItemEvidence = {
+export type ToolsCallResponseValue1186ReceiptsItem0DetectionsItemEvidence = {
   "field"?: string;
   "signal"?: string;
   "count"?: number;
 };
 
-export type ToolsCallResponseValue1171ReceiptsItem0DetectionsItemExplanation = {
+export type ToolsCallResponseValue1186ReceiptsItem0DetectionsItemExplanation = {
   "title": string;
   "summary": string;
   "evidence": string;
@@ -13395,25 +14067,25 @@ export type ToolsCallResponseValue1171ReceiptsItem0DetectionsItemExplanation = {
   "limitation": string;
 };
 
-export type ToolsCallResponseValue1171ReceiptsItem0DetectionsItem = {
+export type ToolsCallResponseValue1186ReceiptsItem0DetectionsItem = {
   "model_id": string;
   "detector_id": string;
   "detector_version": number;
   "severity": "medium" | "high" | "critical";
   "confidence": "medium" | "high";
-  "evidence": ToolsCallResponseValue1171ReceiptsItem0DetectionsItemEvidence;
+  "evidence": ToolsCallResponseValue1186ReceiptsItem0DetectionsItemEvidence;
   "stage": "attempt" | "reported_control" | "pattern";
-  "explanation": ToolsCallResponseValue1171ReceiptsItem0DetectionsItemExplanation;
+  "explanation": ToolsCallResponseValue1186ReceiptsItem0DetectionsItemExplanation;
 };
 
-export type ToolsCallResponseValue1171ReceiptsItem0Coverage = {
+export type ToolsCallResponseValue1186ReceiptsItem0Coverage = {
   "inspection": "complete" | "metadata_only" | "truncated" | "unsupported";
   "window_evaluated": boolean;
   "window_complete": boolean;
   "behavior_models": "not_evaluated";
 };
 
-export type ToolsCallResponseValue1171ReceiptsItem0 = {
+export type ToolsCallResponseValue1186ReceiptsItem0 = {
   "ok": true;
   "status": 200;
   "id": string;
@@ -13422,25 +14094,25 @@ export type ToolsCallResponseValue1171ReceiptsItem0 = {
   "environment": "sandbox" | "production";
   "action": "observe" | "challenge" | "block";
   "mode": "observe" | "enforce";
-  "detections": Array<ToolsCallResponseValue1171ReceiptsItem0DetectionsItem>;
+  "detections": Array<ToolsCallResponseValue1186ReceiptsItem0DetectionsItem>;
   "catalog_version": string;
   "detector_version": string;
   "policy_revision": number;
   "received_at": string;
   "replayed": boolean;
-  "coverage": ToolsCallResponseValue1171ReceiptsItem0Coverage;
+  "coverage": ToolsCallResponseValue1186ReceiptsItem0Coverage;
 };
 
-export type ToolsCallResponseValue1171ReceiptsItem1 = {
+export type ToolsCallResponseValue1186ReceiptsItem1 = {
   "ok": false;
   "event_id": string;
   "status": number;
   "error": string;
 };
 
-export type ToolsCallResponseValue1171 = {
+export type ToolsCallResponseValue1186 = {
   "ok": boolean;
-  "receipts": Array<ToolsCallResponseValue1171ReceiptsItem0 | ToolsCallResponseValue1171ReceiptsItem1>;
+  "receipts": Array<ToolsCallResponseValue1186ReceiptsItem0 | ToolsCallResponseValue1186ReceiptsItem1>;
 };
 
 export type ToolsCallResponseValue20Metadata = {
@@ -14088,73 +14760,163 @@ export type ToolsCallResponseValue273 = {
   "data": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue274Usage = {
-  "prompt_tokens"?: number;
-  "completion_tokens"?: number;
-  "total_tokens"?: number;
-};
-
-export type ToolsCallResponseValue274ChoicesItemMessage = {
-  "role"?: "assistant";
-  "content"?: string | null;
-  "tool_calls"?: Array<Record<string, unknown>>;
-};
-
-export type ToolsCallResponseValue274ChoicesItem = {
-  "index": 0;
-  "message": ToolsCallResponseValue274ChoicesItemMessage;
-  "finish_reason": "stop" | "length" | "tool_calls";
-};
-
 export type ToolsCallResponseValue274 = {
-  "id": string;
-  "object": "chat.completion";
-  "created": number;
-  "model": "proxy-1";
-  "usage": ToolsCallResponseValue274Usage;
-  "choices": Array<ToolsCallResponseValue274ChoicesItem>;
-};
-
-export type ToolsCallResponseValue275Usage = {
-  "prompt_tokens"?: number;
-  "completion_tokens"?: number;
-  "total_tokens"?: number;
-};
-
-export type ToolsCallResponseValue275ChoicesItemMessage = {
-  "role"?: "assistant";
-  "content"?: string | null;
-  "tool_calls"?: Array<Record<string, unknown>>;
-};
-
-export type ToolsCallResponseValue275ChoicesItem = {
-  "index": 0;
-  "message": ToolsCallResponseValue275ChoicesItemMessage;
-  "finish_reason": "stop" | "length" | "tool_calls";
+  "ok": true;
+  "data": Record<string, unknown>;
 };
 
 export type ToolsCallResponseValue275 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue276 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue277 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue278 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue279 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue280 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue281 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue282 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue283 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue284 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue285 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue286 = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue287Context = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
+};
+
+export type ToolsCallResponseValue287Usage = {
+  "prompt_tokens"?: number;
+  "completion_tokens"?: number;
+  "total_tokens"?: number;
+};
+
+export type ToolsCallResponseValue287ChoicesItemMessage = {
+  "role"?: "assistant";
+  "content"?: string | null;
+  "tool_calls"?: Array<Record<string, unknown>>;
+};
+
+export type ToolsCallResponseValue287ChoicesItem = {
+  "index": 0;
+  "message": ToolsCallResponseValue287ChoicesItemMessage;
+  "finish_reason": "stop" | "length" | "tool_calls";
+};
+
+export type ToolsCallResponseValue287 = {
+  "context"?: ToolsCallResponseValue287Context;
   "id": string;
   "object": "chat.completion";
   "created": number;
   "model": "proxy-1";
-  "usage": ToolsCallResponseValue275Usage;
-  "choices": Array<ToolsCallResponseValue275ChoicesItem>;
+  "usage": ToolsCallResponseValue287Usage;
+  "choices": Array<ToolsCallResponseValue287ChoicesItem>;
 };
 
-export type ToolsCallResponseValue276DataItem = {
+export type ToolsCallResponseValue288 = {
+  "message": number;
+  "offset": number;
+  "content": string;
+  "total_characters": number;
+  "next_offset": number | null;
+  "format"?: string;
+};
+
+export type ToolsCallResponseValue289Context = {
+  "compacted"?: true;
+  "original_messages"?: number;
+  "retained"?: true;
+  "read_url"?: string;
+};
+
+export type ToolsCallResponseValue289Usage = {
+  "prompt_tokens"?: number;
+  "completion_tokens"?: number;
+  "total_tokens"?: number;
+};
+
+export type ToolsCallResponseValue289ChoicesItemMessage = {
+  "role"?: "assistant";
+  "content"?: string | null;
+  "tool_calls"?: Array<Record<string, unknown>>;
+};
+
+export type ToolsCallResponseValue289ChoicesItem = {
+  "index": 0;
+  "message": ToolsCallResponseValue289ChoicesItemMessage;
+  "finish_reason": "stop" | "length" | "tool_calls";
+};
+
+export type ToolsCallResponseValue289 = {
+  "context"?: ToolsCallResponseValue289Context;
+  "id": string;
+  "object": "chat.completion";
+  "created": number;
+  "model": "proxy-1";
+  "usage": ToolsCallResponseValue289Usage;
+  "choices": Array<ToolsCallResponseValue289ChoicesItem>;
+};
+
+export type ToolsCallResponseValue290DataItem = {
   "id": "proxy-1";
   "object": "model";
   "created": number;
   "owned_by": string;
 };
 
-export type ToolsCallResponseValue276 = {
+export type ToolsCallResponseValue290 = {
   "object"?: "list";
-  "data"?: Array<ToolsCallResponseValue276DataItem>;
+  "data"?: Array<ToolsCallResponseValue290DataItem>;
 };
 
-export type ToolsCallResponseValue277Capabilities = {
+export type ToolsCallResponseValue291Capabilities = {
   "images": boolean;
   "server_images": boolean;
   "events": number;
@@ -14169,14 +14931,14 @@ export type ToolsCallResponseValue277Capabilities = {
   "workspace_policy": "allow_all" | "standard";
 };
 
-export type ToolsCallResponseValue277BillingTrial = {
+export type ToolsCallResponseValue291BillingTrial = {
   "minutes": number;
   "starts_on": "first_message";
   "allow_all_expires_with_trial": boolean;
   "automatic_renewal": boolean;
 };
 
-export type ToolsCallResponseValue277BillingActivation = {
+export type ToolsCallResponseValue291BillingActivation = {
   "scope": string;
   "path": string;
   "tool": string;
@@ -14186,7 +14948,7 @@ export type ToolsCallResponseValue277BillingActivation = {
   "metered_api_key_cap": boolean;
 };
 
-export type ToolsCallResponseValue277Billing = {
+export type ToolsCallResponseValue291Billing = {
   "mode": "access_pass";
   "credits_per_day"?: number;
   "credits_per_hour": number;
@@ -14194,17 +14956,17 @@ export type ToolsCallResponseValue277Billing = {
   "max_hours": number;
   "usd_per_credit": number;
   "additional_message_credits": number;
-  "trial": ToolsCallResponseValue277BillingTrial;
-  "activation": ToolsCallResponseValue277BillingActivation;
+  "trial": ToolsCallResponseValue291BillingTrial;
+  "activation": ToolsCallResponseValue291BillingActivation;
 };
 
-export type ToolsCallResponseValue277Limits = {
+export type ToolsCallResponseValue291Limits = {
   "input_bytes": number;
   "output_tokens": number;
   "messages_per_minute": number;
 };
 
-export type ToolsCallResponseValue277 = {
+export type ToolsCallResponseValue291 = {
   "model": string;
   "environment": "sandbox" | "production";
   "protocol": 2;
@@ -14224,22 +14986,35 @@ export type ToolsCallResponseValue277 = {
   "trial_expires_at"?: string | null;
   "trial_message_limit"?: number;
   "trial_token_limit"?: number;
-  "capabilities": ToolsCallResponseValue277Capabilities;
-  "billing": ToolsCallResponseValue277Billing;
-  "limits": ToolsCallResponseValue277Limits;
+  "capabilities": ToolsCallResponseValue291Capabilities;
+  "billing": ToolsCallResponseValue291Billing;
+  "limits": ToolsCallResponseValue291Limits;
   "manage_url": string;
 };
 
-export type ToolsCallResponseValue278 = {
+export type ToolsCallResponseValue292 = {
   "id": string;
   "replay": boolean;
 };
 
-export type ToolsCallResponseValue279 = {
+export type ToolsCallResponseValue293 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue280Outcome = {
+export type ToolsCallResponseValue294ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue294Outcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
   "reason"?: string | null;
@@ -14247,21 +15022,22 @@ export type ToolsCallResponseValue280Outcome = {
   "evidence": Array<string>;
 };
 
-export type ToolsCallResponseValue280InputRequest = {
+export type ToolsCallResponseValue294InputRequest = {
   "id"?: string;
   "question"?: string;
   "options"?: Array<string>;
 };
 
-export type ToolsCallResponseValue280 = {
+export type ToolsCallResponseValue294 = {
+  "error_report"?: ToolsCallResponseValue294ErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
-  "outcome"?: ToolsCallResponseValue280Outcome;
+  "outcome"?: ToolsCallResponseValue294Outcome;
   "runtime"?: string;
   "output": string;
   "error"?: string | null;
-  "input_request"?: ToolsCallResponseValue280InputRequest;
+  "input_request"?: ToolsCallResponseValue294InputRequest;
   "waiting_for_resources"?: boolean;
   "plan"?: unknown;
   "resources"?: Array<Record<string, unknown>>;
@@ -14270,7 +15046,20 @@ export type ToolsCallResponseValue280 = {
   "usage"?: Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue281Outcome = {
+export type ToolsCallResponseValue295ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue295Outcome = {
   "version": 1;
   "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
   "reason"?: string | null;
@@ -14278,21 +15067,22 @@ export type ToolsCallResponseValue281Outcome = {
   "evidence": Array<string>;
 };
 
-export type ToolsCallResponseValue281InputRequest = {
+export type ToolsCallResponseValue295InputRequest = {
   "id"?: string;
   "question"?: string;
   "options"?: Array<string>;
 };
 
-export type ToolsCallResponseValue281 = {
+export type ToolsCallResponseValue295 = {
+  "error_report"?: ToolsCallResponseValue295ErrorReport;
   "id": string;
   "state": string;
   "settled": boolean;
-  "outcome"?: ToolsCallResponseValue281Outcome;
+  "outcome"?: ToolsCallResponseValue295Outcome;
   "runtime"?: string;
   "output": string;
   "error"?: string | null;
-  "input_request"?: ToolsCallResponseValue281InputRequest;
+  "input_request"?: ToolsCallResponseValue295InputRequest;
   "waiting_for_resources"?: boolean;
   "plan"?: unknown;
   "resources"?: Array<Record<string, unknown>>;
@@ -14301,15 +15091,60 @@ export type ToolsCallResponseValue281 = {
   "usage"?: Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue282 = {
+export type ToolsCallResponseValue296ErrorReport = {
+  "code"?: string;
+  "message"?: string;
+  "stage"?: string;
+  "reply_id"?: string;
+  "conversation_id"?: string;
+  "retryable"?: boolean;
+  "retry_action"?: string;
+  "round"?: number;
+  "created_at"?: string;
+  "updated_at"?: string;
+};
+
+export type ToolsCallResponseValue296Outcome = {
+  "version": 1;
+  "status": "running" | "waiting" | "completed" | "partial" | "blocked" | "cancelled";
+  "reason"?: string | null;
+  "remaining": Array<string>;
+  "evidence": Array<string>;
+};
+
+export type ToolsCallResponseValue296InputRequest = {
+  "id"?: string;
+  "question"?: string;
+  "options"?: Array<string>;
+};
+
+export type ToolsCallResponseValue296 = {
+  "error_report"?: ToolsCallResponseValue296ErrorReport;
+  "id": string;
+  "state": string;
+  "settled": boolean;
+  "outcome"?: ToolsCallResponseValue296Outcome;
+  "runtime"?: string;
+  "output": string;
+  "error"?: string | null;
+  "input_request"?: ToolsCallResponseValue296InputRequest;
+  "waiting_for_resources"?: boolean;
+  "plan"?: unknown;
+  "resources"?: Array<Record<string, unknown>>;
+  "execution"?: unknown;
+  "next_actions"?: Array<unknown>;
+  "usage"?: Record<string, unknown>;
+};
+
+export type ToolsCallResponseValue297 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue283 = {
+export type ToolsCallResponseValue298 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue284RecordsItem = {
+export type ToolsCallResponseValue299RecordsItem = {
   "id": string;
   "kind": string;
   "name": string;
@@ -14322,8 +15157,8 @@ export type ToolsCallResponseValue284RecordsItem = {
   "unavailable"?: boolean;
 };
 
-export type ToolsCallResponseValue284 = {
-  "records": Array<ToolsCallResponseValue284RecordsItem>;
+export type ToolsCallResponseValue299 = {
+  "records": Array<ToolsCallResponseValue299RecordsItem>;
   "page": number;
   "total": number;
   "has_more": boolean;
@@ -14331,7 +15166,7 @@ export type ToolsCallResponseValue284 = {
   "state": string;
 };
 
-export type ToolsCallResponseValue285 = {
+export type ToolsCallResponseValue2100 = {
   "id": string;
   "edited_at"?: string;
   "name": string;
@@ -14341,12 +15176,12 @@ export type ToolsCallResponseValue285 = {
   "data": string;
 };
 
-export type ToolsCallResponseValue286 = {
+export type ToolsCallResponseValue2101 = {
   "ok": true;
   "archived": boolean;
 };
 
-export type ToolsCallResponseValue287ItemsItem = {
+export type ToolsCallResponseValue2102ItemsItem = {
   "kind": string;
   "id": string;
   "title": string;
@@ -14354,14 +15189,14 @@ export type ToolsCallResponseValue287ItemsItem = {
   "source"?: string;
 };
 
-export type ToolsCallResponseValue287 = {
-  "items": Array<ToolsCallResponseValue287ItemsItem>;
+export type ToolsCallResponseValue2102 = {
+  "items": Array<ToolsCallResponseValue2102ItemsItem>;
   "has_more": boolean;
   "page": number;
   "environment": string;
 };
 
-export type ToolsCallResponseValue288 = {
+export type ToolsCallResponseValue2103 = {
   "kind": string;
   "id": string;
   "title": string;
@@ -14372,14 +15207,14 @@ export type ToolsCallResponseValue288 = {
   "retrieved_at": string;
 };
 
-export type ToolsCallResponseValue2890SourcesItem = {
+export type ToolsCallResponseValue21040SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue2890 = {
+export type ToolsCallResponseValue21040 = {
   "content": string;
-  "sources": Array<ToolsCallResponseValue2890SourcesItem>;
+  "sources": Array<ToolsCallResponseValue21040SourcesItem>;
   "next_offset"?: number | null;
   "truncated"?: boolean;
   "source"?: string;
@@ -14387,25 +15222,25 @@ export type ToolsCallResponseValue2890 = {
   "id"?: string;
 };
 
-export type ToolsCallResponseValue2891ItemsItem = {
+export type ToolsCallResponseValue21041ItemsItem = {
   "kind": string;
   "id": string;
   "title": string;
 };
 
-export type ToolsCallResponseValue2891SourcesItem = {
+export type ToolsCallResponseValue21041SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue2891 = {
-  "items": Array<ToolsCallResponseValue2891ItemsItem>;
+export type ToolsCallResponseValue21041 = {
+  "items": Array<ToolsCallResponseValue21041ItemsItem>;
   "page": number;
   "has_more": boolean;
-  "sources": Array<ToolsCallResponseValue2891SourcesItem>;
+  "sources": Array<ToolsCallResponseValue21041SourcesItem>;
 };
 
-export type ToolsCallResponseValue2892RecordsItem = {
+export type ToolsCallResponseValue21042RecordsItem = {
   "provider": string;
   "source": string;
   "endpoint": string;
@@ -14413,42 +15248,42 @@ export type ToolsCallResponseValue2892RecordsItem = {
   "data": unknown | null;
 };
 
-export type ToolsCallResponseValue2892SourcesItem = {
+export type ToolsCallResponseValue21042SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue2892 = {
+export type ToolsCallResponseValue21042 = {
   "id": string;
-  "records": Array<ToolsCallResponseValue2892RecordsItem>;
-  "sources": Array<ToolsCallResponseValue2892SourcesItem>;
+  "records": Array<ToolsCallResponseValue21042RecordsItem>;
+  "sources": Array<ToolsCallResponseValue21042SourcesItem>;
 };
 
-export type ToolsCallResponseValue2893ItemsItem = {
+export type ToolsCallResponseValue21043ItemsItem = {
   "package": Record<string, unknown>;
   "status": string;
   "advisories"?: Array<Record<string, unknown>>;
 };
 
-export type ToolsCallResponseValue2893SourcesItem = {
+export type ToolsCallResponseValue21043SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue2893 = {
+export type ToolsCallResponseValue21043 = {
   "provider": string;
-  "items": Array<ToolsCallResponseValue2893ItemsItem>;
-  "sources": Array<ToolsCallResponseValue2893SourcesItem>;
+  "items": Array<ToolsCallResponseValue21043ItemsItem>;
+  "sources": Array<ToolsCallResponseValue21043SourcesItem>;
 };
 
-export type ToolsCallResponseValue290SourcesItem = {
+export type ToolsCallResponseValue2105SourcesItem = {
   "title": string;
   "url": string;
 };
 
-export type ToolsCallResponseValue290 = {
+export type ToolsCallResponseValue2105 = {
   "content": string;
-  "sources": Array<ToolsCallResponseValue290SourcesItem>;
+  "sources": Array<ToolsCallResponseValue2105SourcesItem>;
   "next_offset"?: number | null;
   "truncated"?: boolean;
   "source"?: string;
@@ -14456,7 +15291,7 @@ export type ToolsCallResponseValue290 = {
   "id"?: string;
 };
 
-export type ToolsCallResponseValue291OffersItemResources = {
+export type ToolsCallResponseValue2106OffersItemResources = {
   "credits_per_minute": number;
   "available_slots": number;
   "total_slots": number;
@@ -14466,17 +15301,17 @@ export type ToolsCallResponseValue291OffersItemResources = {
   "daily_limit_reached"?: boolean;
 };
 
-export type ToolsCallResponseValue291OffersItem = {
+export type ToolsCallResponseValue2106OffersItem = {
   "id": "website" | "reviews";
   "status": "available" | "busy" | "daily_limit" | "unavailable";
   "workloads": Array<string>;
   "website_profiles": Array<string>;
-  "resources"?: ToolsCallResponseValue291OffersItemResources;
+  "resources"?: ToolsCallResponseValue2106OffersItemResources;
 };
 
-export type ToolsCallResponseValue291 = {
+export type ToolsCallResponseValue2106 = {
   "available": boolean;
-  "offers": Array<ToolsCallResponseValue291OffersItem>;
+  "offers": Array<ToolsCallResponseValue2106OffersItem>;
   "workloads": Array<string>;
   "website_profiles": Array<string>;
   "review_workers": boolean;
@@ -14487,7 +15322,7 @@ export type ToolsCallResponseValue291 = {
   "bounded_execution": true;
 };
 
-export type ToolsCallResponseValue292MarketsItem = {
+export type ToolsCallResponseValue2107MarketsItem = {
   "id": string;
   "name": string;
   "tier": string;
@@ -14496,15 +15331,15 @@ export type ToolsCallResponseValue292MarketsItem = {
   "available_hosts": number | null;
 };
 
-export type ToolsCallResponseValue292 = {
+export type ToolsCallResponseValue2107 = {
   "source": "nosana";
   "status": "live" | "partial" | "unavailable";
   "fetched_at": string;
   "rental_available": false;
-  "markets": Array<ToolsCallResponseValue292MarketsItem>;
+  "markets": Array<ToolsCallResponseValue2107MarketsItem>;
 };
 
-export type ToolsCallResponseValue293TargetsItem = {
+export type ToolsCallResponseValue2108TargetsItem = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -14519,11 +15354,11 @@ export type ToolsCallResponseValue293TargetsItem = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue293 = {
-  "targets": Array<ToolsCallResponseValue293TargetsItem>;
+export type ToolsCallResponseValue2108 = {
+  "targets": Array<ToolsCallResponseValue2108TargetsItem>;
 };
 
-export type ToolsCallResponseValue294Target = {
+export type ToolsCallResponseValue2109Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -14538,12 +15373,12 @@ export type ToolsCallResponseValue294Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue294 = {
-  "target": ToolsCallResponseValue294Target;
+export type ToolsCallResponseValue2109 = {
+  "target": ToolsCallResponseValue2109Target;
   "reused": boolean;
 };
 
-export type ToolsCallResponseValue295Target = {
+export type ToolsCallResponseValue2110Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -14558,15 +15393,15 @@ export type ToolsCallResponseValue295Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue295 = {
-  "target": ToolsCallResponseValue295Target;
+export type ToolsCallResponseValue2110 = {
+  "target": ToolsCallResponseValue2110Target;
 };
 
-export type ToolsCallResponseValue296 = {
+export type ToolsCallResponseValue2111 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue297Target = {
+export type ToolsCallResponseValue2112Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -14581,11 +15416,11 @@ export type ToolsCallResponseValue297Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue297 = {
-  "target": ToolsCallResponseValue297Target;
+export type ToolsCallResponseValue2112 = {
+  "target": ToolsCallResponseValue2112Target;
 };
 
-export type ToolsCallResponseValue298Target = {
+export type ToolsCallResponseValue2113Target = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -14600,11 +15435,11 @@ export type ToolsCallResponseValue298Target = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue298 = {
-  "target": ToolsCallResponseValue298Target;
+export type ToolsCallResponseValue2113 = {
+  "target": ToolsCallResponseValue2113Target;
 };
 
-export type ToolsCallResponseValue299TargetsItem = {
+export type ToolsCallResponseValue2114TargetsItem = {
   "id": string;
   "origin": string;
   "challenge": string;
@@ -14619,23 +15454,23 @@ export type ToolsCallResponseValue299TargetsItem = {
   "verification_method": string | null;
 };
 
-export type ToolsCallResponseValue299 = {
-  "targets": Array<ToolsCallResponseValue299TargetsItem>;
+export type ToolsCallResponseValue2114 = {
+  "targets": Array<ToolsCallResponseValue2114TargetsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue2100DomainsItem = {
+export type ToolsCallResponseValue2115DomainsItem = {
   "domain": string;
   "hosts": number;
   "connections": number;
 };
 
-export type ToolsCallResponseValue2100 = {
-  "domains": Array<ToolsCallResponseValue2100DomainsItem>;
+export type ToolsCallResponseValue2115 = {
+  "domains": Array<ToolsCallResponseValue2115DomainsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue2101RowsItem = {
+export type ToolsCallResponseValue2116RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -14652,29 +15487,29 @@ export type ToolsCallResponseValue2101RowsItem = {
   "summary": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue2101Target = {
+export type ToolsCallResponseValue2116Target = {
   "id": string;
   "kind": string;
   "name": string;
   "location": string;
 };
 
-export type ToolsCallResponseValue2101Findings = {
+export type ToolsCallResponseValue2116Findings = {
   "open": number;
   "resolved": number;
   "accepted": number;
   "false_positive": number;
 };
 
-export type ToolsCallResponseValue2101 = {
-  "rows": Array<ToolsCallResponseValue2101RowsItem>;
+export type ToolsCallResponseValue2116 = {
+  "rows": Array<ToolsCallResponseValue2116RowsItem>;
   "total": number;
   "next": number | null;
-  "target": ToolsCallResponseValue2101Target | null;
-  "findings": ToolsCallResponseValue2101Findings | null;
+  "target": ToolsCallResponseValue2116Target | null;
+  "findings": ToolsCallResponseValue2116Findings | null;
 };
 
-export type ToolsCallResponseValue2102RowsItem = {
+export type ToolsCallResponseValue2117RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -14687,18 +15522,18 @@ export type ToolsCallResponseValue2102RowsItem = {
   "budget"?: number | null;
 };
 
-export type ToolsCallResponseValue2102Next = {
+export type ToolsCallResponseValue2117Next = {
   "website": number;
   "protocol": number;
 };
 
-export type ToolsCallResponseValue2102 = {
-  "rows": Array<ToolsCallResponseValue2102RowsItem>;
+export type ToolsCallResponseValue2117 = {
+  "rows": Array<ToolsCallResponseValue2117RowsItem>;
   "total": number;
-  "next": ToolsCallResponseValue2102Next | null;
+  "next": ToolsCallResponseValue2117Next | null;
 };
 
-export type ToolsCallResponseValue2103RowsItem = {
+export type ToolsCallResponseValue2118RowsItem = {
   "id": string;
   "kind": "website" | "protocol";
   "name": string;
@@ -14711,18 +15546,18 @@ export type ToolsCallResponseValue2103RowsItem = {
   "budget"?: number | null;
 };
 
-export type ToolsCallResponseValue2103Next = {
+export type ToolsCallResponseValue2118Next = {
   "website": number;
   "protocol": number;
 };
 
-export type ToolsCallResponseValue2103 = {
-  "rows": Array<ToolsCallResponseValue2103RowsItem>;
+export type ToolsCallResponseValue2118 = {
+  "rows": Array<ToolsCallResponseValue2118RowsItem>;
   "total": number;
-  "next": ToolsCallResponseValue2103Next | null;
+  "next": ToolsCallResponseValue2118Next | null;
 };
 
-export type ToolsCallResponseValue2104Rental = {
+export type ToolsCallResponseValue2119Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -14741,12 +15576,12 @@ export type ToolsCallResponseValue2104Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2104 = {
-  "rental": ToolsCallResponseValue2104Rental;
+export type ToolsCallResponseValue2119 = {
+  "rental": ToolsCallResponseValue2119Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2105Rental = {
+export type ToolsCallResponseValue2120Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -14765,12 +15600,12 @@ export type ToolsCallResponseValue2105Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2105 = {
-  "rental": ToolsCallResponseValue2105Rental;
+export type ToolsCallResponseValue2120 = {
+  "rental": ToolsCallResponseValue2120Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2106Rental = {
+export type ToolsCallResponseValue2121Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -14789,12 +15624,12 @@ export type ToolsCallResponseValue2106Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2106 = {
-  "rental": ToolsCallResponseValue2106Rental;
+export type ToolsCallResponseValue2121 = {
+  "rental": ToolsCallResponseValue2121Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2107Rental = {
+export type ToolsCallResponseValue2122Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -14813,12 +15648,12 @@ export type ToolsCallResponseValue2107Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2107 = {
-  "rental": ToolsCallResponseValue2107Rental;
+export type ToolsCallResponseValue2122 = {
+  "rental": ToolsCallResponseValue2122Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2108Rental = {
+export type ToolsCallResponseValue2123Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -14837,12 +15672,12 @@ export type ToolsCallResponseValue2108Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2108 = {
-  "rental": ToolsCallResponseValue2108Rental;
+export type ToolsCallResponseValue2123 = {
+  "rental": ToolsCallResponseValue2123Rental;
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2109RentalsItem = {
+export type ToolsCallResponseValue2124RentalsItem = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -14861,19 +15696,19 @@ export type ToolsCallResponseValue2109RentalsItem = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2109Pagination = {
+export type ToolsCallResponseValue2124Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue2109 = {
-  "rentals": Array<ToolsCallResponseValue2109RentalsItem>;
-  "pagination": ToolsCallResponseValue2109Pagination;
+export type ToolsCallResponseValue2124 = {
+  "rentals": Array<ToolsCallResponseValue2124RentalsItem>;
+  "pagination": ToolsCallResponseValue2124Pagination;
 };
 
-export type ToolsCallResponseValue2110RentalsItem = {
+export type ToolsCallResponseValue2125RentalsItem = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -14892,54 +15727,54 @@ export type ToolsCallResponseValue2110RentalsItem = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue2110 = {
-  "rentals": Array<ToolsCallResponseValue2110RentalsItem>;
+export type ToolsCallResponseValue2125 = {
+  "rentals": Array<ToolsCallResponseValue2125RentalsItem>;
   "refresh_pending": Array<string>;
 };
 
-export type ToolsCallResponseValue2111 = {
+export type ToolsCallResponseValue2126 = {
   "state": string;
   "report": unknown;
 };
 
-export type ToolsCallResponseValue2112PlanTasksItem = {
+export type ToolsCallResponseValue2127PlanTasksItem = {
   "id": string;
   "title": string;
   "severity": string;
 };
 
-export type ToolsCallResponseValue2112PlanCoverageItem = {
+export type ToolsCallResponseValue2127PlanCoverageItem = {
   "stage": string;
   "status": string;
 };
 
-export type ToolsCallResponseValue2112PlanSourceReportsItem = {
+export type ToolsCallResponseValue2127PlanSourceReportsItem = {
   "id": string;
   "revision": string;
   "importedAt": string;
   "tools": Array<string>;
 };
 
-export type ToolsCallResponseValue2112Plan = {
+export type ToolsCallResponseValue2127Plan = {
   "version": number;
   "scanId": string;
   "scanDate": string | null;
   "filename": string;
   "target": string;
   "status": string;
-  "tasks": Array<ToolsCallResponseValue2112PlanTasksItem>;
-  "coverage": Array<ToolsCallResponseValue2112PlanCoverageItem>;
+  "tasks": Array<ToolsCallResponseValue2127PlanTasksItem>;
+  "coverage": Array<ToolsCallResponseValue2127PlanCoverageItem>;
   "gaps": Array<unknown>;
   "limitations": Array<string>;
   "cases": Array<Record<string, unknown>>;
-  "sourceReports": Array<ToolsCallResponseValue2112PlanSourceReportsItem>;
+  "sourceReports": Array<ToolsCallResponseValue2127PlanSourceReportsItem>;
 };
 
-export type ToolsCallResponseValue2112 = {
-  "plan": ToolsCallResponseValue2112Plan;
+export type ToolsCallResponseValue2127 = {
+  "plan": ToolsCallResponseValue2127Plan;
 };
 
-export type ToolsCallResponseValue2113FindingsItem = {
+export type ToolsCallResponseValue2128FindingsItem = {
   "id": string;
   "target_id": string;
   "title": string;
@@ -14951,20 +15786,20 @@ export type ToolsCallResponseValue2113FindingsItem = {
   "evidence"?: unknown;
 };
 
-export type ToolsCallResponseValue2113 = {
-  "findings": Array<ToolsCallResponseValue2113FindingsItem>;
+export type ToolsCallResponseValue2128 = {
+  "findings": Array<ToolsCallResponseValue2128FindingsItem>;
 };
 
-export type ToolsCallResponseValue2114Finding = {
+export type ToolsCallResponseValue2129Finding = {
   "id": string;
   "status": "open" | "accepted" | "false_positive" | "resolved";
 };
 
-export type ToolsCallResponseValue2114 = {
-  "finding": ToolsCallResponseValue2114Finding;
+export type ToolsCallResponseValue2129 = {
+  "finding": ToolsCallResponseValue2129Finding;
 };
 
-export type ToolsCallResponseValue2115IdentitiesItem = {
+export type ToolsCallResponseValue2130IdentitiesItem = {
   "id": string;
   "target_id": string;
   "name": string;
@@ -14973,11 +15808,11 @@ export type ToolsCallResponseValue2115IdentitiesItem = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2115 = {
-  "identities": Array<ToolsCallResponseValue2115IdentitiesItem>;
+export type ToolsCallResponseValue2130 = {
+  "identities": Array<ToolsCallResponseValue2130IdentitiesItem>;
 };
 
-export type ToolsCallResponseValue2116Identity = {
+export type ToolsCallResponseValue2131Identity = {
   "id": string;
   "target_id": string;
   "name": string;
@@ -14986,15 +15821,15 @@ export type ToolsCallResponseValue2116Identity = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2116 = {
-  "identity": ToolsCallResponseValue2116Identity;
+export type ToolsCallResponseValue2131 = {
+  "identity": ToolsCallResponseValue2131Identity;
 };
 
-export type ToolsCallResponseValue2117 = {
+export type ToolsCallResponseValue2132 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue2118AssessmentsItem = {
+export type ToolsCallResponseValue2133AssessmentsItem = {
   "id": string;
   "product": string;
   "status": string;
@@ -15004,12 +15839,12 @@ export type ToolsCallResponseValue2118AssessmentsItem = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue2118 = {
-  "assessments": Array<ToolsCallResponseValue2118AssessmentsItem>;
+export type ToolsCallResponseValue2133 = {
+  "assessments": Array<ToolsCallResponseValue2133AssessmentsItem>;
   "next_offset": number | null;
 };
 
-export type ToolsCallResponseValue21190Assessment = {
+export type ToolsCallResponseValue21340Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -15019,7 +15854,7 @@ export type ToolsCallResponseValue21190Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue21190StepsItem = {
+export type ToolsCallResponseValue21340StepsItem = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -15029,25 +15864,25 @@ export type ToolsCallResponseValue21190StepsItem = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue21190RetestsItem = {
+export type ToolsCallResponseValue21340RetestsItem = {
   "step_id": string;
   "outcome": string;
 };
 
-export type ToolsCallResponseValue21190Remaining = {
+export type ToolsCallResponseValue21340Remaining = {
   "steps": number;
   "requests": number;
   "credits": number;
 };
 
-export type ToolsCallResponseValue21190 = {
-  "assessment": ToolsCallResponseValue21190Assessment;
-  "steps": Array<ToolsCallResponseValue21190StepsItem>;
-  "retests": Array<ToolsCallResponseValue21190RetestsItem>;
-  "remaining": ToolsCallResponseValue21190Remaining;
+export type ToolsCallResponseValue21340 = {
+  "assessment": ToolsCallResponseValue21340Assessment;
+  "steps": Array<ToolsCallResponseValue21340StepsItem>;
+  "retests": Array<ToolsCallResponseValue21340RetestsItem>;
+  "remaining": ToolsCallResponseValue21340Remaining;
 };
 
-export type ToolsCallResponseValue21191Assessment = {
+export type ToolsCallResponseValue21341Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -15057,7 +15892,7 @@ export type ToolsCallResponseValue21191Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue21191InitialRental = {
+export type ToolsCallResponseValue21341InitialRental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -15076,18 +15911,18 @@ export type ToolsCallResponseValue21191InitialRental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue21191Initial = {
+export type ToolsCallResponseValue21341Initial = {
   "step_id": string;
-  "rental": ToolsCallResponseValue21191InitialRental;
+  "rental": ToolsCallResponseValue21341InitialRental;
   "source": string;
 };
 
-export type ToolsCallResponseValue21191 = {
-  "assessment": ToolsCallResponseValue21191Assessment;
-  "initial"?: ToolsCallResponseValue21191Initial;
+export type ToolsCallResponseValue21341 = {
+  "assessment": ToolsCallResponseValue21341Assessment;
+  "initial"?: ToolsCallResponseValue21341Initial;
 };
 
-export type ToolsCallResponseValue21192Rental = {
+export type ToolsCallResponseValue21342Rental = {
   "id": string;
   "api_key_id": string;
   "workload": string;
@@ -15106,13 +15941,13 @@ export type ToolsCallResponseValue21192Rental = {
   "refresh_pending"?: boolean;
 };
 
-export type ToolsCallResponseValue21192 = {
+export type ToolsCallResponseValue21342 = {
   "step_id": string;
-  "rental": ToolsCallResponseValue21192Rental;
+  "rental": ToolsCallResponseValue21342Rental;
   "source": string;
 };
 
-export type ToolsCallResponseValue2120Assessment = {
+export type ToolsCallResponseValue2135Assessment = {
   "id": string;
   "product": string;
   "status": string;
@@ -15122,7 +15957,7 @@ export type ToolsCallResponseValue2120Assessment = {
   "max_credits": number;
 };
 
-export type ToolsCallResponseValue2120StepsItem = {
+export type ToolsCallResponseValue2135StepsItem = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -15132,25 +15967,25 @@ export type ToolsCallResponseValue2120StepsItem = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue2120RetestsItem = {
+export type ToolsCallResponseValue2135RetestsItem = {
   "step_id": string;
   "outcome": string;
 };
 
-export type ToolsCallResponseValue2120Remaining = {
+export type ToolsCallResponseValue2135Remaining = {
   "steps": number;
   "requests": number;
   "credits": number;
 };
 
-export type ToolsCallResponseValue2120 = {
-  "assessment": ToolsCallResponseValue2120Assessment;
-  "steps": Array<ToolsCallResponseValue2120StepsItem>;
-  "retests": Array<ToolsCallResponseValue2120RetestsItem>;
-  "remaining": ToolsCallResponseValue2120Remaining;
+export type ToolsCallResponseValue2135 = {
+  "assessment": ToolsCallResponseValue2135Assessment;
+  "steps": Array<ToolsCallResponseValue2135StepsItem>;
+  "retests": Array<ToolsCallResponseValue2135RetestsItem>;
+  "remaining": ToolsCallResponseValue2135Remaining;
 };
 
-export type ToolsCallResponseValue2121 = {
+export type ToolsCallResponseValue2136 = {
   "id": string;
   "assessment_id": string;
   "rental_id": string;
@@ -15160,19 +15995,19 @@ export type ToolsCallResponseValue2121 = {
   "report"?: unknown;
 };
 
-export type ToolsCallResponseValue2122 = {
+export type ToolsCallResponseValue2137 = {
   "id": string;
   "findings": number;
   "tools": Array<string>;
 };
 
-export type ToolsCallResponseValue2123TemplatesItemDefinition0RequestProtection = {
+export type ToolsCallResponseValue2138TemplatesItemDefinition0RequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallResponseValue2123TemplatesItemDefinition0Request = {
+export type ToolsCallResponseValue2138TemplatesItemDefinition0Request = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -15181,18 +16016,18 @@ export type ToolsCallResponseValue2123TemplatesItemDefinition0Request = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallResponseValue2123TemplatesItemDefinition0RequestProtection;
+  "protection"?: ToolsCallResponseValue2138TemplatesItemDefinition0RequestProtection;
 };
 
-export type ToolsCallResponseValue2123TemplatesItemDefinition0 = {
+export type ToolsCallResponseValue2138TemplatesItemDefinition0 = {
   "kind": "review";
-  "request": ToolsCallResponseValue2123TemplatesItemDefinition0Request;
+  "request": ToolsCallResponseValue2138TemplatesItemDefinition0Request;
   "rate"?: number;
   "duration"?: number;
   "concurrency"?: number;
 };
 
-export type ToolsCallResponseValue2123TemplatesItemDefinition1 = {
+export type ToolsCallResponseValue2138TemplatesItemDefinition1 = {
   "kind": "website";
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load";
   "duration": number;
@@ -15202,26 +16037,26 @@ export type ToolsCallResponseValue2123TemplatesItemDefinition1 = {
   "include_browser": boolean;
 };
 
-export type ToolsCallResponseValue2123TemplatesItemDefinition2ParametersItem = {
+export type ToolsCallResponseValue2138TemplatesItemDefinition2ParametersItem = {
   "name": string;
   "in": "path" | "query" | "header" | "cookie";
   "required": boolean;
   "value": string;
 };
 
-export type ToolsCallResponseValue2123TemplatesItemDefinition2 = {
+export type ToolsCallResponseValue2138TemplatesItemDefinition2 = {
   "kind": "api_request";
   "method": string;
   "path": string;
   "base_url": string;
-  "parameters": Array<ToolsCallResponseValue2123TemplatesItemDefinition2ParametersItem>;
+  "parameters": Array<ToolsCallResponseValue2138TemplatesItemDefinition2ParametersItem>;
   "body"?: unknown;
   "content_type"?: string;
   "requires_auth": boolean;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue2123TemplatesItem = {
+export type ToolsCallResponseValue2138TemplatesItem = {
   "id": string;
   "slug": string;
   "name": string;
@@ -15229,21 +16064,21 @@ export type ToolsCallResponseValue2123TemplatesItem = {
   "category": string;
   "workloads": Array<"pentest" | "load_test">;
   "tags": Array<string>;
-  "definition": ToolsCallResponseValue2123TemplatesItemDefinition0 | ToolsCallResponseValue2123TemplatesItemDefinition1 | ToolsCallResponseValue2123TemplatesItemDefinition2;
+  "definition": ToolsCallResponseValue2138TemplatesItemDefinition0 | ToolsCallResponseValue2138TemplatesItemDefinition1 | ToolsCallResponseValue2138TemplatesItemDefinition2;
   "organization_id": string | null;
 };
 
-export type ToolsCallResponseValue2123 = {
-  "templates": Array<ToolsCallResponseValue2123TemplatesItem>;
+export type ToolsCallResponseValue2138 = {
+  "templates": Array<ToolsCallResponseValue2138TemplatesItem>;
 };
 
-export type ToolsCallResponseValue21240TemplatesItemDefinition0RequestProtection = {
+export type ToolsCallResponseValue21390TemplatesItemDefinition0RequestProtection = {
   "expected_environment": "sandbox" | "production";
   "max_age_seconds"?: number;
   "required_checks"?: Array<"action_rules" | "decoded_effects" | "isolation_forest" | "hidden_markov" | "external_state" | "threat_intelligence">;
 };
 
-export type ToolsCallResponseValue21240TemplatesItemDefinition0Request = {
+export type ToolsCallResponseValue21390TemplatesItemDefinition0Request = {
   "request_id"?: string;
   "network": "bank" | "evm" | "solana" | "bitcoin" | "agent" | "web";
   "action_type": "wallet_approval" | "wallet_signature" | "card_payment" | "bank_transfer" | "account_recovery" | "web_session" | "agent_action";
@@ -15252,18 +16087,18 @@ export type ToolsCallResponseValue21240TemplatesItemDefinition0Request = {
   "payload": Record<string, unknown>;
   "context"?: Record<string, unknown>;
   "user_ref_hash"?: string;
-  "protection"?: ToolsCallResponseValue21240TemplatesItemDefinition0RequestProtection;
+  "protection"?: ToolsCallResponseValue21390TemplatesItemDefinition0RequestProtection;
 };
 
-export type ToolsCallResponseValue21240TemplatesItemDefinition0 = {
+export type ToolsCallResponseValue21390TemplatesItemDefinition0 = {
   "kind": "review";
-  "request": ToolsCallResponseValue21240TemplatesItemDefinition0Request;
+  "request": ToolsCallResponseValue21390TemplatesItemDefinition0Request;
   "rate"?: number;
   "duration"?: number;
   "concurrency"?: number;
 };
 
-export type ToolsCallResponseValue21240TemplatesItemDefinition1 = {
+export type ToolsCallResponseValue21390TemplatesItemDefinition1 = {
   "kind": "website";
   "profile": "website_scan" | "http_audit" | "tcp_ports" | "http_load";
   "duration": number;
@@ -15273,87 +16108,87 @@ export type ToolsCallResponseValue21240TemplatesItemDefinition1 = {
   "include_browser": boolean;
 };
 
-export type ToolsCallResponseValue21240TemplatesItemDefinition2ParametersItem = {
+export type ToolsCallResponseValue21390TemplatesItemDefinition2ParametersItem = {
   "name": string;
   "in": "path" | "query" | "header" | "cookie";
   "required": boolean;
   "value": string;
 };
 
-export type ToolsCallResponseValue21240TemplatesItemDefinition2 = {
+export type ToolsCallResponseValue21390TemplatesItemDefinition2 = {
   "kind": "api_request";
   "method": string;
   "path": string;
   "base_url": string;
-  "parameters": Array<ToolsCallResponseValue21240TemplatesItemDefinition2ParametersItem>;
+  "parameters": Array<ToolsCallResponseValue21390TemplatesItemDefinition2ParametersItem>;
   "body"?: unknown;
   "content_type"?: string;
   "requires_auth": boolean;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue21240TemplatesItem = {
+export type ToolsCallResponseValue21390TemplatesItem = {
   "slug": string;
   "name": string;
   "description": string;
   "category": string;
   "workloads": Array<"pentest" | "load_test">;
   "tags": Array<string>;
-  "definition": ToolsCallResponseValue21240TemplatesItemDefinition0 | ToolsCallResponseValue21240TemplatesItemDefinition1 | ToolsCallResponseValue21240TemplatesItemDefinition2;
+  "definition": ToolsCallResponseValue21390TemplatesItemDefinition0 | ToolsCallResponseValue21390TemplatesItemDefinition1 | ToolsCallResponseValue21390TemplatesItemDefinition2;
 };
 
-export type ToolsCallResponseValue21240 = {
-  "templates": Array<ToolsCallResponseValue21240TemplatesItem>;
+export type ToolsCallResponseValue21390 = {
+  "templates": Array<ToolsCallResponseValue21390TemplatesItem>;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue21241 = {
+export type ToolsCallResponseValue21391 = {
   "imported": unknown;
   "warnings": Array<string>;
 };
 
-export type ToolsCallResponseValue2125 = {
+export type ToolsCallResponseValue2140 = {
   "removed": boolean;
 };
 
-export type ToolsCallResponseValue2126ChainsItemSimulation = {
+export type ToolsCallResponseValue2141ChainsItemSimulation = {
   "supported": boolean;
   "ready": boolean;
 };
 
-export type ToolsCallResponseValue2126ChainsItem = {
+export type ToolsCallResponseValue2141ChainsItem = {
   "key": string;
   "name": string;
   "family": string;
   "configured": boolean;
-  "simulation": ToolsCallResponseValue2126ChainsItemSimulation;
+  "simulation": ToolsCallResponseValue2141ChainsItemSimulation;
 };
 
-export type ToolsCallResponseValue2126 = {
-  "chains": Array<ToolsCallResponseValue2126ChainsItem>;
+export type ToolsCallResponseValue2141 = {
+  "chains": Array<ToolsCallResponseValue2141ChainsItem>;
 };
 
-export type ToolsCallResponseValue2127ProtocolsItemDeploymentsItem = {
+export type ToolsCallResponseValue2142ProtocolsItemDeploymentsItem = {
   "chain": string;
   "address": string;
   "label": string;
   "source": string;
 };
 
-export type ToolsCallResponseValue2127ProtocolsItem = {
+export type ToolsCallResponseValue2142ProtocolsItem = {
   "slug": string;
   "name": string;
   "category": string;
   "chains": Array<string>;
-  "deployments": Array<ToolsCallResponseValue2127ProtocolsItemDeploymentsItem>;
+  "deployments": Array<ToolsCallResponseValue2142ProtocolsItemDeploymentsItem>;
 };
 
-export type ToolsCallResponseValue2127 = {
-  "protocols": Array<ToolsCallResponseValue2127ProtocolsItem>;
+export type ToolsCallResponseValue2142 = {
+  "protocols": Array<ToolsCallResponseValue2142ProtocolsItem>;
   "unavailable": boolean;
 };
 
-export type ToolsCallResponseValue2128TargetsItem = {
+export type ToolsCallResponseValue2143TargetsItem = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15362,12 +16197,12 @@ export type ToolsCallResponseValue2128TargetsItem = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2128 = {
-  "targets": Array<ToolsCallResponseValue2128TargetsItem>;
+export type ToolsCallResponseValue2143 = {
+  "targets": Array<ToolsCallResponseValue2143TargetsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue2129Target = {
+export type ToolsCallResponseValue2144Target = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15376,12 +16211,12 @@ export type ToolsCallResponseValue2129Target = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2129 = {
-  "target": ToolsCallResponseValue2129Target;
+export type ToolsCallResponseValue2144 = {
+  "target": ToolsCallResponseValue2144Target;
   "reused": boolean;
 };
 
-export type ToolsCallResponseValue2130Target = {
+export type ToolsCallResponseValue2145Target = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15390,11 +16225,11 @@ export type ToolsCallResponseValue2130Target = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2130 = {
-  "target": ToolsCallResponseValue2130Target;
+export type ToolsCallResponseValue2145 = {
+  "target": ToolsCallResponseValue2145Target;
 };
 
-export type ToolsCallResponseValue2131RunTarget = {
+export type ToolsCallResponseValue2146RunTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15403,7 +16238,7 @@ export type ToolsCallResponseValue2131RunTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2131Run = {
+export type ToolsCallResponseValue2146Run = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15413,14 +16248,14 @@ export type ToolsCallResponseValue2131Run = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2131RunTarget;
+  "target"?: ToolsCallResponseValue2146RunTarget;
 };
 
-export type ToolsCallResponseValue2131 = {
-  "run": ToolsCallResponseValue2131Run;
+export type ToolsCallResponseValue2146 = {
+  "run": ToolsCallResponseValue2146Run;
 };
 
-export type ToolsCallResponseValue2132RunsItemTarget = {
+export type ToolsCallResponseValue2147RunsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15429,7 +16264,7 @@ export type ToolsCallResponseValue2132RunsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2132RunsItem = {
+export type ToolsCallResponseValue2147RunsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15439,15 +16274,15 @@ export type ToolsCallResponseValue2132RunsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2132RunsItemTarget;
+  "target"?: ToolsCallResponseValue2147RunsItemTarget;
 };
 
-export type ToolsCallResponseValue2132 = {
-  "runs": Array<ToolsCallResponseValue2132RunsItem>;
+export type ToolsCallResponseValue2147 = {
+  "runs": Array<ToolsCallResponseValue2147RunsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue2133RunTarget = {
+export type ToolsCallResponseValue2148RunTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15456,7 +16291,7 @@ export type ToolsCallResponseValue2133RunTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2133Run = {
+export type ToolsCallResponseValue2148Run = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15466,14 +16301,14 @@ export type ToolsCallResponseValue2133Run = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2133RunTarget;
+  "target"?: ToolsCallResponseValue2148RunTarget;
 };
 
-export type ToolsCallResponseValue2133 = {
-  "run": ToolsCallResponseValue2133Run;
+export type ToolsCallResponseValue2148 = {
+  "run": ToolsCallResponseValue2148Run;
 };
 
-export type ToolsCallResponseValue2134Job = {
+export type ToolsCallResponseValue2149Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -15482,24 +16317,24 @@ export type ToolsCallResponseValue2134Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue2134 = {
-  "job": ToolsCallResponseValue2134Job;
+export type ToolsCallResponseValue2149 = {
+  "job": ToolsCallResponseValue2149Job;
 };
 
-export type ToolsCallResponseValue2135ChunksItem = {
+export type ToolsCallResponseValue2150ChunksItem = {
   "id": string;
   "item_id": string;
   "part": number;
   "content": string;
 };
 
-export type ToolsCallResponseValue2135 = {
-  "chunks": Array<ToolsCallResponseValue2135ChunksItem>;
+export type ToolsCallResponseValue2150 = {
+  "chunks": Array<ToolsCallResponseValue2150ChunksItem>;
   "next": string | null;
   "revision": number;
 };
 
-export type ToolsCallResponseValue2136Job = {
+export type ToolsCallResponseValue2151Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -15508,11 +16343,11 @@ export type ToolsCallResponseValue2136Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue2136 = {
-  "job": ToolsCallResponseValue2136Job;
+export type ToolsCallResponseValue2151 = {
+  "job": ToolsCallResponseValue2151Job;
 };
 
-export type ToolsCallResponseValue2137Job = {
+export type ToolsCallResponseValue2152Job = {
   "id": string;
   "status": string;
   "collected": number;
@@ -15521,11 +16356,11 @@ export type ToolsCallResponseValue2137Job = {
   "revision"?: number;
 };
 
-export type ToolsCallResponseValue2137 = {
-  "job": ToolsCallResponseValue2137Job;
+export type ToolsCallResponseValue2152 = {
+  "job": ToolsCallResponseValue2152Job;
 };
 
-export type ToolsCallResponseValue2138SimulationTarget = {
+export type ToolsCallResponseValue2153SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15534,7 +16369,7 @@ export type ToolsCallResponseValue2138SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2138Simulation = {
+export type ToolsCallResponseValue2153Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15544,14 +16379,14 @@ export type ToolsCallResponseValue2138Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2138SimulationTarget;
+  "target"?: ToolsCallResponseValue2153SimulationTarget;
 };
 
-export type ToolsCallResponseValue2138 = {
-  "simulation": ToolsCallResponseValue2138Simulation;
+export type ToolsCallResponseValue2153 = {
+  "simulation": ToolsCallResponseValue2153Simulation;
 };
 
-export type ToolsCallResponseValue2139SimulationsItemTarget = {
+export type ToolsCallResponseValue2154SimulationsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15560,7 +16395,7 @@ export type ToolsCallResponseValue2139SimulationsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2139SimulationsItem = {
+export type ToolsCallResponseValue2154SimulationsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15570,15 +16405,15 @@ export type ToolsCallResponseValue2139SimulationsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2139SimulationsItemTarget;
+  "target"?: ToolsCallResponseValue2154SimulationsItemTarget;
 };
 
-export type ToolsCallResponseValue2139 = {
-  "simulations": Array<ToolsCallResponseValue2139SimulationsItem>;
+export type ToolsCallResponseValue2154 = {
+  "simulations": Array<ToolsCallResponseValue2154SimulationsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue2140SimulationTarget = {
+export type ToolsCallResponseValue2155SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15587,7 +16422,7 @@ export type ToolsCallResponseValue2140SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2140Simulation = {
+export type ToolsCallResponseValue2155Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15597,14 +16432,14 @@ export type ToolsCallResponseValue2140Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2140SimulationTarget;
+  "target"?: ToolsCallResponseValue2155SimulationTarget;
 };
 
-export type ToolsCallResponseValue2140 = {
-  "simulation": ToolsCallResponseValue2140Simulation;
+export type ToolsCallResponseValue2155 = {
+  "simulation": ToolsCallResponseValue2155Simulation;
 };
 
-export type ToolsCallResponseValue2141SimulationTarget = {
+export type ToolsCallResponseValue2156SimulationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15613,7 +16448,7 @@ export type ToolsCallResponseValue2141SimulationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2141Simulation = {
+export type ToolsCallResponseValue2156Simulation = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15623,14 +16458,14 @@ export type ToolsCallResponseValue2141Simulation = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2141SimulationTarget;
+  "target"?: ToolsCallResponseValue2156SimulationTarget;
 };
 
-export type ToolsCallResponseValue2141 = {
-  "simulation": ToolsCallResponseValue2141Simulation;
+export type ToolsCallResponseValue2156 = {
+  "simulation": ToolsCallResponseValue2156Simulation;
 };
 
-export type ToolsCallResponseValue2142VerificationTarget = {
+export type ToolsCallResponseValue2157VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15639,7 +16474,7 @@ export type ToolsCallResponseValue2142VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2142Verification = {
+export type ToolsCallResponseValue2157Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15649,14 +16484,14 @@ export type ToolsCallResponseValue2142Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2142VerificationTarget;
+  "target"?: ToolsCallResponseValue2157VerificationTarget;
 };
 
-export type ToolsCallResponseValue2142 = {
-  "verification": ToolsCallResponseValue2142Verification;
+export type ToolsCallResponseValue2157 = {
+  "verification": ToolsCallResponseValue2157Verification;
 };
 
-export type ToolsCallResponseValue2143VerificationsItemTarget = {
+export type ToolsCallResponseValue2158VerificationsItemTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15665,7 +16500,7 @@ export type ToolsCallResponseValue2143VerificationsItemTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2143VerificationsItem = {
+export type ToolsCallResponseValue2158VerificationsItem = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15675,15 +16510,15 @@ export type ToolsCallResponseValue2143VerificationsItem = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2143VerificationsItemTarget;
+  "target"?: ToolsCallResponseValue2158VerificationsItemTarget;
 };
 
-export type ToolsCallResponseValue2143 = {
-  "verifications": Array<ToolsCallResponseValue2143VerificationsItem>;
+export type ToolsCallResponseValue2158 = {
+  "verifications": Array<ToolsCallResponseValue2158VerificationsItem>;
   "total": number;
 };
 
-export type ToolsCallResponseValue2144VerificationTarget = {
+export type ToolsCallResponseValue2159VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15692,7 +16527,7 @@ export type ToolsCallResponseValue2144VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2144Verification = {
+export type ToolsCallResponseValue2159Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15702,14 +16537,14 @@ export type ToolsCallResponseValue2144Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2144VerificationTarget;
+  "target"?: ToolsCallResponseValue2159VerificationTarget;
 };
 
-export type ToolsCallResponseValue2144 = {
-  "verification": ToolsCallResponseValue2144Verification;
+export type ToolsCallResponseValue2159 = {
+  "verification": ToolsCallResponseValue2159Verification;
 };
 
-export type ToolsCallResponseValue2145VerificationTarget = {
+export type ToolsCallResponseValue2160VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15718,7 +16553,7 @@ export type ToolsCallResponseValue2145VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2145Verification = {
+export type ToolsCallResponseValue2160Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15728,14 +16563,14 @@ export type ToolsCallResponseValue2145Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2145VerificationTarget;
+  "target"?: ToolsCallResponseValue2160VerificationTarget;
 };
 
-export type ToolsCallResponseValue2145 = {
-  "verification": ToolsCallResponseValue2145Verification;
+export type ToolsCallResponseValue2160 = {
+  "verification": ToolsCallResponseValue2160Verification;
 };
 
-export type ToolsCallResponseValue2146VerificationTarget = {
+export type ToolsCallResponseValue2161VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15744,7 +16579,7 @@ export type ToolsCallResponseValue2146VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2146Verification = {
+export type ToolsCallResponseValue2161Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15754,14 +16589,14 @@ export type ToolsCallResponseValue2146Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2146VerificationTarget;
+  "target"?: ToolsCallResponseValue2161VerificationTarget;
 };
 
-export type ToolsCallResponseValue2146 = {
-  "verification": ToolsCallResponseValue2146Verification;
+export type ToolsCallResponseValue2161 = {
+  "verification": ToolsCallResponseValue2161Verification;
 };
 
-export type ToolsCallResponseValue2147VerificationTarget = {
+export type ToolsCallResponseValue2162VerificationTarget = {
   "id": string;
   "name": string;
   "chain": string;
@@ -15770,7 +16605,7 @@ export type ToolsCallResponseValue2147VerificationTarget = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2147Verification = {
+export type ToolsCallResponseValue2162Verification = {
   "id": string;
   "target_id": string;
   "status": string;
@@ -15780,14 +16615,14 @@ export type ToolsCallResponseValue2147Verification = {
   "name"?: string;
   "input"?: Record<string, unknown>;
   "report"?: Record<string, unknown> | null;
-  "target"?: ToolsCallResponseValue2147VerificationTarget;
+  "target"?: ToolsCallResponseValue2162VerificationTarget;
 };
 
-export type ToolsCallResponseValue2147 = {
-  "verification": ToolsCallResponseValue2147Verification;
+export type ToolsCallResponseValue2162 = {
+  "verification": ToolsCallResponseValue2162Verification;
 };
 
-export type ToolsCallResponseValue2148RowsItem = {
+export type ToolsCallResponseValue2163RowsItem = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -15802,7 +16637,7 @@ export type ToolsCallResponseValue2148RowsItem = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue2148EventsItem = {
+export type ToolsCallResponseValue2163EventsItem = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -15816,7 +16651,7 @@ export type ToolsCallResponseValue2148EventsItem = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2148RecentItem = {
+export type ToolsCallResponseValue2163RecentItem = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -15830,14 +16665,14 @@ export type ToolsCallResponseValue2148RecentItem = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2148Points = {
+export type ToolsCallResponseValue2163Points = {
   "total_points": number;
   "new_scan_count": number;
   "rescan_count": number;
   "last_awarded_at": string | null;
 };
 
-export type ToolsCallResponseValue2148Stats = {
+export type ToolsCallResponseValue2163Stats = {
   "total_resources": number;
   "safe_count": number;
   "review_count": number;
@@ -15845,33 +16680,33 @@ export type ToolsCallResponseValue2148Stats = {
   "published_count": number;
 };
 
-export type ToolsCallResponseValue2148Pagination = {
+export type ToolsCallResponseValue2163Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue2148EventsPagination = {
+export type ToolsCallResponseValue2163EventsPagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue2148 = {
-  "rows": Array<ToolsCallResponseValue2148RowsItem>;
-  "events": Array<ToolsCallResponseValue2148EventsItem>;
-  "recent": Array<ToolsCallResponseValue2148RecentItem>;
+export type ToolsCallResponseValue2163 = {
+  "rows": Array<ToolsCallResponseValue2163RowsItem>;
+  "events": Array<ToolsCallResponseValue2163EventsItem>;
+  "recent": Array<ToolsCallResponseValue2163RecentItem>;
   "runningCount": number;
-  "points": ToolsCallResponseValue2148Points;
-  "stats": ToolsCallResponseValue2148Stats;
-  "pagination": ToolsCallResponseValue2148Pagination;
-  "eventsPagination": ToolsCallResponseValue2148EventsPagination;
+  "points": ToolsCallResponseValue2163Points;
+  "stats": ToolsCallResponseValue2163Stats;
+  "pagination": ToolsCallResponseValue2163Pagination;
+  "eventsPagination": ToolsCallResponseValue2163EventsPagination;
   "syncError": string | null;
 };
 
-export type ToolsCallResponseValue2149Event = {
+export type ToolsCallResponseValue2164Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -15885,7 +16720,7 @@ export type ToolsCallResponseValue2149Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2149Resource = {
+export type ToolsCallResponseValue2164Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -15900,15 +16735,15 @@ export type ToolsCallResponseValue2149Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue2149 = {
+export type ToolsCallResponseValue2164 = {
   "action": string;
-  "event"?: ToolsCallResponseValue2149Event | null;
-  "resource"?: ToolsCallResponseValue2149Resource | null;
+  "event"?: ToolsCallResponseValue2164Event | null;
+  "resource"?: ToolsCallResponseValue2164Resource | null;
   "cooldown"?: boolean;
   "pointsAwarded"?: number;
 };
 
-export type ToolsCallResponseValue2150Event = {
+export type ToolsCallResponseValue2165Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -15922,12 +16757,12 @@ export type ToolsCallResponseValue2150Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2150 = {
+export type ToolsCallResponseValue2165 = {
   "accepted": true;
-  "event": ToolsCallResponseValue2150Event | null;
+  "event": ToolsCallResponseValue2165Event | null;
 };
 
-export type ToolsCallResponseValue2151Event = {
+export type ToolsCallResponseValue2166Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -15941,7 +16776,7 @@ export type ToolsCallResponseValue2151Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2151Resource = {
+export type ToolsCallResponseValue2166Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -15956,12 +16791,12 @@ export type ToolsCallResponseValue2151Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue2151 = {
-  "event": ToolsCallResponseValue2151Event;
-  "resource": ToolsCallResponseValue2151Resource | null;
+export type ToolsCallResponseValue2166 = {
+  "event": ToolsCallResponseValue2166Event;
+  "resource": ToolsCallResponseValue2166Resource | null;
 };
 
-export type ToolsCallResponseValue2152Event = {
+export type ToolsCallResponseValue2167Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -15975,7 +16810,7 @@ export type ToolsCallResponseValue2152Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2152Resource = {
+export type ToolsCallResponseValue2167Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -15990,12 +16825,12 @@ export type ToolsCallResponseValue2152Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue2152 = {
-  "event": ToolsCallResponseValue2152Event;
-  "resource": ToolsCallResponseValue2152Resource | null;
+export type ToolsCallResponseValue2167 = {
+  "event": ToolsCallResponseValue2167Event;
+  "resource": ToolsCallResponseValue2167Resource | null;
 };
 
-export type ToolsCallResponseValue2153Event = {
+export type ToolsCallResponseValue2168Event = {
   "id": string;
   "resource_id": string;
   "normalized_url": string;
@@ -16009,7 +16844,7 @@ export type ToolsCallResponseValue2153Event = {
   "progress"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2153Resource = {
+export type ToolsCallResponseValue2168Resource = {
   "resource_id": string;
   "normalized_url": string;
   "normalized_domain": string;
@@ -16024,49 +16859,49 @@ export type ToolsCallResponseValue2153Resource = {
   "cooldown_seconds": number;
 };
 
-export type ToolsCallResponseValue2153 = {
-  "event": ToolsCallResponseValue2153Event;
-  "resource": ToolsCallResponseValue2153Resource | null;
+export type ToolsCallResponseValue2168 = {
+  "event": ToolsCallResponseValue2168Event;
+  "resource": ToolsCallResponseValue2168Resource | null;
 };
 
-export type ToolsCallResponseValue21540 = {
+export type ToolsCallResponseValue21690 = {
   "report": Record<string, unknown>;
   "next": number | null;
   "batch"?: number;
 };
 
-export type ToolsCallResponseValue21541SummaryRequestsItem = {
+export type ToolsCallResponseValue21691SummaryRequestsItem = {
   "path": string;
   "method": string;
   "status": number | null;
   "duration_ms": number;
 };
 
-export type ToolsCallResponseValue21541Summary = {
-  "requests": Array<ToolsCallResponseValue21541SummaryRequestsItem>;
+export type ToolsCallResponseValue21691Summary = {
+  "requests": Array<ToolsCallResponseValue21691SummaryRequestsItem>;
   "findings": Array<Record<string, unknown>>;
   "coverage": Record<string, unknown>;
 };
 
-export type ToolsCallResponseValue21541 = {
-  "summary": ToolsCallResponseValue21541Summary;
+export type ToolsCallResponseValue21691 = {
+  "summary": ToolsCallResponseValue21691Summary;
   "batch": number;
 };
 
-export type ToolsCallResponseValue2155HistoryItem = {
+export type ToolsCallResponseValue2170HistoryItem = {
   "scan_id": string;
   "status": string | null;
   "captured_at": string;
 };
 
-export type ToolsCallResponseValue2155Pagination = {
+export type ToolsCallResponseValue2170Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue2155Scan = {
+export type ToolsCallResponseValue2170Scan = {
   "scan_id": string;
   "resource_id": string;
   "evidence_hash": string;
@@ -16082,7 +16917,7 @@ export type ToolsCallResponseValue2155Scan = {
   "onchain"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2155Verdict = {
+export type ToolsCallResponseValue2170Verdict = {
   "schema_version": string;
   "resource_id": string;
   "evidence_hash": string;
@@ -16091,38 +16926,38 @@ export type ToolsCallResponseValue2155Verdict = {
   "created_at": string;
 };
 
-export type ToolsCallResponseValue2155 = {
-  "history": Array<ToolsCallResponseValue2155HistoryItem>;
-  "pagination": ToolsCallResponseValue2155Pagination;
-  "scan": ToolsCallResponseValue2155Scan;
-  "verdict": ToolsCallResponseValue2155Verdict | null;
+export type ToolsCallResponseValue2170 = {
+  "history": Array<ToolsCallResponseValue2170HistoryItem>;
+  "pagination": ToolsCallResponseValue2170Pagination;
+  "scan": ToolsCallResponseValue2170Scan;
+  "verdict": ToolsCallResponseValue2170Verdict | null;
 };
 
-export type ToolsCallResponseValue2156HistoryItem = {
+export type ToolsCallResponseValue2171HistoryItem = {
   "scan_id": string;
   "status": string | null;
   "captured_at": string;
 };
 
-export type ToolsCallResponseValue2156Pagination = {
+export type ToolsCallResponseValue2171Pagination = {
   "offset": number;
   "limit": number;
   "total": number;
   "has_more": boolean;
 };
 
-export type ToolsCallResponseValue2156 = {
-  "history": Array<ToolsCallResponseValue2156HistoryItem>;
-  "pagination": ToolsCallResponseValue2156Pagination;
+export type ToolsCallResponseValue2171 = {
+  "history": Array<ToolsCallResponseValue2171HistoryItem>;
+  "pagination": ToolsCallResponseValue2171Pagination;
 };
 
-export type ToolsCallResponseValue2157 = {
+export type ToolsCallResponseValue2172 = {
   "report": Record<string, unknown>;
   "next": number | null;
   "batch"?: number;
 };
 
-export type ToolsCallResponseValue2158RunsItem = {
+export type ToolsCallResponseValue2173RunsItem = {
   "id": string;
   "scan_id": string;
   "check_key": string;
@@ -16137,35 +16972,35 @@ export type ToolsCallResponseValue2158RunsItem = {
   "attempts": number;
 };
 
-export type ToolsCallResponseValue2158 = {
-  "runs": Array<ToolsCallResponseValue2158RunsItem>;
+export type ToolsCallResponseValue2173 = {
+  "runs": Array<ToolsCallResponseValue2173RunsItem>;
 };
 
-export type ToolsCallResponseValue2159 = {
+export type ToolsCallResponseValue2174 = {
   "id": string;
 };
 
-export type ToolsCallResponseValue2160 = {
+export type ToolsCallResponseValue2175 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue21610WebsitesItem = {
+export type ToolsCallResponseValue21760WebsitesItem = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue21610 = {
-  "websites": Array<ToolsCallResponseValue21610WebsitesItem>;
+export type ToolsCallResponseValue21760 = {
+  "websites": Array<ToolsCallResponseValue21760WebsitesItem>;
 };
 
-export type ToolsCallResponseValue21611Website = {
+export type ToolsCallResponseValue21761Website = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue21611ResourcesItem = {
+export type ToolsCallResponseValue21761ResourcesItem = {
   "resource_id": string;
   "display": string;
   "latest_status": string;
@@ -16173,40 +17008,40 @@ export type ToolsCallResponseValue21611ResourcesItem = {
   "latest_scan_id": string | null;
 };
 
-export type ToolsCallResponseValue21611EvidenceItem = {
+export type ToolsCallResponseValue21761EvidenceItem = {
   "resource_id": string;
   "scan_id": string;
   "status": string;
   "is_safe": boolean | null;
 };
 
-export type ToolsCallResponseValue21611StatementsItem = {
+export type ToolsCallResponseValue21761StatementsItem = {
   "id": string;
   "subject_id": string;
   "kind": string;
 };
 
-export type ToolsCallResponseValue21611RelatedSitesItem = {
+export type ToolsCallResponseValue21761RelatedSitesItem = {
   "id": string;
   "domain"?: string;
   "name"?: string | null;
 };
 
-export type ToolsCallResponseValue21611 = {
-  "website": ToolsCallResponseValue21611Website;
-  "resources": Array<ToolsCallResponseValue21611ResourcesItem>;
+export type ToolsCallResponseValue21761 = {
+  "website": ToolsCallResponseValue21761Website;
+  "resources": Array<ToolsCallResponseValue21761ResourcesItem>;
   "resources_total": number;
-  "evidence": Array<ToolsCallResponseValue21611EvidenceItem>;
-  "statements": Array<ToolsCallResponseValue21611StatementsItem>;
-  "related_sites": Array<ToolsCallResponseValue21611RelatedSitesItem>;
+  "evidence": Array<ToolsCallResponseValue21761EvidenceItem>;
+  "statements": Array<ToolsCallResponseValue21761StatementsItem>;
+  "related_sites": Array<ToolsCallResponseValue21761RelatedSitesItem>;
   "next": string | null;
 };
 
-export type ToolsCallResponseValue2162 = {
+export type ToolsCallResponseValue2177 = {
   "ok": true;
 };
 
-export type ToolsCallResponseValue2163 = {
+export type ToolsCallResponseValue2178 = {
   "ok": true;
   "execution_id": string;
   "request_id": string;
@@ -16219,64 +17054,64 @@ export type ToolsCallResponseValue2163 = {
   "report"?: Record<string, unknown> | null;
 };
 
-export type ToolsCallResponseValue2164 = {
+export type ToolsCallResponseValue2179 = {
   "ok": true;
   "execution_id": string;
   "status": "submitted" | "failed" | "unknown";
   "settlement_status": "unverified";
 };
 
-export type ToolsCallResponseValue2165NetworksItem = {
+export type ToolsCallResponseValue2180NetworksItem = {
   "network": string;
   "decoded": Array<string>;
   "unsupported": Array<string>;
 };
 
-export type ToolsCallResponseValue2165BehaviorModels = {
+export type ToolsCallResponseValue2180BehaviorModels = {
   "configured": boolean;
   "profiles": Array<Record<string, unknown>>;
 };
 
-export type ToolsCallResponseValue2165Execution = {
+export type ToolsCallResponseValue2180Execution = {
   "required_checks": Array<string>;
   "max_age_seconds": number;
   "one_time_claim_required": true;
 };
 
-export type ToolsCallResponseValue2165 = {
+export type ToolsCallResponseValue2180 = {
   "ok": true;
   "schema": "proximus-security-capabilities-v1";
   "engine_version": string;
   "catalog_count": number;
-  "networks": Array<ToolsCallResponseValue2165NetworksItem>;
-  "behavior_models": ToolsCallResponseValue2165BehaviorModels;
-  "execution": ToolsCallResponseValue2165Execution;
+  "networks": Array<ToolsCallResponseValue2180NetworksItem>;
+  "behavior_models": ToolsCallResponseValue2180BehaviorModels;
+  "execution": ToolsCallResponseValue2180Execution;
   "limitations": Array<string>;
 };
 
-export type ToolsCallResponseValue2166RailsItemNetworksItem = {
+export type ToolsCallResponseValue2181RailsItemNetworksItem = {
   "chain": string;
   "available": boolean;
   "reason": string | null;
 };
 
-export type ToolsCallResponseValue2166RailsItem = {
+export type ToolsCallResponseValue2181RailsItem = {
   "rail": "near" | "solana" | "evm" | "bitcoin";
   "available": boolean;
   "chain": string | null;
   "reason": string | null;
   "assets": Array<string>;
-  "networks"?: Array<ToolsCallResponseValue2166RailsItemNetworksItem>;
+  "networks"?: Array<ToolsCallResponseValue2181RailsItemNetworksItem>;
 };
 
-export type ToolsCallResponseValue2166 = {
+export type ToolsCallResponseValue2181 = {
   "ok": true;
   "review_billing": "workspace_credits";
   "fee_collection": "explicit_transfer";
-  "rails": Array<ToolsCallResponseValue2166RailsItem>;
+  "rails": Array<ToolsCallResponseValue2181RailsItem>;
 };
 
-export type ToolsCallResponseValue2167 = {
+export type ToolsCallResponseValue2182 = {
   "ok": true;
   "quote_id": string;
   "review_request_id": string;
@@ -16295,7 +17130,7 @@ export type ToolsCallResponseValue2167 = {
   "collection_status": "unpaid" | "confirmed";
 };
 
-export type ToolsCallResponseValue2168Settlement = {
+export type ToolsCallResponseValue2183Settlement = {
   "status": "confirmed";
   "transaction_reference": string;
   "block_reference": string;
@@ -16307,83 +17142,83 @@ export type ToolsCallResponseValue2168Settlement = {
   "source": "configured_chain_rpc";
 };
 
-export type ToolsCallResponseValue2168 = {
+export type ToolsCallResponseValue2183 = {
   "ok": true;
   "quote_id": string;
   "replayed": boolean;
-  "settlement": ToolsCallResponseValue2168Settlement;
+  "settlement": ToolsCallResponseValue2183Settlement;
 };
 
-export type ToolsCallResponseValue2169PolicyActionsItem = {
+export type ToolsCallResponseValue2184PolicyActionsItem = {
   "model_id": string;
   "action": "observe" | "challenge" | "block";
 };
 
-export type ToolsCallResponseValue2169Policy = {
+export type ToolsCallResponseValue2184Policy = {
   "mode"?: "observe" | "enforce";
   "create_cases"?: boolean;
-  "actions"?: Array<ToolsCallResponseValue2169PolicyActionsItem>;
+  "actions"?: Array<ToolsCallResponseValue2184PolicyActionsItem>;
   "request_limit_per_minute"?: number;
   "authentication_failures_per_five_minutes"?: number;
   "probing_failures_per_five_minutes"?: number;
 };
 
-export type ToolsCallResponseValue2169Access = {
+export type ToolsCallResponseValue2184Access = {
   "period_id": string;
   "starts_at": string;
   "ends_at": string;
   "request_limit": number;
-  "plan": "trial" | "monthly" | "daily";
+  "plan": "trial" | "monthly" | "daily" | "subscription";
 };
 
-export type ToolsCallResponseValue2169CapabilitiesLimits = {
+export type ToolsCallResponseValue2184CapabilitiesLimits = {
   "events_per_batch": number;
   "body_bytes": number;
   "event_age_hours": number;
   "raw_log_retention_days": number;
 };
 
-export type ToolsCallResponseValue2169CapabilitiesBehaviorModels = {
+export type ToolsCallResponseValue2184CapabilitiesBehaviorModels = {
   "status": "not_evaluated";
   "active": Array<string>;
 };
 
-export type ToolsCallResponseValue2169CapabilitiesEnforcement = {
+export type ToolsCallResponseValue2184CapabilitiesEnforcement = {
   "owner": "application";
   "default_mode": "observe";
   "actions": Array<"observe" | "challenge" | "block">;
 };
 
-export type ToolsCallResponseValue2169Capabilities = {
+export type ToolsCallResponseValue2184Capabilities = {
   "version": string;
   "catalog_version": string;
   "detector_version": string;
   "model_ids": Array<string>;
-  "limits": ToolsCallResponseValue2169CapabilitiesLimits;
+  "limits": ToolsCallResponseValue2184CapabilitiesLimits;
   "inspection": Array<string>;
-  "behavior_models": ToolsCallResponseValue2169CapabilitiesBehaviorModels;
-  "enforcement": ToolsCallResponseValue2169CapabilitiesEnforcement;
+  "behavior_models": ToolsCallResponseValue2184CapabilitiesBehaviorModels;
+  "enforcement": ToolsCallResponseValue2184CapabilitiesEnforcement;
   "processing"?: string;
   "key_revocation_cache_seconds"?: number;
 };
 
-export type ToolsCallResponseValue2169 = {
+export type ToolsCallResponseValue2184 = {
   "ok": true;
   "integration_id": string;
   "environment": "sandbox" | "production";
   "revision": number;
-  "policy": ToolsCallResponseValue2169Policy;
-  "access": ToolsCallResponseValue2169Access | null;
-  "capabilities": ToolsCallResponseValue2169Capabilities;
+  "policy": ToolsCallResponseValue2184Policy;
+  "access": ToolsCallResponseValue2184Access | null;
+  "capabilities": ToolsCallResponseValue2184Capabilities;
 };
 
-export type ToolsCallResponseValue2170DetectionsItemEvidence = {
+export type ToolsCallResponseValue2185DetectionsItemEvidence = {
   "field"?: string;
   "signal"?: string;
   "count"?: number;
 };
 
-export type ToolsCallResponseValue2170DetectionsItemExplanation = {
+export type ToolsCallResponseValue2185DetectionsItemExplanation = {
   "title": string;
   "summary": string;
   "evidence": string;
@@ -16394,25 +17229,25 @@ export type ToolsCallResponseValue2170DetectionsItemExplanation = {
   "limitation": string;
 };
 
-export type ToolsCallResponseValue2170DetectionsItem = {
+export type ToolsCallResponseValue2185DetectionsItem = {
   "model_id": string;
   "detector_id": string;
   "detector_version": number;
   "severity": "medium" | "high" | "critical";
   "confidence": "medium" | "high";
-  "evidence": ToolsCallResponseValue2170DetectionsItemEvidence;
+  "evidence": ToolsCallResponseValue2185DetectionsItemEvidence;
   "stage": "attempt" | "reported_control" | "pattern";
-  "explanation": ToolsCallResponseValue2170DetectionsItemExplanation;
+  "explanation": ToolsCallResponseValue2185DetectionsItemExplanation;
 };
 
-export type ToolsCallResponseValue2170Coverage = {
+export type ToolsCallResponseValue2185Coverage = {
   "inspection": "complete" | "metadata_only" | "truncated" | "unsupported";
   "window_evaluated": boolean;
   "window_complete": boolean;
   "behavior_models": "not_evaluated";
 };
 
-export type ToolsCallResponseValue2170 = {
+export type ToolsCallResponseValue2185 = {
   "ok": true;
   "status": 200;
   "id": string;
@@ -16421,22 +17256,22 @@ export type ToolsCallResponseValue2170 = {
   "environment": "sandbox" | "production";
   "action": "observe" | "challenge" | "block";
   "mode": "observe" | "enforce";
-  "detections": Array<ToolsCallResponseValue2170DetectionsItem>;
+  "detections": Array<ToolsCallResponseValue2185DetectionsItem>;
   "catalog_version": string;
   "detector_version": string;
   "policy_revision": number;
   "received_at": string;
   "replayed": boolean;
-  "coverage": ToolsCallResponseValue2170Coverage;
+  "coverage": ToolsCallResponseValue2185Coverage;
 };
 
-export type ToolsCallResponseValue2171ReceiptsItem0DetectionsItemEvidence = {
+export type ToolsCallResponseValue2186ReceiptsItem0DetectionsItemEvidence = {
   "field"?: string;
   "signal"?: string;
   "count"?: number;
 };
 
-export type ToolsCallResponseValue2171ReceiptsItem0DetectionsItemExplanation = {
+export type ToolsCallResponseValue2186ReceiptsItem0DetectionsItemExplanation = {
   "title": string;
   "summary": string;
   "evidence": string;
@@ -16447,25 +17282,25 @@ export type ToolsCallResponseValue2171ReceiptsItem0DetectionsItemExplanation = {
   "limitation": string;
 };
 
-export type ToolsCallResponseValue2171ReceiptsItem0DetectionsItem = {
+export type ToolsCallResponseValue2186ReceiptsItem0DetectionsItem = {
   "model_id": string;
   "detector_id": string;
   "detector_version": number;
   "severity": "medium" | "high" | "critical";
   "confidence": "medium" | "high";
-  "evidence": ToolsCallResponseValue2171ReceiptsItem0DetectionsItemEvidence;
+  "evidence": ToolsCallResponseValue2186ReceiptsItem0DetectionsItemEvidence;
   "stage": "attempt" | "reported_control" | "pattern";
-  "explanation": ToolsCallResponseValue2171ReceiptsItem0DetectionsItemExplanation;
+  "explanation": ToolsCallResponseValue2186ReceiptsItem0DetectionsItemExplanation;
 };
 
-export type ToolsCallResponseValue2171ReceiptsItem0Coverage = {
+export type ToolsCallResponseValue2186ReceiptsItem0Coverage = {
   "inspection": "complete" | "metadata_only" | "truncated" | "unsupported";
   "window_evaluated": boolean;
   "window_complete": boolean;
   "behavior_models": "not_evaluated";
 };
 
-export type ToolsCallResponseValue2171ReceiptsItem0 = {
+export type ToolsCallResponseValue2186ReceiptsItem0 = {
   "ok": true;
   "status": 200;
   "id": string;
@@ -16474,28 +17309,28 @@ export type ToolsCallResponseValue2171ReceiptsItem0 = {
   "environment": "sandbox" | "production";
   "action": "observe" | "challenge" | "block";
   "mode": "observe" | "enforce";
-  "detections": Array<ToolsCallResponseValue2171ReceiptsItem0DetectionsItem>;
+  "detections": Array<ToolsCallResponseValue2186ReceiptsItem0DetectionsItem>;
   "catalog_version": string;
   "detector_version": string;
   "policy_revision": number;
   "received_at": string;
   "replayed": boolean;
-  "coverage": ToolsCallResponseValue2171ReceiptsItem0Coverage;
+  "coverage": ToolsCallResponseValue2186ReceiptsItem0Coverage;
 };
 
-export type ToolsCallResponseValue2171ReceiptsItem1 = {
+export type ToolsCallResponseValue2186ReceiptsItem1 = {
   "ok": false;
   "event_id": string;
   "status": number;
   "error": string;
 };
 
-export type ToolsCallResponseValue2171 = {
+export type ToolsCallResponseValue2186 = {
   "ok": boolean;
-  "receipts": Array<ToolsCallResponseValue2171ReceiptsItem0 | ToolsCallResponseValue2171ReceiptsItem1>;
+  "receipts": Array<ToolsCallResponseValue2186ReceiptsItem0 | ToolsCallResponseValue2186ReceiptsItem1>;
 };
 
-export type ToolsCallResponse = ToolsCallResponseValue00 | ToolsCallResponseValue01 | ToolsCallResponseValue02 | ToolsCallResponseValue03 | ToolsCallResponseValue04 | ToolsCallResponseValue05 | ToolsCallResponseValue06 | ToolsCallResponseValue07 | ToolsCallResponseValue08 | ToolsCallResponseValue09 | ToolsCallResponseValue010 | ToolsCallResponseValue011 | ToolsCallResponseValue012 | ToolsCallResponseValue013 | ToolsCallResponseValue014 | ToolsCallResponseValue015 | ToolsCallResponseValue016 | ToolsCallResponseValue017 | ToolsCallResponseValue018 | ToolsCallResponseValue019 | ToolsCallResponseValue020 | ToolsCallResponseValue021 | ToolsCallResponseValue022 | ToolsCallResponseValue023 | ToolsCallResponseValue024 | ToolsCallResponseValue025 | ToolsCallResponseValue026 | ToolsCallResponseValue027 | ToolsCallResponseValue028 | ToolsCallResponseValue029 | ToolsCallResponseValue030 | ToolsCallResponseValue031 | ToolsCallResponseValue032 | ToolsCallResponseValue033 | ToolsCallResponseValue034 | ToolsCallResponseValue035 | ToolsCallResponseValue036 | ToolsCallResponseValue037 | ToolsCallResponseValue038 | ToolsCallResponseValue039 | ToolsCallResponseValue040 | ToolsCallResponseValue041 | ToolsCallResponseValue042 | ToolsCallResponseValue043 | ToolsCallResponseValue044 | ToolsCallResponseValue045 | ToolsCallResponseValue046 | ToolsCallResponseValue047 | ToolsCallResponseValue048 | ToolsCallResponseValue049 | ToolsCallResponseValue050 | ToolsCallResponseValue051 | ToolsCallResponseValue052 | ToolsCallResponseValue053 | ToolsCallResponseValue054 | ToolsCallResponseValue055 | ToolsCallResponseValue056 | ToolsCallResponseValue057 | ToolsCallResponseValue058 | ToolsCallResponseValue059 | ToolsCallResponseValue060 | ToolsCallResponseValue061 | ToolsCallResponseValue062 | ToolsCallResponseValue063 | ToolsCallResponseValue064 | ToolsCallResponseValue065 | ToolsCallResponseValue066 | ToolsCallResponseValue067 | ToolsCallResponseValue068 | ToolsCallResponseValue069 | ToolsCallResponseValue070 | ToolsCallResponseValue071 | ToolsCallResponseValue072 | ToolsCallResponseValue073 | ToolsCallResponseValue074 | ToolsCallResponseValue075 | ToolsCallResponseValue076 | ToolsCallResponseValue077 | ToolsCallResponseValue078 | ToolsCallResponseValue079 | ToolsCallResponseValue080 | ToolsCallResponseValue081 | ToolsCallResponseValue082 | ToolsCallResponseValue083 | ToolsCallResponseValue084 | ToolsCallResponseValue085 | ToolsCallResponseValue086 | ToolsCallResponseValue087 | ToolsCallResponseValue088 | ToolsCallResponseValue0890 | ToolsCallResponseValue0891 | ToolsCallResponseValue0892 | ToolsCallResponseValue0893 | ToolsCallResponseValue090 | ToolsCallResponseValue091 | ToolsCallResponseValue092 | ToolsCallResponseValue093 | ToolsCallResponseValue094 | ToolsCallResponseValue095 | ToolsCallResponseValue096 | ToolsCallResponseValue097 | ToolsCallResponseValue098 | ToolsCallResponseValue099 | ToolsCallResponseValue0100 | ToolsCallResponseValue0101 | ToolsCallResponseValue0102 | ToolsCallResponseValue0103 | ToolsCallResponseValue0104 | ToolsCallResponseValue0105 | ToolsCallResponseValue0106 | ToolsCallResponseValue0107 | ToolsCallResponseValue0108 | ToolsCallResponseValue0109 | ToolsCallResponseValue0110 | ToolsCallResponseValue0111 | ToolsCallResponseValue0112 | ToolsCallResponseValue0113 | ToolsCallResponseValue0114 | ToolsCallResponseValue0115 | ToolsCallResponseValue0116 | ToolsCallResponseValue0117 | ToolsCallResponseValue0118 | ToolsCallResponseValue01190 | ToolsCallResponseValue01191 | ToolsCallResponseValue01192 | ToolsCallResponseValue0120 | ToolsCallResponseValue0121 | ToolsCallResponseValue0122 | ToolsCallResponseValue0123 | ToolsCallResponseValue01240 | ToolsCallResponseValue01241 | ToolsCallResponseValue0125 | ToolsCallResponseValue0126 | ToolsCallResponseValue0127 | ToolsCallResponseValue0128 | ToolsCallResponseValue0129 | ToolsCallResponseValue0130 | ToolsCallResponseValue0131 | ToolsCallResponseValue0132 | ToolsCallResponseValue0133 | ToolsCallResponseValue0134 | ToolsCallResponseValue0135 | ToolsCallResponseValue0136 | ToolsCallResponseValue0137 | ToolsCallResponseValue0138 | ToolsCallResponseValue0139 | ToolsCallResponseValue0140 | ToolsCallResponseValue0141 | ToolsCallResponseValue0142 | ToolsCallResponseValue0143 | ToolsCallResponseValue0144 | ToolsCallResponseValue0145 | ToolsCallResponseValue0146 | ToolsCallResponseValue0147 | ToolsCallResponseValue0148 | ToolsCallResponseValue0149 | ToolsCallResponseValue0150 | ToolsCallResponseValue0151 | ToolsCallResponseValue0152 | ToolsCallResponseValue0153 | ToolsCallResponseValue01540 | null | ToolsCallResponseValue01541 | ToolsCallResponseValue0155 | ToolsCallResponseValue0156 | ToolsCallResponseValue0157 | ToolsCallResponseValue0158 | ToolsCallResponseValue0159 | ToolsCallResponseValue0160 | ToolsCallResponseValue01610 | ToolsCallResponseValue01611 | ToolsCallResponseValue0162 | ToolsCallResponseValue0163 | ToolsCallResponseValue0164 | ToolsCallResponseValue0165 | ToolsCallResponseValue0166 | ToolsCallResponseValue0167 | ToolsCallResponseValue0168 | ToolsCallResponseValue0169 | ToolsCallResponseValue0170 | ToolsCallResponseValue0171 | ToolsCallResponseValue10 | ToolsCallResponseValue11 | ToolsCallResponseValue12 | ToolsCallResponseValue13 | ToolsCallResponseValue14 | ToolsCallResponseValue15 | ToolsCallResponseValue16 | ToolsCallResponseValue17 | ToolsCallResponseValue18 | ToolsCallResponseValue19 | ToolsCallResponseValue110 | ToolsCallResponseValue111 | ToolsCallResponseValue112 | ToolsCallResponseValue113 | ToolsCallResponseValue114 | ToolsCallResponseValue115 | ToolsCallResponseValue116 | ToolsCallResponseValue117 | ToolsCallResponseValue118 | ToolsCallResponseValue119 | ToolsCallResponseValue120 | ToolsCallResponseValue121 | ToolsCallResponseValue122 | ToolsCallResponseValue123 | ToolsCallResponseValue124 | ToolsCallResponseValue125 | ToolsCallResponseValue126 | ToolsCallResponseValue127 | ToolsCallResponseValue128 | ToolsCallResponseValue129 | ToolsCallResponseValue130 | ToolsCallResponseValue131 | ToolsCallResponseValue132 | ToolsCallResponseValue133 | ToolsCallResponseValue134 | ToolsCallResponseValue135 | ToolsCallResponseValue136 | ToolsCallResponseValue137 | ToolsCallResponseValue138 | ToolsCallResponseValue139 | ToolsCallResponseValue140 | ToolsCallResponseValue141 | ToolsCallResponseValue142 | ToolsCallResponseValue143 | ToolsCallResponseValue144 | ToolsCallResponseValue145 | ToolsCallResponseValue146 | ToolsCallResponseValue147 | ToolsCallResponseValue148 | ToolsCallResponseValue149 | ToolsCallResponseValue150 | ToolsCallResponseValue151 | ToolsCallResponseValue152 | ToolsCallResponseValue153 | ToolsCallResponseValue154 | ToolsCallResponseValue155 | ToolsCallResponseValue156 | ToolsCallResponseValue157 | ToolsCallResponseValue158 | ToolsCallResponseValue159 | ToolsCallResponseValue160 | ToolsCallResponseValue161 | ToolsCallResponseValue162 | ToolsCallResponseValue163 | ToolsCallResponseValue164 | ToolsCallResponseValue165 | ToolsCallResponseValue166 | ToolsCallResponseValue167 | ToolsCallResponseValue168 | ToolsCallResponseValue169 | ToolsCallResponseValue170 | ToolsCallResponseValue171 | ToolsCallResponseValue172 | ToolsCallResponseValue173 | ToolsCallResponseValue174 | ToolsCallResponseValue175 | ToolsCallResponseValue176 | ToolsCallResponseValue177 | ToolsCallResponseValue178 | ToolsCallResponseValue179 | ToolsCallResponseValue180 | ToolsCallResponseValue181 | ToolsCallResponseValue182 | ToolsCallResponseValue183 | ToolsCallResponseValue184 | ToolsCallResponseValue185 | ToolsCallResponseValue186 | ToolsCallResponseValue187 | ToolsCallResponseValue188 | ToolsCallResponseValue1890 | ToolsCallResponseValue1891 | ToolsCallResponseValue1892 | ToolsCallResponseValue1893 | ToolsCallResponseValue190 | ToolsCallResponseValue191 | ToolsCallResponseValue192 | ToolsCallResponseValue193 | ToolsCallResponseValue194 | ToolsCallResponseValue195 | ToolsCallResponseValue196 | ToolsCallResponseValue197 | ToolsCallResponseValue198 | ToolsCallResponseValue199 | ToolsCallResponseValue1100 | ToolsCallResponseValue1101 | ToolsCallResponseValue1102 | ToolsCallResponseValue1103 | ToolsCallResponseValue1104 | ToolsCallResponseValue1105 | ToolsCallResponseValue1106 | ToolsCallResponseValue1107 | ToolsCallResponseValue1108 | ToolsCallResponseValue1109 | ToolsCallResponseValue1110 | ToolsCallResponseValue1111 | ToolsCallResponseValue1112 | ToolsCallResponseValue1113 | ToolsCallResponseValue1114 | ToolsCallResponseValue1115 | ToolsCallResponseValue1116 | ToolsCallResponseValue1117 | ToolsCallResponseValue1118 | ToolsCallResponseValue11190 | ToolsCallResponseValue11191 | ToolsCallResponseValue11192 | ToolsCallResponseValue1120 | ToolsCallResponseValue1121 | ToolsCallResponseValue1122 | ToolsCallResponseValue1123 | ToolsCallResponseValue11240 | ToolsCallResponseValue11241 | ToolsCallResponseValue1125 | ToolsCallResponseValue1126 | ToolsCallResponseValue1127 | ToolsCallResponseValue1128 | ToolsCallResponseValue1129 | ToolsCallResponseValue1130 | ToolsCallResponseValue1131 | ToolsCallResponseValue1132 | ToolsCallResponseValue1133 | ToolsCallResponseValue1134 | ToolsCallResponseValue1135 | ToolsCallResponseValue1136 | ToolsCallResponseValue1137 | ToolsCallResponseValue1138 | ToolsCallResponseValue1139 | ToolsCallResponseValue1140 | ToolsCallResponseValue1141 | ToolsCallResponseValue1142 | ToolsCallResponseValue1143 | ToolsCallResponseValue1144 | ToolsCallResponseValue1145 | ToolsCallResponseValue1146 | ToolsCallResponseValue1147 | ToolsCallResponseValue1148 | ToolsCallResponseValue1149 | ToolsCallResponseValue1150 | ToolsCallResponseValue1151 | ToolsCallResponseValue1152 | ToolsCallResponseValue1153 | ToolsCallResponseValue11540 | null | ToolsCallResponseValue11541 | ToolsCallResponseValue1155 | ToolsCallResponseValue1156 | ToolsCallResponseValue1157 | ToolsCallResponseValue1158 | ToolsCallResponseValue1159 | ToolsCallResponseValue1160 | ToolsCallResponseValue11610 | ToolsCallResponseValue11611 | ToolsCallResponseValue1162 | ToolsCallResponseValue1163 | ToolsCallResponseValue1164 | ToolsCallResponseValue1165 | ToolsCallResponseValue1166 | ToolsCallResponseValue1167 | ToolsCallResponseValue1168 | ToolsCallResponseValue1169 | ToolsCallResponseValue1170 | ToolsCallResponseValue1171 | ToolsCallResponseValue20 | ToolsCallResponseValue21 | ToolsCallResponseValue22 | ToolsCallResponseValue23 | ToolsCallResponseValue24 | ToolsCallResponseValue25 | ToolsCallResponseValue26 | ToolsCallResponseValue27 | ToolsCallResponseValue28 | ToolsCallResponseValue29 | ToolsCallResponseValue210 | ToolsCallResponseValue211 | ToolsCallResponseValue212 | ToolsCallResponseValue213 | ToolsCallResponseValue214 | ToolsCallResponseValue215 | ToolsCallResponseValue216 | ToolsCallResponseValue217 | ToolsCallResponseValue218 | ToolsCallResponseValue219 | ToolsCallResponseValue220 | ToolsCallResponseValue221 | ToolsCallResponseValue222 | ToolsCallResponseValue223 | ToolsCallResponseValue224 | ToolsCallResponseValue225 | ToolsCallResponseValue226 | ToolsCallResponseValue227 | ToolsCallResponseValue228 | ToolsCallResponseValue229 | ToolsCallResponseValue230 | ToolsCallResponseValue231 | ToolsCallResponseValue232 | ToolsCallResponseValue233 | ToolsCallResponseValue234 | ToolsCallResponseValue235 | ToolsCallResponseValue236 | ToolsCallResponseValue237 | ToolsCallResponseValue238 | ToolsCallResponseValue239 | ToolsCallResponseValue240 | ToolsCallResponseValue241 | ToolsCallResponseValue242 | ToolsCallResponseValue243 | ToolsCallResponseValue244 | ToolsCallResponseValue245 | ToolsCallResponseValue246 | ToolsCallResponseValue247 | ToolsCallResponseValue248 | ToolsCallResponseValue249 | ToolsCallResponseValue250 | ToolsCallResponseValue251 | ToolsCallResponseValue252 | ToolsCallResponseValue253 | ToolsCallResponseValue254 | ToolsCallResponseValue255 | ToolsCallResponseValue256 | ToolsCallResponseValue257 | ToolsCallResponseValue258 | ToolsCallResponseValue259 | ToolsCallResponseValue260 | ToolsCallResponseValue261 | ToolsCallResponseValue262 | ToolsCallResponseValue263 | ToolsCallResponseValue264 | ToolsCallResponseValue265 | ToolsCallResponseValue266 | ToolsCallResponseValue267 | ToolsCallResponseValue268 | ToolsCallResponseValue269 | ToolsCallResponseValue270 | ToolsCallResponseValue271 | ToolsCallResponseValue272 | ToolsCallResponseValue273 | ToolsCallResponseValue274 | ToolsCallResponseValue275 | ToolsCallResponseValue276 | ToolsCallResponseValue277 | ToolsCallResponseValue278 | ToolsCallResponseValue279 | ToolsCallResponseValue280 | ToolsCallResponseValue281 | ToolsCallResponseValue282 | ToolsCallResponseValue283 | ToolsCallResponseValue284 | ToolsCallResponseValue285 | ToolsCallResponseValue286 | ToolsCallResponseValue287 | ToolsCallResponseValue288 | ToolsCallResponseValue2890 | ToolsCallResponseValue2891 | ToolsCallResponseValue2892 | ToolsCallResponseValue2893 | ToolsCallResponseValue290 | ToolsCallResponseValue291 | ToolsCallResponseValue292 | ToolsCallResponseValue293 | ToolsCallResponseValue294 | ToolsCallResponseValue295 | ToolsCallResponseValue296 | ToolsCallResponseValue297 | ToolsCallResponseValue298 | ToolsCallResponseValue299 | ToolsCallResponseValue2100 | ToolsCallResponseValue2101 | ToolsCallResponseValue2102 | ToolsCallResponseValue2103 | ToolsCallResponseValue2104 | ToolsCallResponseValue2105 | ToolsCallResponseValue2106 | ToolsCallResponseValue2107 | ToolsCallResponseValue2108 | ToolsCallResponseValue2109 | ToolsCallResponseValue2110 | ToolsCallResponseValue2111 | ToolsCallResponseValue2112 | ToolsCallResponseValue2113 | ToolsCallResponseValue2114 | ToolsCallResponseValue2115 | ToolsCallResponseValue2116 | ToolsCallResponseValue2117 | ToolsCallResponseValue2118 | ToolsCallResponseValue21190 | ToolsCallResponseValue21191 | ToolsCallResponseValue21192 | ToolsCallResponseValue2120 | ToolsCallResponseValue2121 | ToolsCallResponseValue2122 | ToolsCallResponseValue2123 | ToolsCallResponseValue21240 | ToolsCallResponseValue21241 | ToolsCallResponseValue2125 | ToolsCallResponseValue2126 | ToolsCallResponseValue2127 | ToolsCallResponseValue2128 | ToolsCallResponseValue2129 | ToolsCallResponseValue2130 | ToolsCallResponseValue2131 | ToolsCallResponseValue2132 | ToolsCallResponseValue2133 | ToolsCallResponseValue2134 | ToolsCallResponseValue2135 | ToolsCallResponseValue2136 | ToolsCallResponseValue2137 | ToolsCallResponseValue2138 | ToolsCallResponseValue2139 | ToolsCallResponseValue2140 | ToolsCallResponseValue2141 | ToolsCallResponseValue2142 | ToolsCallResponseValue2143 | ToolsCallResponseValue2144 | ToolsCallResponseValue2145 | ToolsCallResponseValue2146 | ToolsCallResponseValue2147 | ToolsCallResponseValue2148 | ToolsCallResponseValue2149 | ToolsCallResponseValue2150 | ToolsCallResponseValue2151 | ToolsCallResponseValue2152 | ToolsCallResponseValue2153 | ToolsCallResponseValue21540 | null | ToolsCallResponseValue21541 | ToolsCallResponseValue2155 | ToolsCallResponseValue2156 | ToolsCallResponseValue2157 | ToolsCallResponseValue2158 | ToolsCallResponseValue2159 | ToolsCallResponseValue2160 | ToolsCallResponseValue21610 | ToolsCallResponseValue21611 | ToolsCallResponseValue2162 | ToolsCallResponseValue2163 | ToolsCallResponseValue2164 | ToolsCallResponseValue2165 | ToolsCallResponseValue2166 | ToolsCallResponseValue2167 | ToolsCallResponseValue2168 | ToolsCallResponseValue2169 | ToolsCallResponseValue2170 | ToolsCallResponseValue2171;
+export type ToolsCallResponse = ToolsCallResponseValue00 | ToolsCallResponseValue01 | ToolsCallResponseValue02 | ToolsCallResponseValue03 | ToolsCallResponseValue04 | ToolsCallResponseValue05 | ToolsCallResponseValue06 | ToolsCallResponseValue07 | ToolsCallResponseValue08 | ToolsCallResponseValue09 | ToolsCallResponseValue010 | ToolsCallResponseValue011 | ToolsCallResponseValue012 | ToolsCallResponseValue013 | ToolsCallResponseValue014 | ToolsCallResponseValue015 | ToolsCallResponseValue016 | ToolsCallResponseValue017 | ToolsCallResponseValue018 | ToolsCallResponseValue019 | ToolsCallResponseValue020 | ToolsCallResponseValue021 | ToolsCallResponseValue022 | ToolsCallResponseValue023 | ToolsCallResponseValue024 | ToolsCallResponseValue025 | ToolsCallResponseValue026 | ToolsCallResponseValue027 | ToolsCallResponseValue028 | ToolsCallResponseValue029 | ToolsCallResponseValue030 | ToolsCallResponseValue031 | ToolsCallResponseValue032 | ToolsCallResponseValue033 | ToolsCallResponseValue034 | ToolsCallResponseValue035 | ToolsCallResponseValue036 | ToolsCallResponseValue037 | ToolsCallResponseValue038 | ToolsCallResponseValue039 | ToolsCallResponseValue040 | ToolsCallResponseValue041 | ToolsCallResponseValue042 | ToolsCallResponseValue043 | ToolsCallResponseValue044 | ToolsCallResponseValue045 | ToolsCallResponseValue046 | ToolsCallResponseValue047 | ToolsCallResponseValue048 | ToolsCallResponseValue049 | ToolsCallResponseValue050 | ToolsCallResponseValue051 | ToolsCallResponseValue052 | ToolsCallResponseValue053 | ToolsCallResponseValue054 | ToolsCallResponseValue055 | ToolsCallResponseValue056 | ToolsCallResponseValue057 | ToolsCallResponseValue058 | ToolsCallResponseValue059 | ToolsCallResponseValue060 | ToolsCallResponseValue061 | ToolsCallResponseValue062 | ToolsCallResponseValue063 | ToolsCallResponseValue064 | ToolsCallResponseValue065 | ToolsCallResponseValue066 | ToolsCallResponseValue067 | ToolsCallResponseValue068 | ToolsCallResponseValue069 | ToolsCallResponseValue070 | ToolsCallResponseValue071 | ToolsCallResponseValue072 | ToolsCallResponseValue073 | ToolsCallResponseValue074 | ToolsCallResponseValue075 | ToolsCallResponseValue076 | ToolsCallResponseValue077 | ToolsCallResponseValue078 | ToolsCallResponseValue079 | ToolsCallResponseValue080 | ToolsCallResponseValue081 | ToolsCallResponseValue082 | ToolsCallResponseValue083 | ToolsCallResponseValue084 | ToolsCallResponseValue085 | ToolsCallResponseValue086 | ToolsCallResponseValue087 | ToolsCallResponseValue088 | ToolsCallResponseValue089 | ToolsCallResponseValue090 | ToolsCallResponseValue091 | ToolsCallResponseValue092 | ToolsCallResponseValue093 | ToolsCallResponseValue094 | ToolsCallResponseValue095 | ToolsCallResponseValue096 | ToolsCallResponseValue097 | ToolsCallResponseValue098 | ToolsCallResponseValue099 | ToolsCallResponseValue0100 | ToolsCallResponseValue0101 | ToolsCallResponseValue0102 | ToolsCallResponseValue0103 | ToolsCallResponseValue01040 | ToolsCallResponseValue01041 | ToolsCallResponseValue01042 | ToolsCallResponseValue01043 | ToolsCallResponseValue0105 | ToolsCallResponseValue0106 | ToolsCallResponseValue0107 | ToolsCallResponseValue0108 | ToolsCallResponseValue0109 | ToolsCallResponseValue0110 | ToolsCallResponseValue0111 | ToolsCallResponseValue0112 | ToolsCallResponseValue0113 | ToolsCallResponseValue0114 | ToolsCallResponseValue0115 | ToolsCallResponseValue0116 | ToolsCallResponseValue0117 | ToolsCallResponseValue0118 | ToolsCallResponseValue0119 | ToolsCallResponseValue0120 | ToolsCallResponseValue0121 | ToolsCallResponseValue0122 | ToolsCallResponseValue0123 | ToolsCallResponseValue0124 | ToolsCallResponseValue0125 | ToolsCallResponseValue0126 | ToolsCallResponseValue0127 | ToolsCallResponseValue0128 | ToolsCallResponseValue0129 | ToolsCallResponseValue0130 | ToolsCallResponseValue0131 | ToolsCallResponseValue0132 | ToolsCallResponseValue0133 | ToolsCallResponseValue01340 | ToolsCallResponseValue01341 | ToolsCallResponseValue01342 | ToolsCallResponseValue0135 | ToolsCallResponseValue0136 | ToolsCallResponseValue0137 | ToolsCallResponseValue0138 | ToolsCallResponseValue01390 | ToolsCallResponseValue01391 | ToolsCallResponseValue0140 | ToolsCallResponseValue0141 | ToolsCallResponseValue0142 | ToolsCallResponseValue0143 | ToolsCallResponseValue0144 | ToolsCallResponseValue0145 | ToolsCallResponseValue0146 | ToolsCallResponseValue0147 | ToolsCallResponseValue0148 | ToolsCallResponseValue0149 | ToolsCallResponseValue0150 | ToolsCallResponseValue0151 | ToolsCallResponseValue0152 | ToolsCallResponseValue0153 | ToolsCallResponseValue0154 | ToolsCallResponseValue0155 | ToolsCallResponseValue0156 | ToolsCallResponseValue0157 | ToolsCallResponseValue0158 | ToolsCallResponseValue0159 | ToolsCallResponseValue0160 | ToolsCallResponseValue0161 | ToolsCallResponseValue0162 | ToolsCallResponseValue0163 | ToolsCallResponseValue0164 | ToolsCallResponseValue0165 | ToolsCallResponseValue0166 | ToolsCallResponseValue0167 | ToolsCallResponseValue0168 | ToolsCallResponseValue01690 | null | ToolsCallResponseValue01691 | ToolsCallResponseValue0170 | ToolsCallResponseValue0171 | ToolsCallResponseValue0172 | ToolsCallResponseValue0173 | ToolsCallResponseValue0174 | ToolsCallResponseValue0175 | ToolsCallResponseValue01760 | ToolsCallResponseValue01761 | ToolsCallResponseValue0177 | ToolsCallResponseValue0178 | ToolsCallResponseValue0179 | ToolsCallResponseValue0180 | ToolsCallResponseValue0181 | ToolsCallResponseValue0182 | ToolsCallResponseValue0183 | ToolsCallResponseValue0184 | ToolsCallResponseValue0185 | ToolsCallResponseValue0186 | ToolsCallResponseValue10 | ToolsCallResponseValue11 | ToolsCallResponseValue12 | ToolsCallResponseValue13 | ToolsCallResponseValue14 | ToolsCallResponseValue15 | ToolsCallResponseValue16 | ToolsCallResponseValue17 | ToolsCallResponseValue18 | ToolsCallResponseValue19 | ToolsCallResponseValue110 | ToolsCallResponseValue111 | ToolsCallResponseValue112 | ToolsCallResponseValue113 | ToolsCallResponseValue114 | ToolsCallResponseValue115 | ToolsCallResponseValue116 | ToolsCallResponseValue117 | ToolsCallResponseValue118 | ToolsCallResponseValue119 | ToolsCallResponseValue120 | ToolsCallResponseValue121 | ToolsCallResponseValue122 | ToolsCallResponseValue123 | ToolsCallResponseValue124 | ToolsCallResponseValue125 | ToolsCallResponseValue126 | ToolsCallResponseValue127 | ToolsCallResponseValue128 | ToolsCallResponseValue129 | ToolsCallResponseValue130 | ToolsCallResponseValue131 | ToolsCallResponseValue132 | ToolsCallResponseValue133 | ToolsCallResponseValue134 | ToolsCallResponseValue135 | ToolsCallResponseValue136 | ToolsCallResponseValue137 | ToolsCallResponseValue138 | ToolsCallResponseValue139 | ToolsCallResponseValue140 | ToolsCallResponseValue141 | ToolsCallResponseValue142 | ToolsCallResponseValue143 | ToolsCallResponseValue144 | ToolsCallResponseValue145 | ToolsCallResponseValue146 | ToolsCallResponseValue147 | ToolsCallResponseValue148 | ToolsCallResponseValue149 | ToolsCallResponseValue150 | ToolsCallResponseValue151 | ToolsCallResponseValue152 | ToolsCallResponseValue153 | ToolsCallResponseValue154 | ToolsCallResponseValue155 | ToolsCallResponseValue156 | ToolsCallResponseValue157 | ToolsCallResponseValue158 | ToolsCallResponseValue159 | ToolsCallResponseValue160 | ToolsCallResponseValue161 | ToolsCallResponseValue162 | ToolsCallResponseValue163 | ToolsCallResponseValue164 | ToolsCallResponseValue165 | ToolsCallResponseValue166 | ToolsCallResponseValue167 | ToolsCallResponseValue168 | ToolsCallResponseValue169 | ToolsCallResponseValue170 | ToolsCallResponseValue171 | ToolsCallResponseValue172 | ToolsCallResponseValue173 | ToolsCallResponseValue174 | ToolsCallResponseValue175 | ToolsCallResponseValue176 | ToolsCallResponseValue177 | ToolsCallResponseValue178 | ToolsCallResponseValue179 | ToolsCallResponseValue180 | ToolsCallResponseValue181 | ToolsCallResponseValue182 | ToolsCallResponseValue183 | ToolsCallResponseValue184 | ToolsCallResponseValue185 | ToolsCallResponseValue186 | ToolsCallResponseValue187 | ToolsCallResponseValue188 | ToolsCallResponseValue189 | ToolsCallResponseValue190 | ToolsCallResponseValue191 | ToolsCallResponseValue192 | ToolsCallResponseValue193 | ToolsCallResponseValue194 | ToolsCallResponseValue195 | ToolsCallResponseValue196 | ToolsCallResponseValue197 | ToolsCallResponseValue198 | ToolsCallResponseValue199 | ToolsCallResponseValue1100 | ToolsCallResponseValue1101 | ToolsCallResponseValue1102 | ToolsCallResponseValue1103 | ToolsCallResponseValue11040 | ToolsCallResponseValue11041 | ToolsCallResponseValue11042 | ToolsCallResponseValue11043 | ToolsCallResponseValue1105 | ToolsCallResponseValue1106 | ToolsCallResponseValue1107 | ToolsCallResponseValue1108 | ToolsCallResponseValue1109 | ToolsCallResponseValue1110 | ToolsCallResponseValue1111 | ToolsCallResponseValue1112 | ToolsCallResponseValue1113 | ToolsCallResponseValue1114 | ToolsCallResponseValue1115 | ToolsCallResponseValue1116 | ToolsCallResponseValue1117 | ToolsCallResponseValue1118 | ToolsCallResponseValue1119 | ToolsCallResponseValue1120 | ToolsCallResponseValue1121 | ToolsCallResponseValue1122 | ToolsCallResponseValue1123 | ToolsCallResponseValue1124 | ToolsCallResponseValue1125 | ToolsCallResponseValue1126 | ToolsCallResponseValue1127 | ToolsCallResponseValue1128 | ToolsCallResponseValue1129 | ToolsCallResponseValue1130 | ToolsCallResponseValue1131 | ToolsCallResponseValue1132 | ToolsCallResponseValue1133 | ToolsCallResponseValue11340 | ToolsCallResponseValue11341 | ToolsCallResponseValue11342 | ToolsCallResponseValue1135 | ToolsCallResponseValue1136 | ToolsCallResponseValue1137 | ToolsCallResponseValue1138 | ToolsCallResponseValue11390 | ToolsCallResponseValue11391 | ToolsCallResponseValue1140 | ToolsCallResponseValue1141 | ToolsCallResponseValue1142 | ToolsCallResponseValue1143 | ToolsCallResponseValue1144 | ToolsCallResponseValue1145 | ToolsCallResponseValue1146 | ToolsCallResponseValue1147 | ToolsCallResponseValue1148 | ToolsCallResponseValue1149 | ToolsCallResponseValue1150 | ToolsCallResponseValue1151 | ToolsCallResponseValue1152 | ToolsCallResponseValue1153 | ToolsCallResponseValue1154 | ToolsCallResponseValue1155 | ToolsCallResponseValue1156 | ToolsCallResponseValue1157 | ToolsCallResponseValue1158 | ToolsCallResponseValue1159 | ToolsCallResponseValue1160 | ToolsCallResponseValue1161 | ToolsCallResponseValue1162 | ToolsCallResponseValue1163 | ToolsCallResponseValue1164 | ToolsCallResponseValue1165 | ToolsCallResponseValue1166 | ToolsCallResponseValue1167 | ToolsCallResponseValue1168 | ToolsCallResponseValue11690 | null | ToolsCallResponseValue11691 | ToolsCallResponseValue1170 | ToolsCallResponseValue1171 | ToolsCallResponseValue1172 | ToolsCallResponseValue1173 | ToolsCallResponseValue1174 | ToolsCallResponseValue1175 | ToolsCallResponseValue11760 | ToolsCallResponseValue11761 | ToolsCallResponseValue1177 | ToolsCallResponseValue1178 | ToolsCallResponseValue1179 | ToolsCallResponseValue1180 | ToolsCallResponseValue1181 | ToolsCallResponseValue1182 | ToolsCallResponseValue1183 | ToolsCallResponseValue1184 | ToolsCallResponseValue1185 | ToolsCallResponseValue1186 | ToolsCallResponseValue20 | ToolsCallResponseValue21 | ToolsCallResponseValue22 | ToolsCallResponseValue23 | ToolsCallResponseValue24 | ToolsCallResponseValue25 | ToolsCallResponseValue26 | ToolsCallResponseValue27 | ToolsCallResponseValue28 | ToolsCallResponseValue29 | ToolsCallResponseValue210 | ToolsCallResponseValue211 | ToolsCallResponseValue212 | ToolsCallResponseValue213 | ToolsCallResponseValue214 | ToolsCallResponseValue215 | ToolsCallResponseValue216 | ToolsCallResponseValue217 | ToolsCallResponseValue218 | ToolsCallResponseValue219 | ToolsCallResponseValue220 | ToolsCallResponseValue221 | ToolsCallResponseValue222 | ToolsCallResponseValue223 | ToolsCallResponseValue224 | ToolsCallResponseValue225 | ToolsCallResponseValue226 | ToolsCallResponseValue227 | ToolsCallResponseValue228 | ToolsCallResponseValue229 | ToolsCallResponseValue230 | ToolsCallResponseValue231 | ToolsCallResponseValue232 | ToolsCallResponseValue233 | ToolsCallResponseValue234 | ToolsCallResponseValue235 | ToolsCallResponseValue236 | ToolsCallResponseValue237 | ToolsCallResponseValue238 | ToolsCallResponseValue239 | ToolsCallResponseValue240 | ToolsCallResponseValue241 | ToolsCallResponseValue242 | ToolsCallResponseValue243 | ToolsCallResponseValue244 | ToolsCallResponseValue245 | ToolsCallResponseValue246 | ToolsCallResponseValue247 | ToolsCallResponseValue248 | ToolsCallResponseValue249 | ToolsCallResponseValue250 | ToolsCallResponseValue251 | ToolsCallResponseValue252 | ToolsCallResponseValue253 | ToolsCallResponseValue254 | ToolsCallResponseValue255 | ToolsCallResponseValue256 | ToolsCallResponseValue257 | ToolsCallResponseValue258 | ToolsCallResponseValue259 | ToolsCallResponseValue260 | ToolsCallResponseValue261 | ToolsCallResponseValue262 | ToolsCallResponseValue263 | ToolsCallResponseValue264 | ToolsCallResponseValue265 | ToolsCallResponseValue266 | ToolsCallResponseValue267 | ToolsCallResponseValue268 | ToolsCallResponseValue269 | ToolsCallResponseValue270 | ToolsCallResponseValue271 | ToolsCallResponseValue272 | ToolsCallResponseValue273 | ToolsCallResponseValue274 | ToolsCallResponseValue275 | ToolsCallResponseValue276 | ToolsCallResponseValue277 | ToolsCallResponseValue278 | ToolsCallResponseValue279 | ToolsCallResponseValue280 | ToolsCallResponseValue281 | ToolsCallResponseValue282 | ToolsCallResponseValue283 | ToolsCallResponseValue284 | ToolsCallResponseValue285 | ToolsCallResponseValue286 | ToolsCallResponseValue287 | ToolsCallResponseValue288 | ToolsCallResponseValue289 | ToolsCallResponseValue290 | ToolsCallResponseValue291 | ToolsCallResponseValue292 | ToolsCallResponseValue293 | ToolsCallResponseValue294 | ToolsCallResponseValue295 | ToolsCallResponseValue296 | ToolsCallResponseValue297 | ToolsCallResponseValue298 | ToolsCallResponseValue299 | ToolsCallResponseValue2100 | ToolsCallResponseValue2101 | ToolsCallResponseValue2102 | ToolsCallResponseValue2103 | ToolsCallResponseValue21040 | ToolsCallResponseValue21041 | ToolsCallResponseValue21042 | ToolsCallResponseValue21043 | ToolsCallResponseValue2105 | ToolsCallResponseValue2106 | ToolsCallResponseValue2107 | ToolsCallResponseValue2108 | ToolsCallResponseValue2109 | ToolsCallResponseValue2110 | ToolsCallResponseValue2111 | ToolsCallResponseValue2112 | ToolsCallResponseValue2113 | ToolsCallResponseValue2114 | ToolsCallResponseValue2115 | ToolsCallResponseValue2116 | ToolsCallResponseValue2117 | ToolsCallResponseValue2118 | ToolsCallResponseValue2119 | ToolsCallResponseValue2120 | ToolsCallResponseValue2121 | ToolsCallResponseValue2122 | ToolsCallResponseValue2123 | ToolsCallResponseValue2124 | ToolsCallResponseValue2125 | ToolsCallResponseValue2126 | ToolsCallResponseValue2127 | ToolsCallResponseValue2128 | ToolsCallResponseValue2129 | ToolsCallResponseValue2130 | ToolsCallResponseValue2131 | ToolsCallResponseValue2132 | ToolsCallResponseValue2133 | ToolsCallResponseValue21340 | ToolsCallResponseValue21341 | ToolsCallResponseValue21342 | ToolsCallResponseValue2135 | ToolsCallResponseValue2136 | ToolsCallResponseValue2137 | ToolsCallResponseValue2138 | ToolsCallResponseValue21390 | ToolsCallResponseValue21391 | ToolsCallResponseValue2140 | ToolsCallResponseValue2141 | ToolsCallResponseValue2142 | ToolsCallResponseValue2143 | ToolsCallResponseValue2144 | ToolsCallResponseValue2145 | ToolsCallResponseValue2146 | ToolsCallResponseValue2147 | ToolsCallResponseValue2148 | ToolsCallResponseValue2149 | ToolsCallResponseValue2150 | ToolsCallResponseValue2151 | ToolsCallResponseValue2152 | ToolsCallResponseValue2153 | ToolsCallResponseValue2154 | ToolsCallResponseValue2155 | ToolsCallResponseValue2156 | ToolsCallResponseValue2157 | ToolsCallResponseValue2158 | ToolsCallResponseValue2159 | ToolsCallResponseValue2160 | ToolsCallResponseValue2161 | ToolsCallResponseValue2162 | ToolsCallResponseValue2163 | ToolsCallResponseValue2164 | ToolsCallResponseValue2165 | ToolsCallResponseValue2166 | ToolsCallResponseValue2167 | ToolsCallResponseValue2168 | ToolsCallResponseValue21690 | null | ToolsCallResponseValue21691 | ToolsCallResponseValue2170 | ToolsCallResponseValue2171 | ToolsCallResponseValue2172 | ToolsCallResponseValue2173 | ToolsCallResponseValue2174 | ToolsCallResponseValue2175 | ToolsCallResponseValue21760 | ToolsCallResponseValue21761 | ToolsCallResponseValue2177 | ToolsCallResponseValue2178 | ToolsCallResponseValue2179 | ToolsCallResponseValue2180 | ToolsCallResponseValue2181 | ToolsCallResponseValue2182 | ToolsCallResponseValue2183 | ToolsCallResponseValue2184 | ToolsCallResponseValue2185 | ToolsCallResponseValue2186;
 
 export type ToolsListParamsQuery = {
   "names"?: string;
@@ -16605,9 +17440,217 @@ export type WebSessionResponse = {
   "credits_used": 1;
 };
 
+export type WorkspaceBillingAgentProfileParamsBodyBilling = {
+  "kind": "person" | "company";
+  "name": string;
+  "email": string;
+  "country": string;
+  "line1"?: string;
+  "city"?: string;
+  "postal_code"?: string;
+  "state"?: string;
+  "tax_id"?: string;
+  "country_confirmed"?: boolean;
+};
+
+export type WorkspaceBillingAgentProfileParamsBody = {
+  "billing": WorkspaceBillingAgentProfileParamsBodyBilling;
+  "terms_version": "2026-11-15";
+  "consent": true;
+};
+
+export type WorkspaceBillingAgentProfileParams = {
+  "body": WorkspaceBillingAgentProfileParamsBody;
+};
+
+export type WorkspaceBillingAgentProfileResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingAuthorizationActionParamsBody = {
+  "request_id": string;
+  "version": number;
+  "action": "pause" | "resume" | "cancel";
+};
+
+export type WorkspaceBillingAuthorizationActionParams = {
+  "id": string;
+  "body": WorkspaceBillingAuthorizationActionParamsBody;
+};
+
+export type WorkspaceBillingAuthorizationActionResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingAuthorizeParamsBodyBilling = {
+  "kind": "person" | "company";
+  "name": string;
+  "email": string;
+  "country": string;
+  "line1"?: string;
+  "city"?: string;
+  "postal_code"?: string;
+  "state"?: string;
+  "tax_id"?: string;
+  "country_confirmed"?: boolean;
+};
+
+export type WorkspaceBillingAuthorizeParamsBody = {
+  "request_id": string;
+  "method": "solana" | "card";
+  "kind": "auto_topup" | "subscription";
+  "credits"?: number;
+  "plan_id"?: "solo" | "pro" | "hacker";
+  "interval"?: "monthly" | "annual";
+  "threshold_credits"?: number;
+  "max_charge_cents": number;
+  "allowance_cents": number;
+  "allowance_period_days"?: 30;
+  "expires_at": string;
+  "wallet"?: string;
+  "billing": WorkspaceBillingAuthorizeParamsBodyBilling;
+  "terms_version": "2026-11-15";
+  "consent_version": "2026-12-10.1";
+  "consent": true;
+};
+
+export type WorkspaceBillingAuthorizeParams = {
+  "body": WorkspaceBillingAuthorizeParamsBody;
+};
+
+export type WorkspaceBillingAuthorizeResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
 export type WorkspaceBillingGetParams = Record<string, unknown>;
 
 export type WorkspaceBillingGetResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingHubParams = Record<string, unknown>;
+
+export type WorkspaceBillingHubResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingInvoicePayParams = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type WorkspaceBillingInvoicePayResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingLimitsParamsBody = {
+  "daily_cents": number | null;
+  "monthly_cents": number | null;
+  "solana_daily_cents": number | null;
+  "solana_monthly_cents": number | null;
+  "card_daily_cents": number | null;
+  "card_monthly_cents": number | null;
+  "low_credit_threshold": number;
+  "x402_enabled": boolean;
+  "version": number;
+};
+
+export type WorkspaceBillingLimitsParams = {
+  "body": WorkspaceBillingLimitsParamsBody;
+};
+
+export type WorkspaceBillingLimitsResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingRenewalPayParams = {
+  "body": Record<string, unknown>;
+};
+
+export type WorkspaceBillingRenewalPayResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingRevokeConfirmParams = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type WorkspaceBillingRevokeConfirmResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingRevokePrepareParams = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type WorkspaceBillingRevokePrepareResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingWalletConfirmParamsBody = {
+  "signature": string;
+  "version": number;
+};
+
+export type WorkspaceBillingWalletConfirmParams = {
+  "id": string;
+  "body": WorkspaceBillingWalletConfirmParamsBody;
+};
+
+export type WorkspaceBillingWalletConfirmResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingWalletPrepareParams = {
+  "id": string;
+  "body": Record<string, unknown>;
+};
+
+export type WorkspaceBillingWalletPrepareResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingWalletSubmitParamsBody = {
+  "signed_transaction": string;
+  "version": number;
+  "revoke"?: boolean;
+};
+
+export type WorkspaceBillingWalletSubmitParams = {
+  "id": string;
+  "body": WorkspaceBillingWalletSubmitParamsBody;
+};
+
+export type WorkspaceBillingWalletSubmitResponse = {
+  "ok": true;
+  "data": Record<string, unknown>;
+};
+
+export type WorkspaceBillingX402ParamsBody = {
+  "request_id": string;
+  "credits": number;
+  "payment_signature"?: string;
+};
+
+export type WorkspaceBillingX402Params = {
+  "body": WorkspaceBillingX402ParamsBody;
+};
+
+export type WorkspaceBillingX402Response = {
   "ok": true;
   "data": Record<string, unknown>;
 };

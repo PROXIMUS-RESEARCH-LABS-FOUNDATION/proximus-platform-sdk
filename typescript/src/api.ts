@@ -28,8 +28,10 @@ export class Api {
     account: (params: T.ChatAccountParams = {}, options?: RequestOptions): Promise<T.ChatAccountResponse> => this.transport.request<T.ChatAccountResponse>("chat_account", params, options),
     /** Archive an integration conversation. Supply runtime when the same client ID exists in both local and server runtimes. */
     archive: (params: T.ChatArchiveParams, options?: RequestOptions): Promise<T.ChatArchiveResponse> => this.transport.request<T.ChatArchiveResponse>("chat_archive", params, options),
-    /** Generate a Proxy AI red teaming reply using OpenAI Chat Completions messages and optional client function tools. */
+    /** Generate a Proxy AI red teaming reply using OpenAI Chat Completions messages and optional client function tools. Set body.store=false for ZDR. Account or API key settings can require ZDR. */
     complete: (params: T.ChatCompleteParams, options?: RequestOptions): Promise<T.ChatCompleteResponse> => this.transport.request<T.ChatCompleteResponse>("chat_complete", params, options),
+    /** Read exact retained context after automatic compaction. Follow next_offset until null. */
+    completion_context: (params: T.ChatCompletionContextParams, options?: RequestOptions): Promise<T.ChatCompletionContextResponse> => this.transport.request<T.ChatCompletionContextResponse>("chat_completion_context", params, options),
     /** Retrieve a saved API completion. A running completion returns 409. */
     completion_get: (params: T.ChatCompletionGetParams, options?: RequestOptions): Promise<T.ChatCompletionGetResponse> => this.transport.request<T.ChatCompletionGetResponse>("chat_completion_get", params, options),
     /** Read one scoped workspace context record with its source. */
@@ -158,7 +160,9 @@ export class Api {
     events: (params: T.ChatTaskEventsParams, options?: RequestOptions): AsyncGenerator<ServerEvent> => this.transport.events("chat_task_events", params, options),
     /** Read a durable task, its saved reply and current state. */
     get: (params: T.ChatTaskGetParams, options?: RequestOptions): Promise<T.ChatTaskGetResponse> => this.transport.request<T.ChatTaskGetResponse>("chat_task_get", params, options),
-    /** Start or continue a durable Proxy AI red teaming server task with workspace tools. Requires workspace:read and compute:run in addition to assistant:write. */
+    /** Resume a failed server task from its saved checkpoint. Keeps the public task ID and does not replay completed actions. */
+    resume: (params: T.ChatTaskResumeParams, options?: RequestOptions): Promise<T.ChatTaskResumeResponse> => this.transport.request<T.ChatTaskResumeResponse>("chat_task_resume", params, options),
+    /** Start or continue a durable Proxy AI red teaming server task with workspace tools. Requires cloud history and is unavailable when ZDR is required. Requires workspace:read and compute:run in addition to assistant:write. */
     start: (params: T.ChatTaskStartParams, options?: RequestOptions): Promise<T.ChatTaskStartResponse> => this.transport.request<T.ChatTaskStartResponse>("chat_task_start", params, options),
   };
   readonly testing = {
@@ -236,8 +240,34 @@ export class Api {
     session: (params: T.WebSessionParams, options?: RequestOptions): Promise<T.WebSessionResponse> => this.transport.request<T.WebSessionResponse>("web_session", params, options),
   };
   readonly workspace = {
+    /** Confirm billing details and terms for agent purchases. Location verification uses the calling connection. */
+    billing_agent_profile: (params: T.WorkspaceBillingAgentProfileParams, options?: RequestOptions): Promise<T.WorkspaceBillingAgentProfileResponse> => this.transport.request<T.WorkspaceBillingAgentProfileResponse>("workspace_billing_agent_profile", params, options),
+    /** Pause, resume or cancel future collection without ending already-paid access. */
+    billing_authorization_action: (params: T.WorkspaceBillingAuthorizationActionParams, options?: RequestOptions): Promise<T.WorkspaceBillingAuthorizationActionResponse> => this.transport.request<T.WorkspaceBillingAuthorizationActionResponse>("workspace_billing_authorization_action", params, options),
+    /** Create an explicit payment authorization. A wallet signature is required before collection starts. */
+    billing_authorize: (params: T.WorkspaceBillingAuthorizeParams, options?: RequestOptions): Promise<T.WorkspaceBillingAuthorizeResponse> => this.transport.request<T.WorkspaceBillingAuthorizeResponse>("workspace_billing_authorize", params, options),
     /** Read workspace-wide billing balances and recent purchases. Billing is shared across environments. */
     billing_get: (params: T.WorkspaceBillingGetParams = {}, options?: RequestOptions): Promise<T.WorkspaceBillingGetResponse> => this.transport.request<T.WorkspaceBillingGetResponse>("workspace_billing_get", params, options),
+    /** Read subscriptions, payment authorizations, spending limits and payment status. */
+    billing_hub: (params: T.WorkspaceBillingHubParams = {}, options?: RequestOptions): Promise<T.WorkspaceBillingHubResponse> => this.transport.request<T.WorkspaceBillingHubResponse>("workspace_billing_hub", params, options),
+    /** Hand an unpaid subscription invoice to manual wallet checkout. Rejects any unresolved automatic transfer. */
+    billing_invoice_pay: (params: T.WorkspaceBillingInvoicePayParams, options?: RequestOptions): Promise<T.WorkspaceBillingInvoicePayResponse> => this.transport.request<T.WorkspaceBillingInvoicePayResponse>("workspace_billing_invoice_pay", params, options),
+    /** Update workspace and payment-method spending limits using the current settings version. */
+    billing_limits: (params: T.WorkspaceBillingLimitsParams, options?: RequestOptions): Promise<T.WorkspaceBillingLimitsResponse> => this.transport.request<T.WorkspaceBillingLimitsResponse>("workspace_billing_limits", params, options),
+    /** Open manual wallet checkout for an overdue renewal, including an expired or revoked automatic approval. */
+    billing_renewal_pay: (params: T.WorkspaceBillingRenewalPayParams, options?: RequestOptions): Promise<T.WorkspaceBillingRenewalPayResponse> => this.transport.request<T.WorkspaceBillingRenewalPayResponse>("workspace_billing_renewal_pay", params, options),
+    /** Verify on-chain revocation of a wallet authorization. */
+    billing_revoke_confirm: (params: T.WorkspaceBillingRevokeConfirmParams, options?: RequestOptions): Promise<T.WorkspaceBillingRevokeConfirmResponse> => this.transport.request<T.WorkspaceBillingRevokeConfirmResponse>("workspace_billing_revoke_confirm", params, options),
+    /** Prepare an on-chain revocation after cancelling collection. */
+    billing_revoke_prepare: (params: T.WorkspaceBillingRevokePrepareParams, options?: RequestOptions): Promise<T.WorkspaceBillingRevokePrepareResponse> => this.transport.request<T.WorkspaceBillingRevokePrepareResponse>("workspace_billing_revoke_prepare", params, options),
+    /** Verify a finalized wallet approval and activate automatic collection. */
+    billing_wallet_confirm: (params: T.WorkspaceBillingWalletConfirmParams, options?: RequestOptions): Promise<T.WorkspaceBillingWalletConfirmResponse> => this.transport.request<T.WorkspaceBillingWalletConfirmResponse>("workspace_billing_wallet_confirm", params, options),
+    /** Prepare the wallet transaction approving a bounded USDC allowance. */
+    billing_wallet_prepare: (params: T.WorkspaceBillingWalletPrepareParams, options?: RequestOptions): Promise<T.WorkspaceBillingWalletPrepareResponse> => this.transport.request<T.WorkspaceBillingWalletPrepareResponse>("workspace_billing_wallet_prepare", params, options),
+    /** Persist and relay the exact wallet-signed approval. Repeated submissions reuse the same signature. */
+    billing_wallet_submit: (params: T.WorkspaceBillingWalletSubmitParams, options?: RequestOptions): Promise<T.WorkspaceBillingWalletSubmitResponse> => this.transport.request<T.WorkspaceBillingWalletSubmitResponse>("workspace_billing_wallet_submit", params, options),
+    /** Purchase credits with x402 v2. Returns 402 PAYMENT-REQUIRED, accepts PAYMENT-SIGNATURE, and returns 202 while finalized settlement is pending. Reuse request_id until completion. */
+    billing_x402: (params: T.WorkspaceBillingX402Params, options?: RequestOptions): Promise<T.WorkspaceBillingX402Response> => this.transport.request<T.WorkspaceBillingX402Response>("workspace_billing_x402", params, options),
     /** close a manual bridge using the existing approval state. Unsigned or unconfirmed bridges require owner approval. */
     bridge_close: (params: T.WorkspaceBridgeCloseParams, options?: RequestOptions): Promise<T.WorkspaceBridgeCloseResponse> => this.transport.request<T.WorkspaceBridgeCloseResponse>("workspace_bridge_close", params, options),
     /** continue a manual bridge using the existing approval state. Unsigned or unconfirmed bridges require owner approval. */

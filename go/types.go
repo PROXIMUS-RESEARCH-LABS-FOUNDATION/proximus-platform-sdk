@@ -293,6 +293,13 @@ type ChatCompleteParams struct {
     Body ChatCompleteParamsBody `json:"body"`
 }
 
+type ChatCompleteResponseContext struct {
+    Compacted *bool `json:"compacted,omitempty"`
+    OriginalMessages *int64 `json:"original_messages,omitempty"`
+    Retained *bool `json:"retained,omitempty"`
+    ReadUrl *string `json:"read_url,omitempty"`
+}
+
 type ChatCompleteResponseUsage struct {
     PromptTokens *int64 `json:"prompt_tokens,omitempty"`
     CompletionTokens *int64 `json:"completion_tokens,omitempty"`
@@ -312,6 +319,7 @@ type ChatCompleteResponseChoicesItem struct {
 }
 
 type ChatCompleteResponse struct {
+    Context *ChatCompleteResponseContext `json:"context,omitempty"`
     Id string `json:"id"`
     Object string `json:"object"`
     Created int64 `json:"created"`
@@ -320,8 +328,34 @@ type ChatCompleteResponse struct {
     Choices []ChatCompleteResponseChoicesItem `json:"choices"`
 }
 
+type ChatCompletionContextParamsQuery struct {
+    Message int64 `json:"message"`
+    Offset *int64 `json:"offset,omitempty"`
+}
+
+type ChatCompletionContextParams struct {
+    CompletionId string `json:"completion_id"`
+    Query ChatCompletionContextParamsQuery `json:"query"`
+}
+
+type ChatCompletionContextResponse struct {
+    Message int64 `json:"message"`
+    Offset int64 `json:"offset"`
+    Content string `json:"content"`
+    TotalCharacters int64 `json:"total_characters"`
+    NextOffset *int64 `json:"next_offset"`
+    Format *string `json:"format,omitempty"`
+}
+
 type ChatCompletionGetParams struct {
     CompletionId string `json:"completion_id"`
+}
+
+type ChatCompletionGetResponseContext struct {
+    Compacted *bool `json:"compacted,omitempty"`
+    OriginalMessages *int64 `json:"original_messages,omitempty"`
+    Retained *bool `json:"retained,omitempty"`
+    ReadUrl *string `json:"read_url,omitempty"`
 }
 
 type ChatCompletionGetResponseUsage struct {
@@ -343,6 +377,7 @@ type ChatCompletionGetResponseChoicesItem struct {
 }
 
 type ChatCompletionGetResponse struct {
+    Context *ChatCompletionGetResponseContext `json:"context,omitempty"`
     Id string `json:"id"`
     Object string `json:"object"`
     Created int64 `json:"created"`
@@ -523,6 +558,19 @@ type ChatTaskGetParams struct {
     Id string `json:"id"`
 }
 
+type ChatTaskGetResponseErrorReport struct {
+    Code *string `json:"code,omitempty"`
+    Message *string `json:"message,omitempty"`
+    Stage *string `json:"stage,omitempty"`
+    ReplyId *string `json:"reply_id,omitempty"`
+    ConversationId *string `json:"conversation_id,omitempty"`
+    Retryable *bool `json:"retryable,omitempty"`
+    RetryAction *string `json:"retry_action,omitempty"`
+    Round *int64 `json:"round,omitempty"`
+    CreatedAt *string `json:"created_at,omitempty"`
+    UpdatedAt *string `json:"updated_at,omitempty"`
+}
+
 type ChatTaskGetResponseOutcome struct {
     Version float64 `json:"version"`
     Status string `json:"status"`
@@ -538,6 +586,7 @@ type ChatTaskGetResponseInputRequest struct {
 }
 
 type ChatTaskGetResponse struct {
+    ErrorReport *ChatTaskGetResponseErrorReport `json:"error_report,omitempty"`
     Id string `json:"id"`
     State string `json:"state"`
     Settled bool `json:"settled"`
@@ -546,6 +595,55 @@ type ChatTaskGetResponse struct {
     Output string `json:"output"`
     Error *string `json:"error,omitempty"`
     InputRequest *ChatTaskGetResponseInputRequest `json:"input_request,omitempty"`
+    WaitingForResources *bool `json:"waiting_for_resources,omitempty"`
+    Plan json.RawMessage `json:"plan,omitempty"`
+    Resources []map[string]json.RawMessage `json:"resources,omitempty"`
+    Execution json.RawMessage `json:"execution,omitempty"`
+    NextActions []json.RawMessage `json:"next_actions,omitempty"`
+    Usage map[string]json.RawMessage `json:"usage,omitempty"`
+}
+
+type ChatTaskResumeParams struct {
+    Id string `json:"id"`
+}
+
+type ChatTaskResumeResponseErrorReport struct {
+    Code *string `json:"code,omitempty"`
+    Message *string `json:"message,omitempty"`
+    Stage *string `json:"stage,omitempty"`
+    ReplyId *string `json:"reply_id,omitempty"`
+    ConversationId *string `json:"conversation_id,omitempty"`
+    Retryable *bool `json:"retryable,omitempty"`
+    RetryAction *string `json:"retry_action,omitempty"`
+    Round *int64 `json:"round,omitempty"`
+    CreatedAt *string `json:"created_at,omitempty"`
+    UpdatedAt *string `json:"updated_at,omitempty"`
+}
+
+type ChatTaskResumeResponseOutcome struct {
+    Version float64 `json:"version"`
+    Status string `json:"status"`
+    Reason *string `json:"reason,omitempty"`
+    Remaining []string `json:"remaining"`
+    Evidence []string `json:"evidence"`
+}
+
+type ChatTaskResumeResponseInputRequest struct {
+    Id *string `json:"id,omitempty"`
+    Question *string `json:"question,omitempty"`
+    Options []string `json:"options,omitempty"`
+}
+
+type ChatTaskResumeResponse struct {
+    ErrorReport *ChatTaskResumeResponseErrorReport `json:"error_report,omitempty"`
+    Id string `json:"id"`
+    State string `json:"state"`
+    Settled bool `json:"settled"`
+    Outcome *ChatTaskResumeResponseOutcome `json:"outcome,omitempty"`
+    Runtime *string `json:"runtime,omitempty"`
+    Output string `json:"output"`
+    Error *string `json:"error,omitempty"`
+    InputRequest *ChatTaskResumeResponseInputRequest `json:"input_request,omitempty"`
     WaitingForResources *bool `json:"waiting_for_resources,omitempty"`
     Plan json.RawMessage `json:"plan,omitempty"`
     Resources []map[string]json.RawMessage `json:"resources,omitempty"`
@@ -601,6 +699,19 @@ type ChatTaskStartParams struct {
     Body ChatTaskStartParamsBody `json:"body"`
 }
 
+type ChatTaskStartResponseErrorReport struct {
+    Code *string `json:"code,omitempty"`
+    Message *string `json:"message,omitempty"`
+    Stage *string `json:"stage,omitempty"`
+    ReplyId *string `json:"reply_id,omitempty"`
+    ConversationId *string `json:"conversation_id,omitempty"`
+    Retryable *bool `json:"retryable,omitempty"`
+    RetryAction *string `json:"retry_action,omitempty"`
+    Round *int64 `json:"round,omitempty"`
+    CreatedAt *string `json:"created_at,omitempty"`
+    UpdatedAt *string `json:"updated_at,omitempty"`
+}
+
 type ChatTaskStartResponseOutcome struct {
     Version float64 `json:"version"`
     Status string `json:"status"`
@@ -616,6 +727,7 @@ type ChatTaskStartResponseInputRequest struct {
 }
 
 type ChatTaskStartResponse struct {
+    ErrorReport *ChatTaskStartResponseErrorReport `json:"error_report,omitempty"`
     Id string `json:"id"`
     State string `json:"state"`
     Settled bool `json:"settled"`
@@ -3178,9 +3290,217 @@ type WebSessionResponse struct {
     CreditsUsed float64 `json:"credits_used"`
 }
 
+type WorkspaceBillingAgentProfileParamsBodyBilling struct {
+    Kind string `json:"kind"`
+    Name string `json:"name"`
+    Email string `json:"email"`
+    Country string `json:"country"`
+    Line1 *string `json:"line1,omitempty"`
+    City *string `json:"city,omitempty"`
+    PostalCode *string `json:"postal_code,omitempty"`
+    State *string `json:"state,omitempty"`
+    TaxId *string `json:"tax_id,omitempty"`
+    CountryConfirmed *bool `json:"country_confirmed,omitempty"`
+}
+
+type WorkspaceBillingAgentProfileParamsBody struct {
+    Billing WorkspaceBillingAgentProfileParamsBodyBilling `json:"billing"`
+    TermsVersion string `json:"terms_version"`
+    Consent bool `json:"consent"`
+}
+
+type WorkspaceBillingAgentProfileParams struct {
+    Body WorkspaceBillingAgentProfileParamsBody `json:"body"`
+}
+
+type WorkspaceBillingAgentProfileResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingAuthorizationActionParamsBody struct {
+    RequestId string `json:"request_id"`
+    Version int64 `json:"version"`
+    Action string `json:"action"`
+}
+
+type WorkspaceBillingAuthorizationActionParams struct {
+    Id string `json:"id"`
+    Body WorkspaceBillingAuthorizationActionParamsBody `json:"body"`
+}
+
+type WorkspaceBillingAuthorizationActionResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingAuthorizeParamsBodyBilling struct {
+    Kind string `json:"kind"`
+    Name string `json:"name"`
+    Email string `json:"email"`
+    Country string `json:"country"`
+    Line1 *string `json:"line1,omitempty"`
+    City *string `json:"city,omitempty"`
+    PostalCode *string `json:"postal_code,omitempty"`
+    State *string `json:"state,omitempty"`
+    TaxId *string `json:"tax_id,omitempty"`
+    CountryConfirmed *bool `json:"country_confirmed,omitempty"`
+}
+
+type WorkspaceBillingAuthorizeParamsBody struct {
+    RequestId string `json:"request_id"`
+    Method string `json:"method"`
+    Kind string `json:"kind"`
+    Credits *int64 `json:"credits,omitempty"`
+    PlanId *string `json:"plan_id,omitempty"`
+    Interval *string `json:"interval,omitempty"`
+    ThresholdCredits *int64 `json:"threshold_credits,omitempty"`
+    MaxChargeCents int64 `json:"max_charge_cents"`
+    AllowanceCents int64 `json:"allowance_cents"`
+    AllowancePeriodDays *float64 `json:"allowance_period_days,omitempty"`
+    ExpiresAt string `json:"expires_at"`
+    Wallet *string `json:"wallet,omitempty"`
+    Billing WorkspaceBillingAuthorizeParamsBodyBilling `json:"billing"`
+    TermsVersion string `json:"terms_version"`
+    ConsentVersion string `json:"consent_version"`
+    Consent bool `json:"consent"`
+}
+
+type WorkspaceBillingAuthorizeParams struct {
+    Body WorkspaceBillingAuthorizeParamsBody `json:"body"`
+}
+
+type WorkspaceBillingAuthorizeResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
 type WorkspaceBillingGetParams = map[string]json.RawMessage
 
 type WorkspaceBillingGetResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingHubParams = map[string]json.RawMessage
+
+type WorkspaceBillingHubResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingInvoicePayParams struct {
+    Id string `json:"id"`
+    Body map[string]json.RawMessage `json:"body"`
+}
+
+type WorkspaceBillingInvoicePayResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingLimitsParamsBody struct {
+    DailyCents *int64 `json:"daily_cents"`
+    MonthlyCents *int64 `json:"monthly_cents"`
+    SolanaDailyCents *int64 `json:"solana_daily_cents"`
+    SolanaMonthlyCents *int64 `json:"solana_monthly_cents"`
+    CardDailyCents *int64 `json:"card_daily_cents"`
+    CardMonthlyCents *int64 `json:"card_monthly_cents"`
+    LowCreditThreshold int64 `json:"low_credit_threshold"`
+    X402Enabled bool `json:"x402_enabled"`
+    Version int64 `json:"version"`
+}
+
+type WorkspaceBillingLimitsParams struct {
+    Body WorkspaceBillingLimitsParamsBody `json:"body"`
+}
+
+type WorkspaceBillingLimitsResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingRenewalPayParams struct {
+    Body map[string]json.RawMessage `json:"body"`
+}
+
+type WorkspaceBillingRenewalPayResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingRevokeConfirmParams struct {
+    Id string `json:"id"`
+    Body map[string]json.RawMessage `json:"body"`
+}
+
+type WorkspaceBillingRevokeConfirmResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingRevokePrepareParams struct {
+    Id string `json:"id"`
+    Body map[string]json.RawMessage `json:"body"`
+}
+
+type WorkspaceBillingRevokePrepareResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingWalletConfirmParamsBody struct {
+    Signature string `json:"signature"`
+    Version int64 `json:"version"`
+}
+
+type WorkspaceBillingWalletConfirmParams struct {
+    Id string `json:"id"`
+    Body WorkspaceBillingWalletConfirmParamsBody `json:"body"`
+}
+
+type WorkspaceBillingWalletConfirmResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingWalletPrepareParams struct {
+    Id string `json:"id"`
+    Body map[string]json.RawMessage `json:"body"`
+}
+
+type WorkspaceBillingWalletPrepareResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingWalletSubmitParamsBody struct {
+    SignedTransaction string `json:"signed_transaction"`
+    Version int64 `json:"version"`
+    Revoke *bool `json:"revoke,omitempty"`
+}
+
+type WorkspaceBillingWalletSubmitParams struct {
+    Id string `json:"id"`
+    Body WorkspaceBillingWalletSubmitParamsBody `json:"body"`
+}
+
+type WorkspaceBillingWalletSubmitResponse struct {
+    Ok bool `json:"ok"`
+    Data map[string]json.RawMessage `json:"data"`
+}
+
+type WorkspaceBillingX402ParamsBody struct {
+    RequestId string `json:"request_id"`
+    Credits int64 `json:"credits"`
+    PaymentSignature *string `json:"payment_signature,omitempty"`
+}
+
+type WorkspaceBillingX402Params struct {
+    Body WorkspaceBillingX402ParamsBody `json:"body"`
+}
+
+type WorkspaceBillingX402Response struct {
     Ok bool `json:"ok"`
     Data map[string]json.RawMessage `json:"data"`
 }

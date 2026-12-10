@@ -1,7 +1,7 @@
 {
   "name": "proximus-platform-sdk-source",
   "private": true,
-  "version": "0.1.0-alpha.7",
+  "version": "0.1.0-alpha.10",
   "scripts": {
     "build": "tsc -p typescript/tsconfig.json",
     "test": "npm run build && python3 tests/fixture.py"

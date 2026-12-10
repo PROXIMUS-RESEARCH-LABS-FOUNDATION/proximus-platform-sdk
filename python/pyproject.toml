@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "proximus-platform"
-version = "0.1.0a7"
+version = "0.1.0a10"
 description = "PROXIMUS platform API client for chat, agents and security testing"
 requires-python = ">=3.11"
 license = "Apache-2.0"

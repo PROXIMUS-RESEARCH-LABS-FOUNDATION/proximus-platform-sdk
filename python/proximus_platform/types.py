@@ -702,12 +702,19 @@ ChatCompleteParamsBody = TypedDict('ChatCompleteParamsBody', {
     'frequency_penalty': NotRequired[float],
     'n': NotRequired[Literal[1]],
     'user': NotRequired[str],
-    'store': NotRequired[Literal[True]],
+    'store': NotRequired[bool],
 })
 
 ChatCompleteParams = TypedDict('ChatCompleteParams', {
     'idempotency_key': NotRequired[str],
     'body': ChatCompleteParamsBody,
+})
+
+ChatCompleteResponseContext = TypedDict('ChatCompleteResponseContext', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
 })
 
 ChatCompleteResponseUsage = TypedDict('ChatCompleteResponseUsage', {
@@ -729,6 +736,7 @@ ChatCompleteResponseChoicesItem = TypedDict('ChatCompleteResponseChoicesItem', {
 })
 
 ChatCompleteResponse = TypedDict('ChatCompleteResponse', {
+    'context': NotRequired[ChatCompleteResponseContext],
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
@@ -737,8 +745,34 @@ ChatCompleteResponse = TypedDict('ChatCompleteResponse', {
     'choices': List[ChatCompleteResponseChoicesItem],
 })
 
+ChatCompletionContextParamsQuery = TypedDict('ChatCompletionContextParamsQuery', {
+    'message': int,
+    'offset': NotRequired[int],
+})
+
+ChatCompletionContextParams = TypedDict('ChatCompletionContextParams', {
+    'completion_id': str,
+    'query': ChatCompletionContextParamsQuery,
+})
+
+ChatCompletionContextResponse = TypedDict('ChatCompletionContextResponse', {
+    'message': int,
+    'offset': int,
+    'content': str,
+    'total_characters': int,
+    'next_offset': Optional[int],
+    'format': NotRequired[str],
+})
+
 ChatCompletionGetParams = TypedDict('ChatCompletionGetParams', {
     'completion_id': str,
+})
+
+ChatCompletionGetResponseContext = TypedDict('ChatCompletionGetResponseContext', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
 })
 
 ChatCompletionGetResponseUsage = TypedDict('ChatCompletionGetResponseUsage', {
@@ -760,6 +794,7 @@ ChatCompletionGetResponseChoicesItem = TypedDict('ChatCompletionGetResponseChoic
 })
 
 ChatCompletionGetResponse = TypedDict('ChatCompletionGetResponse', {
+    'context': NotRequired[ChatCompletionGetResponseContext],
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
@@ -1057,6 +1092,19 @@ ChatTaskGetParams = TypedDict('ChatTaskGetParams', {
     'id': str,
 })
 
+ChatTaskGetResponseErrorReport = TypedDict('ChatTaskGetResponseErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
 ChatTaskGetResponseOutcome = TypedDict('ChatTaskGetResponseOutcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
@@ -1072,6 +1120,7 @@ ChatTaskGetResponseInputRequest = TypedDict('ChatTaskGetResponseInputRequest', {
 })
 
 ChatTaskGetResponse = TypedDict('ChatTaskGetResponse', {
+    'error_report': NotRequired[ChatTaskGetResponseErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
@@ -1080,6 +1129,55 @@ ChatTaskGetResponse = TypedDict('ChatTaskGetResponse', {
     'output': str,
     'error': NotRequired[Optional[str]],
     'input_request': NotRequired[ChatTaskGetResponseInputRequest],
+    'waiting_for_resources': NotRequired[bool],
+    'plan': NotRequired[Any],
+    'resources': NotRequired[List[Dict[str, Any]]],
+    'execution': NotRequired[Any],
+    'next_actions': NotRequired[List[Any]],
+    'usage': NotRequired[Dict[str, Any]],
+})
+
+ChatTaskResumeParams = TypedDict('ChatTaskResumeParams', {
+    'id': str,
+})
+
+ChatTaskResumeResponseErrorReport = TypedDict('ChatTaskResumeResponseErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ChatTaskResumeResponseOutcome = TypedDict('ChatTaskResumeResponseOutcome', {
+    'version': Literal[1],
+    'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
+    'reason': NotRequired[Optional[str]],
+    'remaining': List[str],
+    'evidence': List[str],
+})
+
+ChatTaskResumeResponseInputRequest = TypedDict('ChatTaskResumeResponseInputRequest', {
+    'id': NotRequired[str],
+    'question': NotRequired[str],
+    'options': NotRequired[List[str]],
+})
+
+ChatTaskResumeResponse = TypedDict('ChatTaskResumeResponse', {
+    'error_report': NotRequired[ChatTaskResumeResponseErrorReport],
+    'id': str,
+    'state': str,
+    'settled': bool,
+    'outcome': NotRequired[ChatTaskResumeResponseOutcome],
+    'runtime': NotRequired[str],
+    'output': str,
+    'error': NotRequired[Optional[str]],
+    'input_request': NotRequired[ChatTaskResumeResponseInputRequest],
     'waiting_for_resources': NotRequired[bool],
     'plan': NotRequired[Any],
     'resources': NotRequired[List[Dict[str, Any]]],
@@ -1135,6 +1233,19 @@ ChatTaskStartParams = TypedDict('ChatTaskStartParams', {
     'body': ChatTaskStartParamsBody,
 })
 
+ChatTaskStartResponseErrorReport = TypedDict('ChatTaskStartResponseErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
 ChatTaskStartResponseOutcome = TypedDict('ChatTaskStartResponseOutcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
@@ -1150,6 +1261,7 @@ ChatTaskStartResponseInputRequest = TypedDict('ChatTaskStartResponseInputRequest
 })
 
 ChatTaskStartResponse = TypedDict('ChatTaskStartResponse', {
+    'error_report': NotRequired[ChatTaskStartResponseErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
@@ -1300,7 +1412,7 @@ MonitorConfigurationResponseAccess = TypedDict('MonitorConfigurationResponseAcce
     'starts_at': str,
     'ends_at': str,
     'request_limit': int,
-    'plan': Literal['trial', 'monthly', 'daily'],
+    'plan': Literal['trial', 'monthly', 'daily', 'subscription'],
 })
 
 MonitorConfigurationResponseCapabilitiesLimits = TypedDict('MonitorConfigurationResponseCapabilitiesLimits', {
@@ -4937,11 +5049,51 @@ ToolsCallParamsBody59Arguments = TypedDict('ToolsCallParamsBody59Arguments', {
 })
 
 ToolsCallParamsBody59 = TypedDict('ToolsCallParamsBody59', {
-    'name': Literal['workspace_billing_get'],
+    'name': Literal['workspace_billing_hub'],
     'arguments': NotRequired[ToolsCallParamsBody59Arguments],
 })
 
-ToolsCallParamsBody60ArgumentsBodyBilling = TypedDict('ToolsCallParamsBody60ArgumentsBodyBilling', {
+ToolsCallParamsBody60Arguments = TypedDict('ToolsCallParamsBody60Arguments', {
+    'body': Dict[str, Any],
+})
+
+ToolsCallParamsBody60 = TypedDict('ToolsCallParamsBody60', {
+    'name': Literal['workspace_billing_renewal_pay'],
+    'arguments': ToolsCallParamsBody60Arguments,
+})
+
+ToolsCallParamsBody61Arguments = TypedDict('ToolsCallParamsBody61Arguments', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+ToolsCallParamsBody61 = TypedDict('ToolsCallParamsBody61', {
+    'name': Literal['workspace_billing_invoice_pay'],
+    'arguments': ToolsCallParamsBody61Arguments,
+})
+
+ToolsCallParamsBody62ArgumentsBody = TypedDict('ToolsCallParamsBody62ArgumentsBody', {
+    'daily_cents': Optional[int],
+    'monthly_cents': Optional[int],
+    'solana_daily_cents': Optional[int],
+    'solana_monthly_cents': Optional[int],
+    'card_daily_cents': Optional[int],
+    'card_monthly_cents': Optional[int],
+    'low_credit_threshold': int,
+    'x402_enabled': bool,
+    'version': int,
+})
+
+ToolsCallParamsBody62Arguments = TypedDict('ToolsCallParamsBody62Arguments', {
+    'body': ToolsCallParamsBody62ArgumentsBody,
+})
+
+ToolsCallParamsBody62 = TypedDict('ToolsCallParamsBody62', {
+    'name': Literal['workspace_billing_limits'],
+    'arguments': ToolsCallParamsBody62Arguments,
+})
+
+ToolsCallParamsBody63ArgumentsBodyBilling = TypedDict('ToolsCallParamsBody63ArgumentsBodyBilling', {
     'kind': Literal['person', 'company'],
     'name': str,
     'email': str,
@@ -4954,166 +5106,336 @@ ToolsCallParamsBody60ArgumentsBodyBilling = TypedDict('ToolsCallParamsBody60Argu
     'country_confirmed': NotRequired[bool],
 })
 
-ToolsCallParamsBody60ArgumentsBody = TypedDict('ToolsCallParamsBody60ArgumentsBody', {
-    'request_id': str,
-    'credits': int,
-    'chain': Literal['solana'],
-    'symbol': Literal['USDC'],
-    'billing': ToolsCallParamsBody60ArgumentsBodyBilling,
-    'terms_version': Literal['2026-11-15'],
-    'discount_code_id': NotRequired[str],
-})
-
-ToolsCallParamsBody60Arguments = TypedDict('ToolsCallParamsBody60Arguments', {
-    'body': ToolsCallParamsBody60ArgumentsBody,
-})
-
-ToolsCallParamsBody60 = TypedDict('ToolsCallParamsBody60', {
-    'name': Literal['workspace_checkout_create'],
-    'arguments': ToolsCallParamsBody60Arguments,
-})
-
-ToolsCallParamsBody61Arguments = TypedDict('ToolsCallParamsBody61Arguments', {
-    'id': str,
-    'query': NotRequired[Dict[str, Any]],
-})
-
-ToolsCallParamsBody61 = TypedDict('ToolsCallParamsBody61', {
-    'name': Literal['workspace_checkout_get'],
-    'arguments': ToolsCallParamsBody61Arguments,
-})
-
-ToolsCallParamsBody62Arguments = TypedDict('ToolsCallParamsBody62Arguments', {
-    'id': str,
-    'body': Dict[str, Any],
-})
-
-ToolsCallParamsBody62 = TypedDict('ToolsCallParamsBody62', {
-    'name': Literal['workspace_checkout_refresh'],
-    'arguments': ToolsCallParamsBody62Arguments,
-})
-
 ToolsCallParamsBody63ArgumentsBody = TypedDict('ToolsCallParamsBody63ArgumentsBody', {
-    'payer': str,
+    'request_id': str,
+    'method': Literal['solana', 'card'],
+    'kind': Literal['auto_topup', 'subscription'],
+    'credits': NotRequired[int],
+    'plan_id': NotRequired[Literal['solo', 'pro', 'hacker']],
+    'interval': NotRequired[Literal['monthly', 'annual']],
+    'threshold_credits': NotRequired[int],
+    'max_charge_cents': int,
+    'allowance_cents': int,
+    'allowance_period_days': NotRequired[Literal[30]],
+    'expires_at': str,
+    'wallet': NotRequired[str],
+    'billing': ToolsCallParamsBody63ArgumentsBodyBilling,
+    'terms_version': Literal['2026-11-15'],
+    'consent_version': Literal['2026-12-10.1'],
+    'consent': Literal[True],
 })
 
 ToolsCallParamsBody63Arguments = TypedDict('ToolsCallParamsBody63Arguments', {
-    'id': str,
     'body': ToolsCallParamsBody63ArgumentsBody,
 })
 
 ToolsCallParamsBody63 = TypedDict('ToolsCallParamsBody63', {
-    'name': Literal['workspace_checkout_prepare'],
+    'name': Literal['workspace_billing_authorize'],
     'arguments': ToolsCallParamsBody63Arguments,
 })
 
-ToolsCallParamsBody64ArgumentsBody = TypedDict('ToolsCallParamsBody64ArgumentsBody', {
+ToolsCallParamsBody64Arguments = TypedDict('ToolsCallParamsBody64Arguments', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+ToolsCallParamsBody64 = TypedDict('ToolsCallParamsBody64', {
+    'name': Literal['workspace_billing_wallet_prepare'],
+    'arguments': ToolsCallParamsBody64Arguments,
+})
+
+ToolsCallParamsBody65ArgumentsBody = TypedDict('ToolsCallParamsBody65ArgumentsBody', {
+    'signed_transaction': str,
+    'version': int,
+    'revoke': NotRequired[bool],
+})
+
+ToolsCallParamsBody65Arguments = TypedDict('ToolsCallParamsBody65Arguments', {
+    'id': str,
+    'body': ToolsCallParamsBody65ArgumentsBody,
+})
+
+ToolsCallParamsBody65 = TypedDict('ToolsCallParamsBody65', {
+    'name': Literal['workspace_billing_wallet_submit'],
+    'arguments': ToolsCallParamsBody65Arguments,
+})
+
+ToolsCallParamsBody66ArgumentsBodyBilling = TypedDict('ToolsCallParamsBody66ArgumentsBodyBilling', {
+    'kind': Literal['person', 'company'],
+    'name': str,
+    'email': str,
+    'country': str,
+    'line1': NotRequired[str],
+    'city': NotRequired[str],
+    'postal_code': NotRequired[str],
+    'state': NotRequired[str],
+    'tax_id': NotRequired[str],
+    'country_confirmed': NotRequired[bool],
+})
+
+ToolsCallParamsBody66ArgumentsBody = TypedDict('ToolsCallParamsBody66ArgumentsBody', {
+    'billing': ToolsCallParamsBody66ArgumentsBodyBilling,
+    'terms_version': Literal['2026-11-15'],
+    'consent': Literal[True],
+})
+
+ToolsCallParamsBody66Arguments = TypedDict('ToolsCallParamsBody66Arguments', {
+    'body': ToolsCallParamsBody66ArgumentsBody,
+})
+
+ToolsCallParamsBody66 = TypedDict('ToolsCallParamsBody66', {
+    'name': Literal['workspace_billing_agent_profile'],
+    'arguments': ToolsCallParamsBody66Arguments,
+})
+
+ToolsCallParamsBody67ArgumentsBody = TypedDict('ToolsCallParamsBody67ArgumentsBody', {
+    'signature': str,
+    'version': int,
+})
+
+ToolsCallParamsBody67Arguments = TypedDict('ToolsCallParamsBody67Arguments', {
+    'id': str,
+    'body': ToolsCallParamsBody67ArgumentsBody,
+})
+
+ToolsCallParamsBody67 = TypedDict('ToolsCallParamsBody67', {
+    'name': Literal['workspace_billing_wallet_confirm'],
+    'arguments': ToolsCallParamsBody67Arguments,
+})
+
+ToolsCallParamsBody68ArgumentsBody = TypedDict('ToolsCallParamsBody68ArgumentsBody', {
+    'request_id': str,
+    'version': int,
+    'action': Literal['pause', 'resume', 'cancel'],
+})
+
+ToolsCallParamsBody68Arguments = TypedDict('ToolsCallParamsBody68Arguments', {
+    'id': str,
+    'body': ToolsCallParamsBody68ArgumentsBody,
+})
+
+ToolsCallParamsBody68 = TypedDict('ToolsCallParamsBody68', {
+    'name': Literal['workspace_billing_authorization_action'],
+    'arguments': ToolsCallParamsBody68Arguments,
+})
+
+ToolsCallParamsBody69Arguments = TypedDict('ToolsCallParamsBody69Arguments', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+ToolsCallParamsBody69 = TypedDict('ToolsCallParamsBody69', {
+    'name': Literal['workspace_billing_revoke_prepare'],
+    'arguments': ToolsCallParamsBody69Arguments,
+})
+
+ToolsCallParamsBody70Arguments = TypedDict('ToolsCallParamsBody70Arguments', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+ToolsCallParamsBody70 = TypedDict('ToolsCallParamsBody70', {
+    'name': Literal['workspace_billing_revoke_confirm'],
+    'arguments': ToolsCallParamsBody70Arguments,
+})
+
+ToolsCallParamsBody71ArgumentsBody = TypedDict('ToolsCallParamsBody71ArgumentsBody', {
+    'request_id': str,
+    'credits': int,
+    'payment_signature': NotRequired[str],
+})
+
+ToolsCallParamsBody71Arguments = TypedDict('ToolsCallParamsBody71Arguments', {
+    'body': ToolsCallParamsBody71ArgumentsBody,
+})
+
+ToolsCallParamsBody71 = TypedDict('ToolsCallParamsBody71', {
+    'name': Literal['workspace_billing_x402'],
+    'arguments': ToolsCallParamsBody71Arguments,
+})
+
+ToolsCallParamsBody72Arguments = TypedDict('ToolsCallParamsBody72Arguments', {
+    'query': NotRequired[Dict[str, Any]],
+})
+
+ToolsCallParamsBody72 = TypedDict('ToolsCallParamsBody72', {
+    'name': Literal['workspace_billing_get'],
+    'arguments': NotRequired[ToolsCallParamsBody72Arguments],
+})
+
+ToolsCallParamsBody73ArgumentsBodyBilling = TypedDict('ToolsCallParamsBody73ArgumentsBodyBilling', {
+    'kind': Literal['person', 'company'],
+    'name': str,
+    'email': str,
+    'country': str,
+    'line1': NotRequired[str],
+    'city': NotRequired[str],
+    'postal_code': NotRequired[str],
+    'state': NotRequired[str],
+    'tax_id': NotRequired[str],
+    'country_confirmed': NotRequired[bool],
+})
+
+ToolsCallParamsBody73ArgumentsBody = TypedDict('ToolsCallParamsBody73ArgumentsBody', {
+    'request_id': str,
+    'credits': int,
+    'chain': Literal['solana'],
+    'symbol': Literal['USDC'],
+    'billing': ToolsCallParamsBody73ArgumentsBodyBilling,
+    'terms_version': Literal['2026-11-15'],
+    'discount_code_id': NotRequired[str],
+})
+
+ToolsCallParamsBody73Arguments = TypedDict('ToolsCallParamsBody73Arguments', {
+    'body': ToolsCallParamsBody73ArgumentsBody,
+})
+
+ToolsCallParamsBody73 = TypedDict('ToolsCallParamsBody73', {
+    'name': Literal['workspace_checkout_create'],
+    'arguments': ToolsCallParamsBody73Arguments,
+})
+
+ToolsCallParamsBody74Arguments = TypedDict('ToolsCallParamsBody74Arguments', {
+    'id': str,
+    'query': NotRequired[Dict[str, Any]],
+})
+
+ToolsCallParamsBody74 = TypedDict('ToolsCallParamsBody74', {
+    'name': Literal['workspace_checkout_get'],
+    'arguments': ToolsCallParamsBody74Arguments,
+})
+
+ToolsCallParamsBody75Arguments = TypedDict('ToolsCallParamsBody75Arguments', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+ToolsCallParamsBody75 = TypedDict('ToolsCallParamsBody75', {
+    'name': Literal['workspace_checkout_refresh'],
+    'arguments': ToolsCallParamsBody75Arguments,
+})
+
+ToolsCallParamsBody76ArgumentsBody = TypedDict('ToolsCallParamsBody76ArgumentsBody', {
+    'payer': str,
+})
+
+ToolsCallParamsBody76Arguments = TypedDict('ToolsCallParamsBody76Arguments', {
+    'id': str,
+    'body': ToolsCallParamsBody76ArgumentsBody,
+})
+
+ToolsCallParamsBody76 = TypedDict('ToolsCallParamsBody76', {
+    'name': Literal['workspace_checkout_prepare'],
+    'arguments': ToolsCallParamsBody76Arguments,
+})
+
+ToolsCallParamsBody77ArgumentsBody = TypedDict('ToolsCallParamsBody77ArgumentsBody', {
     'transactionHash': str,
     'signedTransaction': NotRequired[str],
     'retry': NotRequired[Literal[True]],
 })
 
-ToolsCallParamsBody64Arguments = TypedDict('ToolsCallParamsBody64Arguments', {
+ToolsCallParamsBody77Arguments = TypedDict('ToolsCallParamsBody77Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody64ArgumentsBody,
+    'body': ToolsCallParamsBody77ArgumentsBody,
 })
 
-ToolsCallParamsBody64 = TypedDict('ToolsCallParamsBody64', {
+ToolsCallParamsBody77 = TypedDict('ToolsCallParamsBody77', {
     'name': Literal['workspace_checkout_submit'],
-    'arguments': ToolsCallParamsBody64Arguments,
+    'arguments': ToolsCallParamsBody77Arguments,
 })
 
-ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item0 = TypedDict('ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item0', {
+ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item0 = TypedDict('ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item0', {
     'type': Literal['text'],
     'text': str,
 })
 
-ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1ImageUrl = TypedDict('ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1ImageUrl', {
+ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1ImageUrl = TypedDict('ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1ImageUrl', {
     'url': str,
     'detail': NotRequired[Literal['auto']],
 })
 
-ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1 = TypedDict('ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1', {
+ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1 = TypedDict('ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1', {
     'type': Literal['image_url'],
-    'image_url': ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1ImageUrl,
+    'image_url': ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1ImageUrl,
 })
 
-ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItemFunction = TypedDict('ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItemFunction', {
+ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItemFunction = TypedDict('ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItemFunction', {
     'name': str,
     'arguments': str,
 })
 
-ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItem = TypedDict('ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItem', {
+ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItem = TypedDict('ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItem', {
     'id': str,
     'type': Literal['function'],
-    'function': ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItemFunction,
+    'function': ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItemFunction,
 })
 
-ToolsCallParamsBody65ArgumentsBodyMessagesItem = TypedDict('ToolsCallParamsBody65ArgumentsBodyMessagesItem', {
+ToolsCallParamsBody78ArgumentsBodyMessagesItem = TypedDict('ToolsCallParamsBody78ArgumentsBodyMessagesItem', {
     'role': Literal['system', 'developer', 'user', 'assistant', 'tool'],
-    'content': Union[str, List[Union[ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item0, ToolsCallParamsBody65ArgumentsBodyMessagesItemContent1Item1]], None],
-    'tool_calls': NotRequired[List[ToolsCallParamsBody65ArgumentsBodyMessagesItemToolCallsItem]],
+    'content': Union[str, List[Union[ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item0, ToolsCallParamsBody78ArgumentsBodyMessagesItemContent1Item1]], None],
+    'tool_calls': NotRequired[List[ToolsCallParamsBody78ArgumentsBodyMessagesItemToolCallsItem]],
     'tool_call_id': NotRequired[str],
     'name': NotRequired[str],
 })
 
-ToolsCallParamsBody65ArgumentsBodyStreamOptions = TypedDict('ToolsCallParamsBody65ArgumentsBodyStreamOptions', {
+ToolsCallParamsBody78ArgumentsBodyStreamOptions = TypedDict('ToolsCallParamsBody78ArgumentsBodyStreamOptions', {
     'include_usage': NotRequired[bool],
 })
 
-ToolsCallParamsBody65ArgumentsBodyToolsItemFunction = TypedDict('ToolsCallParamsBody65ArgumentsBodyToolsItemFunction', {
+ToolsCallParamsBody78ArgumentsBodyToolsItemFunction = TypedDict('ToolsCallParamsBody78ArgumentsBodyToolsItemFunction', {
     'name': str,
     'description': NotRequired[str],
     'parameters': Dict[str, Any],
     'strict': NotRequired[bool],
 })
 
-ToolsCallParamsBody65ArgumentsBodyToolsItem = TypedDict('ToolsCallParamsBody65ArgumentsBodyToolsItem', {
+ToolsCallParamsBody78ArgumentsBodyToolsItem = TypedDict('ToolsCallParamsBody78ArgumentsBodyToolsItem', {
     'type': Literal['function'],
-    'function': ToolsCallParamsBody65ArgumentsBodyToolsItemFunction,
+    'function': ToolsCallParamsBody78ArgumentsBodyToolsItemFunction,
 })
 
-ToolsCallParamsBody65ArgumentsBodyToolChoice1Function = TypedDict('ToolsCallParamsBody65ArgumentsBodyToolChoice1Function', {
+ToolsCallParamsBody78ArgumentsBodyToolChoice1Function = TypedDict('ToolsCallParamsBody78ArgumentsBodyToolChoice1Function', {
     'name': str,
 })
 
-ToolsCallParamsBody65ArgumentsBodyToolChoice1 = TypedDict('ToolsCallParamsBody65ArgumentsBodyToolChoice1', {
+ToolsCallParamsBody78ArgumentsBodyToolChoice1 = TypedDict('ToolsCallParamsBody78ArgumentsBodyToolChoice1', {
     'type': Literal['function'],
-    'function': ToolsCallParamsBody65ArgumentsBodyToolChoice1Function,
+    'function': ToolsCallParamsBody78ArgumentsBodyToolChoice1Function,
 })
 
-ToolsCallParamsBody65ArgumentsBodyResponseFormat0 = TypedDict('ToolsCallParamsBody65ArgumentsBodyResponseFormat0', {
+ToolsCallParamsBody78ArgumentsBodyResponseFormat0 = TypedDict('ToolsCallParamsBody78ArgumentsBodyResponseFormat0', {
     'type': Literal['text'],
 })
 
-ToolsCallParamsBody65ArgumentsBodyResponseFormat1 = TypedDict('ToolsCallParamsBody65ArgumentsBodyResponseFormat1', {
+ToolsCallParamsBody78ArgumentsBodyResponseFormat1 = TypedDict('ToolsCallParamsBody78ArgumentsBodyResponseFormat1', {
     'type': Literal['json_object'],
 })
 
-ToolsCallParamsBody65ArgumentsBodyResponseFormat2JsonSchema = TypedDict('ToolsCallParamsBody65ArgumentsBodyResponseFormat2JsonSchema', {
+ToolsCallParamsBody78ArgumentsBodyResponseFormat2JsonSchema = TypedDict('ToolsCallParamsBody78ArgumentsBodyResponseFormat2JsonSchema', {
     'name': str,
     'description': NotRequired[str],
     'schema': Dict[str, Any],
     'strict': NotRequired[bool],
 })
 
-ToolsCallParamsBody65ArgumentsBodyResponseFormat2 = TypedDict('ToolsCallParamsBody65ArgumentsBodyResponseFormat2', {
+ToolsCallParamsBody78ArgumentsBodyResponseFormat2 = TypedDict('ToolsCallParamsBody78ArgumentsBodyResponseFormat2', {
     'type': Literal['json_schema'],
-    'json_schema': ToolsCallParamsBody65ArgumentsBodyResponseFormat2JsonSchema,
+    'json_schema': ToolsCallParamsBody78ArgumentsBodyResponseFormat2JsonSchema,
 })
 
-ToolsCallParamsBody65ArgumentsBody = TypedDict('ToolsCallParamsBody65ArgumentsBody', {
+ToolsCallParamsBody78ArgumentsBody = TypedDict('ToolsCallParamsBody78ArgumentsBody', {
     'model': Literal['proxy-1'],
-    'messages': List[ToolsCallParamsBody65ArgumentsBodyMessagesItem],
+    'messages': List[ToolsCallParamsBody78ArgumentsBodyMessagesItem],
     'max_tokens': NotRequired[int],
     'max_completion_tokens': NotRequired[int],
     'temperature': NotRequired[float],
     'stream': NotRequired[Literal[False]],
-    'stream_options': NotRequired[Optional[ToolsCallParamsBody65ArgumentsBodyStreamOptions]],
-    'tools': NotRequired[List[ToolsCallParamsBody65ArgumentsBodyToolsItem]],
-    'tool_choice': NotRequired[Union[Literal['auto', 'none', 'required'], ToolsCallParamsBody65ArgumentsBodyToolChoice1]],
+    'stream_options': NotRequired[Optional[ToolsCallParamsBody78ArgumentsBodyStreamOptions]],
+    'tools': NotRequired[List[ToolsCallParamsBody78ArgumentsBodyToolsItem]],
+    'tool_choice': NotRequired[Union[Literal['auto', 'none', 'required'], ToolsCallParamsBody78ArgumentsBodyToolChoice1]],
     'parallel_tool_calls': NotRequired[bool],
-    'response_format': NotRequired[Union[ToolsCallParamsBody65ArgumentsBodyResponseFormat0, ToolsCallParamsBody65ArgumentsBodyResponseFormat1, ToolsCallParamsBody65ArgumentsBodyResponseFormat2]],
+    'response_format': NotRequired[Union[ToolsCallParamsBody78ArgumentsBodyResponseFormat0, ToolsCallParamsBody78ArgumentsBodyResponseFormat1, ToolsCallParamsBody78ArgumentsBodyResponseFormat2]],
     'stop': NotRequired[Optional[Union[str, List[str]]]],
     'top_p': NotRequired[float],
     'seed': NotRequired[int],
@@ -5121,48 +5443,63 @@ ToolsCallParamsBody65ArgumentsBody = TypedDict('ToolsCallParamsBody65ArgumentsBo
     'frequency_penalty': NotRequired[float],
     'n': NotRequired[Literal[1]],
     'user': NotRequired[str],
-    'store': NotRequired[Literal[True]],
+    'store': NotRequired[bool],
 })
 
-ToolsCallParamsBody65Arguments = TypedDict('ToolsCallParamsBody65Arguments', {
-    'body': ToolsCallParamsBody65ArgumentsBody,
+ToolsCallParamsBody78Arguments = TypedDict('ToolsCallParamsBody78Arguments', {
+    'body': ToolsCallParamsBody78ArgumentsBody,
     'idempotency_key': str,
 })
 
-ToolsCallParamsBody65 = TypedDict('ToolsCallParamsBody65', {
+ToolsCallParamsBody78 = TypedDict('ToolsCallParamsBody78', {
     'name': Literal['chat_complete'],
-    'arguments': ToolsCallParamsBody65Arguments,
+    'arguments': ToolsCallParamsBody78Arguments,
 })
 
-ToolsCallParamsBody66Arguments = TypedDict('ToolsCallParamsBody66Arguments', {
+ToolsCallParamsBody79ArgumentsQuery = TypedDict('ToolsCallParamsBody79ArgumentsQuery', {
+    'message': int,
+    'offset': NotRequired[int],
+})
+
+ToolsCallParamsBody79Arguments = TypedDict('ToolsCallParamsBody79Arguments', {
+    'completion_id': str,
+    'query': ToolsCallParamsBody79ArgumentsQuery,
+})
+
+ToolsCallParamsBody79 = TypedDict('ToolsCallParamsBody79', {
+    'name': Literal['chat_completion_context'],
+    'arguments': ToolsCallParamsBody79Arguments,
+})
+
+ToolsCallParamsBody80Arguments = TypedDict('ToolsCallParamsBody80Arguments', {
     'completion_id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody66 = TypedDict('ToolsCallParamsBody66', {
+ToolsCallParamsBody80 = TypedDict('ToolsCallParamsBody80', {
     'name': Literal['chat_completion_get'],
-    'arguments': ToolsCallParamsBody66Arguments,
+    'arguments': ToolsCallParamsBody80Arguments,
 })
 
-ToolsCallParamsBody67Arguments = TypedDict('ToolsCallParamsBody67Arguments', {
+ToolsCallParamsBody81Arguments = TypedDict('ToolsCallParamsBody81Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody67 = TypedDict('ToolsCallParamsBody67', {
+ToolsCallParamsBody81 = TypedDict('ToolsCallParamsBody81', {
     'name': Literal['chat_models'],
-    'arguments': NotRequired[ToolsCallParamsBody67Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody81Arguments],
 })
 
-ToolsCallParamsBody68Arguments = TypedDict('ToolsCallParamsBody68Arguments', {
+ToolsCallParamsBody82Arguments = TypedDict('ToolsCallParamsBody82Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody68 = TypedDict('ToolsCallParamsBody68', {
+ToolsCallParamsBody82 = TypedDict('ToolsCallParamsBody82', {
     'name': Literal['chat_account'],
-    'arguments': NotRequired[ToolsCallParamsBody68Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody82Arguments],
 })
 
-ToolsCallParamsBody69ArgumentsBody = TypedDict('ToolsCallParamsBody69ArgumentsBody', {
+ToolsCallParamsBody83ArgumentsBody = TypedDict('ToolsCallParamsBody83ArgumentsBody', {
     'id': str,
     'hours': NotRequired[int],
     'days': NotRequired[int],
@@ -5170,36 +5507,36 @@ ToolsCallParamsBody69ArgumentsBody = TypedDict('ToolsCallParamsBody69ArgumentsBo
     'daily_credits': int,
 })
 
-ToolsCallParamsBody69Arguments = TypedDict('ToolsCallParamsBody69Arguments', {
-    'body': ToolsCallParamsBody69ArgumentsBody,
+ToolsCallParamsBody83Arguments = TypedDict('ToolsCallParamsBody83Arguments', {
+    'body': ToolsCallParamsBody83ArgumentsBody,
 })
 
-ToolsCallParamsBody69 = TypedDict('ToolsCallParamsBody69', {
+ToolsCallParamsBody83 = TypedDict('ToolsCallParamsBody83', {
     'name': Literal['chat_access_activate'],
-    'arguments': ToolsCallParamsBody69Arguments,
+    'arguments': ToolsCallParamsBody83Arguments,
 })
 
-ToolsCallParamsBody70ArgumentsBody = TypedDict('ToolsCallParamsBody70ArgumentsBody', {
+ToolsCallParamsBody84ArgumentsBody = TypedDict('ToolsCallParamsBody84ArgumentsBody', {
     'enabled': bool,
     'daily_credits': NotRequired[Optional[int]],
 })
 
-ToolsCallParamsBody70Arguments = TypedDict('ToolsCallParamsBody70Arguments', {
-    'body': ToolsCallParamsBody70ArgumentsBody,
+ToolsCallParamsBody84Arguments = TypedDict('ToolsCallParamsBody84Arguments', {
+    'body': ToolsCallParamsBody84ArgumentsBody,
 })
 
-ToolsCallParamsBody70 = TypedDict('ToolsCallParamsBody70', {
+ToolsCallParamsBody84 = TypedDict('ToolsCallParamsBody84', {
     'name': Literal['chat_access_renewal'],
-    'arguments': ToolsCallParamsBody70Arguments,
+    'arguments': ToolsCallParamsBody84Arguments,
 })
 
-ToolsCallParamsBody71ArgumentsBodyImagesItem = TypedDict('ToolsCallParamsBody71ArgumentsBodyImagesItem', {
+ToolsCallParamsBody85ArgumentsBodyImagesItem = TypedDict('ToolsCallParamsBody85ArgumentsBodyImagesItem', {
     'id': str,
     'name': str,
     'data_url': str,
 })
 
-ToolsCallParamsBody71ArgumentsBody = TypedDict('ToolsCallParamsBody71ArgumentsBody', {
+ToolsCallParamsBody85ArgumentsBody = TypedDict('ToolsCallParamsBody85ArgumentsBody', {
     'id': str,
     'conversation_id': str,
     'protocol': Literal[2],
@@ -5207,7 +5544,7 @@ ToolsCallParamsBody71ArgumentsBody = TypedDict('ToolsCallParamsBody71ArgumentsBo
     'mode': Literal['ask', 'coding', 'pentest', 'hacking'],
     'message': str,
     'references': NotRequired[List[Dict[str, Any]]],
-    'images': NotRequired[List[ToolsCallParamsBody71ArgumentsBodyImagesItem]],
+    'images': NotRequired[List[ToolsCallParamsBody85ArgumentsBodyImagesItem]],
     'read_only': NotRequired[bool],
     'plan_only': NotRequired[bool],
     'git_version': NotRequired[Literal[1]],
@@ -5216,132 +5553,141 @@ ToolsCallParamsBody71ArgumentsBody = TypedDict('ToolsCallParamsBody71ArgumentsBo
     'knowledge_version': NotRequired[Literal[1]],
 })
 
-ToolsCallParamsBody71Arguments = TypedDict('ToolsCallParamsBody71Arguments', {
-    'body': ToolsCallParamsBody71ArgumentsBody,
+ToolsCallParamsBody85Arguments = TypedDict('ToolsCallParamsBody85Arguments', {
+    'body': ToolsCallParamsBody85ArgumentsBody,
 })
 
-ToolsCallParamsBody71 = TypedDict('ToolsCallParamsBody71', {
+ToolsCallParamsBody85 = TypedDict('ToolsCallParamsBody85', {
     'name': Literal['chat_task_start'],
-    'arguments': ToolsCallParamsBody71Arguments,
+    'arguments': ToolsCallParamsBody85Arguments,
 })
 
-ToolsCallParamsBody72Arguments = TypedDict('ToolsCallParamsBody72Arguments', {
+ToolsCallParamsBody86Arguments = TypedDict('ToolsCallParamsBody86Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody72 = TypedDict('ToolsCallParamsBody72', {
+ToolsCallParamsBody86 = TypedDict('ToolsCallParamsBody86', {
     'name': Literal['chat_task_get'],
-    'arguments': ToolsCallParamsBody72Arguments,
+    'arguments': ToolsCallParamsBody86Arguments,
 })
 
-ToolsCallParamsBody73Arguments = TypedDict('ToolsCallParamsBody73Arguments', {
+ToolsCallParamsBody87Arguments = TypedDict('ToolsCallParamsBody87Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody73 = TypedDict('ToolsCallParamsBody73', {
-    'name': Literal['chat_task_cancel'],
-    'arguments': ToolsCallParamsBody73Arguments,
+ToolsCallParamsBody87 = TypedDict('ToolsCallParamsBody87', {
+    'name': Literal['chat_task_resume'],
+    'arguments': ToolsCallParamsBody87Arguments,
 })
 
-ToolsCallParamsBody74ArgumentsBody = TypedDict('ToolsCallParamsBody74ArgumentsBody', {
+ToolsCallParamsBody88Arguments = TypedDict('ToolsCallParamsBody88Arguments', {
+    'id': str,
+})
+
+ToolsCallParamsBody88 = TypedDict('ToolsCallParamsBody88', {
+    'name': Literal['chat_task_cancel'],
+    'arguments': ToolsCallParamsBody88Arguments,
+})
+
+ToolsCallParamsBody89ArgumentsBody = TypedDict('ToolsCallParamsBody89ArgumentsBody', {
     'request_id': str,
     'answer': NotRequired[str],
     'skipped': NotRequired[Literal[True]],
 })
 
-ToolsCallParamsBody74Arguments = TypedDict('ToolsCallParamsBody74Arguments', {
+ToolsCallParamsBody89Arguments = TypedDict('ToolsCallParamsBody89Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody74ArgumentsBody,
+    'body': ToolsCallParamsBody89ArgumentsBody,
 })
 
-ToolsCallParamsBody74 = TypedDict('ToolsCallParamsBody74', {
+ToolsCallParamsBody89 = TypedDict('ToolsCallParamsBody89', {
     'name': Literal['chat_task_answer'],
-    'arguments': ToolsCallParamsBody74Arguments,
+    'arguments': ToolsCallParamsBody89Arguments,
 })
 
-ToolsCallParamsBody75ArgumentsQuery = TypedDict('ToolsCallParamsBody75ArgumentsQuery', {
+ToolsCallParamsBody90ArgumentsQuery = TypedDict('ToolsCallParamsBody90ArgumentsQuery', {
     'kind': Literal['tools', 'commands', 'generations'],
     'page': NotRequired[int],
     'id': NotRequired[str],
     'view': NotRequired[Literal['page', 'detail']],
 })
 
-ToolsCallParamsBody75Arguments = TypedDict('ToolsCallParamsBody75Arguments', {
+ToolsCallParamsBody90Arguments = TypedDict('ToolsCallParamsBody90Arguments', {
     'id': str,
-    'query': ToolsCallParamsBody75ArgumentsQuery,
+    'query': ToolsCallParamsBody90ArgumentsQuery,
 })
 
-ToolsCallParamsBody75 = TypedDict('ToolsCallParamsBody75', {
+ToolsCallParamsBody90 = TypedDict('ToolsCallParamsBody90', {
     'name': Literal['chat_task_activity'],
-    'arguments': ToolsCallParamsBody75Arguments,
+    'arguments': ToolsCallParamsBody90Arguments,
 })
 
-ToolsCallParamsBody76ArgumentsQuery = TypedDict('ToolsCallParamsBody76ArgumentsQuery', {
+ToolsCallParamsBody91ArgumentsQuery = TypedDict('ToolsCallParamsBody91ArgumentsQuery', {
     'id': str,
 })
 
-ToolsCallParamsBody76Arguments = TypedDict('ToolsCallParamsBody76Arguments', {
+ToolsCallParamsBody91Arguments = TypedDict('ToolsCallParamsBody91Arguments', {
     'id': str,
-    'query': ToolsCallParamsBody76ArgumentsQuery,
+    'query': ToolsCallParamsBody91ArgumentsQuery,
 })
 
-ToolsCallParamsBody76 = TypedDict('ToolsCallParamsBody76', {
+ToolsCallParamsBody91 = TypedDict('ToolsCallParamsBody91', {
     'name': Literal['chat_task_artifact'],
-    'arguments': ToolsCallParamsBody76Arguments,
+    'arguments': ToolsCallParamsBody91Arguments,
 })
 
-ToolsCallParamsBody77ArgumentsBody = TypedDict('ToolsCallParamsBody77ArgumentsBody', {
+ToolsCallParamsBody92ArgumentsBody = TypedDict('ToolsCallParamsBody92ArgumentsBody', {
     'runtime': NotRequired[Literal['local', 'server']],
 })
 
-ToolsCallParamsBody77Arguments = TypedDict('ToolsCallParamsBody77Arguments', {
+ToolsCallParamsBody92Arguments = TypedDict('ToolsCallParamsBody92Arguments', {
     'id': str,
-    'body': NotRequired[ToolsCallParamsBody77ArgumentsBody],
+    'body': NotRequired[ToolsCallParamsBody92ArgumentsBody],
 })
 
-ToolsCallParamsBody77 = TypedDict('ToolsCallParamsBody77', {
+ToolsCallParamsBody92 = TypedDict('ToolsCallParamsBody92', {
     'name': Literal['chat_archive'],
-    'arguments': ToolsCallParamsBody77Arguments,
+    'arguments': ToolsCallParamsBody92Arguments,
 })
 
-ToolsCallParamsBody78ArgumentsQuery = TypedDict('ToolsCallParamsBody78ArgumentsQuery', {
+ToolsCallParamsBody93ArgumentsQuery = TypedDict('ToolsCallParamsBody93ArgumentsQuery', {
     'q': NotRequired[str],
     'page': NotRequired[int],
     'catalog': NotRequired[Literal['0', '1']],
 })
 
-ToolsCallParamsBody78Arguments = TypedDict('ToolsCallParamsBody78Arguments', {
+ToolsCallParamsBody93Arguments = TypedDict('ToolsCallParamsBody93Arguments', {
     'kind': Literal['findings', 'pentests', 'cases', 'evidence'],
-    'query': NotRequired[ToolsCallParamsBody78ArgumentsQuery],
+    'query': NotRequired[ToolsCallParamsBody93ArgumentsQuery],
 })
 
-ToolsCallParamsBody78 = TypedDict('ToolsCallParamsBody78', {
+ToolsCallParamsBody93 = TypedDict('ToolsCallParamsBody93', {
     'name': Literal['chat_context_search'],
-    'arguments': ToolsCallParamsBody78Arguments,
+    'arguments': ToolsCallParamsBody93Arguments,
 })
 
-ToolsCallParamsBody79ArgumentsQuery = TypedDict('ToolsCallParamsBody79ArgumentsQuery', {
+ToolsCallParamsBody94ArgumentsQuery = TypedDict('ToolsCallParamsBody94ArgumentsQuery', {
     'source': NotRequired[str],
 })
 
-ToolsCallParamsBody79Arguments = TypedDict('ToolsCallParamsBody79Arguments', {
+ToolsCallParamsBody94Arguments = TypedDict('ToolsCallParamsBody94Arguments', {
     'kind': Literal['findings', 'pentests', 'cases', 'evidence'],
     'id': str,
-    'query': NotRequired[ToolsCallParamsBody79ArgumentsQuery],
+    'query': NotRequired[ToolsCallParamsBody94ArgumentsQuery],
 })
 
-ToolsCallParamsBody79 = TypedDict('ToolsCallParamsBody79', {
+ToolsCallParamsBody94 = TypedDict('ToolsCallParamsBody94', {
     'name': Literal['chat_context_get'],
-    'arguments': ToolsCallParamsBody79Arguments,
+    'arguments': ToolsCallParamsBody94Arguments,
 })
 
-ToolsCallParamsBody80ArgumentsBody0 = TypedDict('ToolsCallParamsBody80ArgumentsBody0', {
+ToolsCallParamsBody95ArgumentsBody0 = TypedDict('ToolsCallParamsBody95ArgumentsBody0', {
     'id': str,
     'operation': Literal['lookup_advisory'],
 })
 
-ToolsCallParamsBody80ArgumentsBody1PackagesItem = TypedDict('ToolsCallParamsBody80ArgumentsBody1PackagesItem', {
+ToolsCallParamsBody95ArgumentsBody1PackagesItem = TypedDict('ToolsCallParamsBody95ArgumentsBody1PackagesItem', {
     'ecosystem': str,
     'name': str,
     'version': str,
@@ -5349,97 +5695,97 @@ ToolsCallParamsBody80ArgumentsBody1PackagesItem = TypedDict('ToolsCallParamsBody
     'result_offset': NotRequired[int],
 })
 
-ToolsCallParamsBody80ArgumentsBody1 = TypedDict('ToolsCallParamsBody80ArgumentsBody1', {
-    'packages': List[ToolsCallParamsBody80ArgumentsBody1PackagesItem],
+ToolsCallParamsBody95ArgumentsBody1 = TypedDict('ToolsCallParamsBody95ArgumentsBody1', {
+    'packages': List[ToolsCallParamsBody95ArgumentsBody1PackagesItem],
     'operation': Literal['query_package_advisories'],
 })
 
-ToolsCallParamsBody80ArgumentsBody2 = TypedDict('ToolsCallParamsBody80ArgumentsBody2', {
+ToolsCallParamsBody95ArgumentsBody2 = TypedDict('ToolsCallParamsBody95ArgumentsBody2', {
     'query': str,
     'scope': Literal['all', 'documentation', 'evidence'],
     'page': int,
     'operation': Literal['search_knowledge'],
 })
 
-ToolsCallParamsBody80ArgumentsBody3 = TypedDict('ToolsCallParamsBody80ArgumentsBody3', {
+ToolsCallParamsBody95ArgumentsBody3 = TypedDict('ToolsCallParamsBody95ArgumentsBody3', {
     'id': str,
     'offset': int,
     'operation': Literal['read_evidence'],
 })
 
-ToolsCallParamsBody80ArgumentsBody4 = TypedDict('ToolsCallParamsBody80ArgumentsBody4', {
+ToolsCallParamsBody95ArgumentsBody4 = TypedDict('ToolsCallParamsBody95ArgumentsBody4', {
     'slug': str,
     'offset': int,
     'operation': Literal['read_knowledge_article'],
 })
 
-ToolsCallParamsBody80Arguments = TypedDict('ToolsCallParamsBody80Arguments', {
-    'body': Union[ToolsCallParamsBody80ArgumentsBody0, ToolsCallParamsBody80ArgumentsBody1, ToolsCallParamsBody80ArgumentsBody2, ToolsCallParamsBody80ArgumentsBody3, ToolsCallParamsBody80ArgumentsBody4],
+ToolsCallParamsBody95Arguments = TypedDict('ToolsCallParamsBody95Arguments', {
+    'body': Union[ToolsCallParamsBody95ArgumentsBody0, ToolsCallParamsBody95ArgumentsBody1, ToolsCallParamsBody95ArgumentsBody2, ToolsCallParamsBody95ArgumentsBody3, ToolsCallParamsBody95ArgumentsBody4],
 })
 
-ToolsCallParamsBody80 = TypedDict('ToolsCallParamsBody80', {
+ToolsCallParamsBody95 = TypedDict('ToolsCallParamsBody95', {
     'name': Literal['chat_knowledge'],
-    'arguments': ToolsCallParamsBody80Arguments,
+    'arguments': ToolsCallParamsBody95Arguments,
 })
 
-ToolsCallParamsBody81ArgumentsBody0 = TypedDict('ToolsCallParamsBody81ArgumentsBody0', {
+ToolsCallParamsBody96ArgumentsBody0 = TypedDict('ToolsCallParamsBody96ArgumentsBody0', {
     'type': Literal['search_web'],
     'query': str,
 })
 
-ToolsCallParamsBody81ArgumentsBody1 = TypedDict('ToolsCallParamsBody81ArgumentsBody1', {
+ToolsCallParamsBody96ArgumentsBody1 = TypedDict('ToolsCallParamsBody96ArgumentsBody1', {
     'type': Literal['read_web_page'],
     'url': str,
     'offset': NotRequired[int],
 })
 
-ToolsCallParamsBody81Arguments = TypedDict('ToolsCallParamsBody81Arguments', {
-    'body': Union[ToolsCallParamsBody81ArgumentsBody0, ToolsCallParamsBody81ArgumentsBody1],
+ToolsCallParamsBody96Arguments = TypedDict('ToolsCallParamsBody96Arguments', {
+    'body': Union[ToolsCallParamsBody96ArgumentsBody0, ToolsCallParamsBody96ArgumentsBody1],
 })
 
-ToolsCallParamsBody81 = TypedDict('ToolsCallParamsBody81', {
+ToolsCallParamsBody96 = TypedDict('ToolsCallParamsBody96', {
     'name': Literal['chat_research'],
-    'arguments': ToolsCallParamsBody81Arguments,
+    'arguments': ToolsCallParamsBody96Arguments,
 })
 
-ToolsCallParamsBody82Arguments = TypedDict('ToolsCallParamsBody82Arguments', {
+ToolsCallParamsBody97Arguments = TypedDict('ToolsCallParamsBody97Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody82 = TypedDict('ToolsCallParamsBody82', {
+ToolsCallParamsBody97 = TypedDict('ToolsCallParamsBody97', {
     'name': Literal['testing_capabilities'],
-    'arguments': NotRequired[ToolsCallParamsBody82Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody97Arguments],
 })
 
-ToolsCallParamsBody83Arguments = TypedDict('ToolsCallParamsBody83Arguments', {
+ToolsCallParamsBody98Arguments = TypedDict('ToolsCallParamsBody98Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody83 = TypedDict('ToolsCallParamsBody83', {
+ToolsCallParamsBody98 = TypedDict('ToolsCallParamsBody98', {
     'name': Literal['testing_catalog'],
-    'arguments': NotRequired[ToolsCallParamsBody83Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody98Arguments],
 })
 
-ToolsCallParamsBody84Arguments = TypedDict('ToolsCallParamsBody84Arguments', {
+ToolsCallParamsBody99Arguments = TypedDict('ToolsCallParamsBody99Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody84 = TypedDict('ToolsCallParamsBody84', {
+ToolsCallParamsBody99 = TypedDict('ToolsCallParamsBody99', {
     'name': Literal['testing_targets'],
-    'arguments': NotRequired[ToolsCallParamsBody84Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody99Arguments],
 })
 
-ToolsCallParamsBody85Arguments = TypedDict('ToolsCallParamsBody85Arguments', {
+ToolsCallParamsBody100Arguments = TypedDict('ToolsCallParamsBody100Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody85 = TypedDict('ToolsCallParamsBody85', {
+ToolsCallParamsBody100 = TypedDict('ToolsCallParamsBody100', {
     'name': Literal['testing_target_get'],
-    'arguments': ToolsCallParamsBody85Arguments,
+    'arguments': ToolsCallParamsBody100Arguments,
 })
 
-ToolsCallParamsBody86ArgumentsBody = TypedDict('ToolsCallParamsBody86ArgumentsBody', {
+ToolsCallParamsBody101ArgumentsBody = TypedDict('ToolsCallParamsBody101ArgumentsBody', {
     'origin': str,
     'authorized': Literal[True],
     'allow_network': NotRequired[bool],
@@ -5448,85 +5794,85 @@ ToolsCallParamsBody86ArgumentsBody = TypedDict('ToolsCallParamsBody86ArgumentsBo
     'origin_authorized': NotRequired[Literal[True]],
 })
 
-ToolsCallParamsBody86Arguments = TypedDict('ToolsCallParamsBody86Arguments', {
-    'body': ToolsCallParamsBody86ArgumentsBody,
+ToolsCallParamsBody101Arguments = TypedDict('ToolsCallParamsBody101Arguments', {
+    'body': ToolsCallParamsBody101ArgumentsBody,
 })
 
-ToolsCallParamsBody86 = TypedDict('ToolsCallParamsBody86', {
+ToolsCallParamsBody101 = TypedDict('ToolsCallParamsBody101', {
     'name': Literal['testing_target_add'],
-    'arguments': ToolsCallParamsBody86Arguments,
+    'arguments': ToolsCallParamsBody101Arguments,
 })
 
-ToolsCallParamsBody87ArgumentsBody = TypedDict('ToolsCallParamsBody87ArgumentsBody', {
+ToolsCallParamsBody102ArgumentsBody = TypedDict('ToolsCallParamsBody102ArgumentsBody', {
     'authorized': Literal[True],
 })
 
-ToolsCallParamsBody87Arguments = TypedDict('ToolsCallParamsBody87Arguments', {
+ToolsCallParamsBody102Arguments = TypedDict('ToolsCallParamsBody102Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody87ArgumentsBody,
+    'body': ToolsCallParamsBody102ArgumentsBody,
 })
 
-ToolsCallParamsBody87 = TypedDict('ToolsCallParamsBody87', {
+ToolsCallParamsBody102 = TypedDict('ToolsCallParamsBody102', {
     'name': Literal['testing_target_authorize'],
-    'arguments': ToolsCallParamsBody87Arguments,
+    'arguments': ToolsCallParamsBody102Arguments,
 })
 
-ToolsCallParamsBody88ArgumentsBody = TypedDict('ToolsCallParamsBody88ArgumentsBody', {
+ToolsCallParamsBody103ArgumentsBody = TypedDict('ToolsCallParamsBody103ArgumentsBody', {
     'method': Literal['dns', 'http'],
 })
 
-ToolsCallParamsBody88Arguments = TypedDict('ToolsCallParamsBody88Arguments', {
+ToolsCallParamsBody103Arguments = TypedDict('ToolsCallParamsBody103Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody88ArgumentsBody,
+    'body': ToolsCallParamsBody103ArgumentsBody,
 })
 
-ToolsCallParamsBody88 = TypedDict('ToolsCallParamsBody88', {
+ToolsCallParamsBody103 = TypedDict('ToolsCallParamsBody103', {
     'name': Literal['testing_target_verify'],
-    'arguments': ToolsCallParamsBody88Arguments,
+    'arguments': ToolsCallParamsBody103Arguments,
 })
 
-ToolsCallParamsBody89Arguments = TypedDict('ToolsCallParamsBody89Arguments', {
+ToolsCallParamsBody104Arguments = TypedDict('ToolsCallParamsBody104Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody89 = TypedDict('ToolsCallParamsBody89', {
+ToolsCallParamsBody104 = TypedDict('ToolsCallParamsBody104', {
     'name': Literal['testing_target_remove'],
-    'arguments': ToolsCallParamsBody89Arguments,
+    'arguments': ToolsCallParamsBody104Arguments,
 })
 
-ToolsCallParamsBody90ArgumentsQuery = TypedDict('ToolsCallParamsBody90ArgumentsQuery', {
+ToolsCallParamsBody105ArgumentsQuery = TypedDict('ToolsCallParamsBody105ArgumentsQuery', {
     'page': NotRequired[int],
     'q': NotRequired[str],
     'workload': Literal['pentest', 'load_test'],
     'domain': NotRequired[str],
 })
 
-ToolsCallParamsBody90Arguments = TypedDict('ToolsCallParamsBody90Arguments', {
-    'query': ToolsCallParamsBody90ArgumentsQuery,
+ToolsCallParamsBody105Arguments = TypedDict('ToolsCallParamsBody105Arguments', {
+    'query': ToolsCallParamsBody105ArgumentsQuery,
 })
 
-ToolsCallParamsBody90 = TypedDict('ToolsCallParamsBody90', {
+ToolsCallParamsBody105 = TypedDict('ToolsCallParamsBody105', {
     'name': Literal['testing_target_overview'],
-    'arguments': ToolsCallParamsBody90Arguments,
+    'arguments': ToolsCallParamsBody105Arguments,
 })
 
-ToolsCallParamsBody91ArgumentsQuery = TypedDict('ToolsCallParamsBody91ArgumentsQuery', {
+ToolsCallParamsBody106ArgumentsQuery = TypedDict('ToolsCallParamsBody106ArgumentsQuery', {
     'page': NotRequired[int],
     'q': NotRequired[str],
     'workload': Literal['pentest', 'load_test'],
     'domain': NotRequired[str],
 })
 
-ToolsCallParamsBody91Arguments = TypedDict('ToolsCallParamsBody91Arguments', {
-    'query': ToolsCallParamsBody91ArgumentsQuery,
+ToolsCallParamsBody106Arguments = TypedDict('ToolsCallParamsBody106Arguments', {
+    'query': ToolsCallParamsBody106ArgumentsQuery,
 })
 
-ToolsCallParamsBody91 = TypedDict('ToolsCallParamsBody91', {
+ToolsCallParamsBody106 = TypedDict('ToolsCallParamsBody106', {
     'name': Literal['testing_domains'],
-    'arguments': ToolsCallParamsBody91Arguments,
+    'arguments': ToolsCallParamsBody106Arguments,
 })
 
-ToolsCallParamsBody92ArgumentsQuery = TypedDict('ToolsCallParamsBody92ArgumentsQuery', {
+ToolsCallParamsBody107ArgumentsQuery = TypedDict('ToolsCallParamsBody107ArgumentsQuery', {
     'workload': Literal['pentest', 'load_test'],
     'kind': NotRequired[Literal['all', 'website', 'protocol']],
     'target': NotRequired[str],
@@ -5535,16 +5881,16 @@ ToolsCallParamsBody92ArgumentsQuery = TypedDict('ToolsCallParamsBody92ArgumentsQ
     'status': NotRequired[Literal['all', 'active', 'history', 'quoted', 'reserved', 'starting', 'running', 'stopping', 'completed', 'failed', 'cancelled', 'incomplete']],
 })
 
-ToolsCallParamsBody92Arguments = TypedDict('ToolsCallParamsBody92Arguments', {
-    'query': ToolsCallParamsBody92ArgumentsQuery,
+ToolsCallParamsBody107Arguments = TypedDict('ToolsCallParamsBody107Arguments', {
+    'query': ToolsCallParamsBody107ArgumentsQuery,
 })
 
-ToolsCallParamsBody92 = TypedDict('ToolsCallParamsBody92', {
+ToolsCallParamsBody107 = TypedDict('ToolsCallParamsBody107', {
     'name': Literal['testing_history'],
-    'arguments': ToolsCallParamsBody92Arguments,
+    'arguments': ToolsCallParamsBody107Arguments,
 })
 
-ToolsCallParamsBody93ArgumentsQuery = TypedDict('ToolsCallParamsBody93ArgumentsQuery', {
+ToolsCallParamsBody108ArgumentsQuery = TypedDict('ToolsCallParamsBody108ArgumentsQuery', {
     'status': NotRequired[Union[Literal['all', 'active', 'history', 'running', 'completed', 'failed', 'cancelled', 'quoted'], Literal['incomplete']]],
     'profile': NotRequired[Union[Literal['all', 'website_scan', 'http_audit', 'tcp_ports', 'http_load', 'request_replay', 'authorization', 'application_crawl', 'vulnerability_audit', 'assessment', 'review'], Literal['protocol']]],
     'runtime': NotRequired[Literal['all', 'under_minute', 'one_to_five', 'over_five']],
@@ -5562,16 +5908,16 @@ ToolsCallParamsBody93ArgumentsQuery = TypedDict('ToolsCallParamsBody93ArgumentsQ
     'target_id': NotRequired[str],
 })
 
-ToolsCallParamsBody93Arguments = TypedDict('ToolsCallParamsBody93Arguments', {
-    'query': ToolsCallParamsBody93ArgumentsQuery,
+ToolsCallParamsBody108Arguments = TypedDict('ToolsCallParamsBody108Arguments', {
+    'query': ToolsCallParamsBody108ArgumentsQuery,
 })
 
-ToolsCallParamsBody93 = TypedDict('ToolsCallParamsBody93', {
+ToolsCallParamsBody108 = TypedDict('ToolsCallParamsBody108', {
     'name': Literal['testing_jobs'],
-    'arguments': ToolsCallParamsBody93Arguments,
+    'arguments': ToolsCallParamsBody108Arguments,
 })
 
-ToolsCallParamsBody94ArgumentsQuery = TypedDict('ToolsCallParamsBody94ArgumentsQuery', {
+ToolsCallParamsBody109ArgumentsQuery = TypedDict('ToolsCallParamsBody109ArgumentsQuery', {
     'status': NotRequired[Union[Literal['all', 'active', 'history', 'running', 'completed', 'failed', 'cancelled', 'quoted'], Literal['incomplete']]],
     'profile': NotRequired[Union[Literal['all', 'website_scan', 'http_audit', 'tcp_ports', 'http_load', 'request_replay', 'authorization', 'application_crawl', 'vulnerability_audit', 'assessment', 'review'], Literal['protocol']]],
     'runtime': NotRequired[Literal['all', 'under_minute', 'one_to_five', 'over_five']],
@@ -5589,22 +5935,22 @@ ToolsCallParamsBody94ArgumentsQuery = TypedDict('ToolsCallParamsBody94ArgumentsQ
     'target_id': NotRequired[str],
 })
 
-ToolsCallParamsBody94Arguments = TypedDict('ToolsCallParamsBody94Arguments', {
-    'query': ToolsCallParamsBody94ArgumentsQuery,
+ToolsCallParamsBody109Arguments = TypedDict('ToolsCallParamsBody109Arguments', {
+    'query': ToolsCallParamsBody109ArgumentsQuery,
 })
 
-ToolsCallParamsBody94 = TypedDict('ToolsCallParamsBody94', {
+ToolsCallParamsBody109 = TypedDict('ToolsCallParamsBody109', {
     'name': Literal['testing_registry'],
-    'arguments': ToolsCallParamsBody94Arguments,
+    'arguments': ToolsCallParamsBody109Arguments,
 })
 
-ToolsCallParamsBody95ArgumentsBodyReviewRequestProtection = TypedDict('ToolsCallParamsBody95ArgumentsBodyReviewRequestProtection', {
+ToolsCallParamsBody110ArgumentsBodyReviewRequestProtection = TypedDict('ToolsCallParamsBody110ArgumentsBodyReviewRequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallParamsBody95ArgumentsBodyReviewRequest = TypedDict('ToolsCallParamsBody95ArgumentsBodyReviewRequest', {
+ToolsCallParamsBody110ArgumentsBodyReviewRequest = TypedDict('ToolsCallParamsBody110ArgumentsBodyReviewRequest', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -5613,36 +5959,36 @@ ToolsCallParamsBody95ArgumentsBodyReviewRequest = TypedDict('ToolsCallParamsBody
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallParamsBody95ArgumentsBodyReviewRequestProtection],
+    'protection': NotRequired[ToolsCallParamsBody110ArgumentsBodyReviewRequestProtection],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteRequestAssertions = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteRequestAssertions', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteRequestAssertions = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteRequestAssertions', {
     'status': NotRequired[int],
     'contains': NotRequired[str],
     'absent': NotRequired[str],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteRequest = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteRequest', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteRequest = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteRequest', {
     'method': Literal['GET', 'HEAD', 'OPTIONS', 'POST'],
     'path': str,
     'headers': NotRequired[Dict[str, Any]],
     'body': NotRequired[str],
     'read_only': NotRequired[Literal[True]],
-    'assertions': NotRequired[ToolsCallParamsBody95ArgumentsBodyWebsiteRequestAssertions],
+    'assertions': NotRequired[ToolsCallParamsBody110ArgumentsBodyWebsiteRequestAssertions],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteAuthorization = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteAuthorization', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteAuthorization = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteAuthorization', {
     'restricted_identity_id': NotRequired[str],
     'denied_statuses': NotRequired[List[int]],
     'protected_marker': str,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteDiscoveryItem = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteDiscoveryItem', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteDiscoveryItem = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteDiscoveryItem', {
     'path': str,
     'identity_id': NotRequired[str],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem0 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem0', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem0 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem0', {
     'id': str,
     'name': str,
     'kind': Literal['access'],
@@ -5655,7 +6001,7 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem0 = TypedDict('ToolsCallP
     'read_only': NotRequired[Literal[True]],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem1 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem1', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem1 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem1', {
     'id': str,
     'name': str,
     'kind': Literal['cors'],
@@ -5664,7 +6010,7 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem1 = TypedDict('ToolsCallP
     'marker': str,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem2 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem2', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem2 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem2', {
     'id': str,
     'name': str,
     'kind': Literal['redirect'],
@@ -5672,7 +6018,7 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem2 = TypedDict('ToolsCallP
     'parameter': str,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem3 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem3', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem3 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem3', {
     'id': str,
     'name': str,
     'kind': Literal['callback'],
@@ -5680,7 +6026,7 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem3 = TypedDict('ToolsCallP
     'parameter': str,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem4 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem4', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem4 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem4', {
     'id': str,
     'name': str,
     'kind': Literal['command_canary'],
@@ -5688,22 +6034,22 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem4 = TypedDict('ToolsCallP
     'parameter': str,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5Package = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5Package', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5Package = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5Package', {
     'ecosystem': str,
     'name': str,
     'version': str,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5', {
     'id': str,
     'name': str,
     'kind': Literal['advisory'],
     'path': str,
     'advisory_id': str,
-    'package': NotRequired[ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5Package],
+    'package': NotRequired[ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5Package],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem6 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem6', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem6 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem6', {
     'id': str,
     'name': str,
     'kind': Literal['jwt'],
@@ -5712,7 +6058,7 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem6 = TypedDict('ToolsCallP
     'marker': str,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem7 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem7', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem7 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem7', {
     'id': str,
     'name': str,
     'kind': Literal['websocket'],
@@ -5725,7 +6071,7 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem7 = TypedDict('ToolsCallP
     'read_only': Literal[True],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem8 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem8', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem8 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem8', {
     'id': str,
     'name': str,
     'kind': Literal['upload'],
@@ -5738,7 +6084,7 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem8 = TypedDict('ToolsCallP
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem9 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem9', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem9 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem9', {
     'id': str,
     'name': str,
     'kind': Literal['file_boundary'],
@@ -5751,13 +6097,13 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem9 = TypedDict('ToolsCallP
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect', {
     'statuses': List[int],
     'contains': NotRequired[str],
     'absent': NotRequired[str],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItem = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItem', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItem = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItem', {
     'name': str,
     'path': str,
     'method': Literal['GET', 'POST'],
@@ -5765,24 +6111,24 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItem = TypedDict('
     'body': NotRequired[str],
     'use_session': NotRequired[bool],
     'replay_session': NotRequired[bool],
-    'expect': ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect,
+    'expect': ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItemExpect,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10', {
     'id': str,
     'name': str,
     'kind': Literal['session', 'workflow'],
-    'steps': List[ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10StepsItem],
+    'steps': List[ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10StepsItem],
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect', {
     'statuses': List[int],
     'contains': NotRequired[str],
     'absent': NotRequired[str],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItem = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItem', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItem = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItem', {
     'name': str,
     'path': str,
     'method': Literal['GET', 'POST'],
@@ -5790,94 +6136,94 @@ ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItem = TypedDict('
     'body': NotRequired[str],
     'use_session': NotRequired[bool],
     'replay_session': NotRequired[bool],
-    'expect': ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect,
+    'expect': ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItemExpect,
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11 = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11 = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11', {
     'id': str,
     'name': str,
     'kind': Literal['race'],
-    'steps': List[ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11StepsItem],
+    'steps': List[ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11StepsItem],
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsiteSuite = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsiteSuite', {
+ToolsCallParamsBody110ArgumentsBodyWebsiteSuite = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsiteSuite', {
     'version': Literal[1],
-    'discovery': List[ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteDiscoveryItem],
-    'cases': List[Union[ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem0, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem1, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem2, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem3, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem4, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem5, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem6, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem7, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem8, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem9, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem10, ToolsCallParamsBody95ArgumentsBodyWebsiteSuiteCasesItem11]],
+    'discovery': List[ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteDiscoveryItem],
+    'cases': List[Union[ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem0, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem1, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem2, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem3, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem4, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem5, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem6, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem7, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem8, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem9, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem10, ToolsCallParamsBody110ArgumentsBodyWebsiteSuiteCasesItem11]],
 })
 
-ToolsCallParamsBody95ArgumentsBodyWebsite = TypedDict('ToolsCallParamsBody95ArgumentsBodyWebsite', {
+ToolsCallParamsBody110ArgumentsBodyWebsite = TypedDict('ToolsCallParamsBody110ArgumentsBodyWebsite', {
     'target_id': str,
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load', 'request_replay', 'authorization', 'application_crawl', 'vulnerability_audit', 'assessment'],
     'include_browser': NotRequired[bool],
-    'request': NotRequired[ToolsCallParamsBody95ArgumentsBodyWebsiteRequest],
+    'request': NotRequired[ToolsCallParamsBody110ArgumentsBodyWebsiteRequest],
     'identity_id': NotRequired[str],
-    'authorization': NotRequired[ToolsCallParamsBody95ArgumentsBodyWebsiteAuthorization],
+    'authorization': NotRequired[ToolsCallParamsBody110ArgumentsBodyWebsiteAuthorization],
     'max_pages': NotRequired[int],
     'checks': NotRequired[List[Literal['discovery', 'http', 'vulnerabilities', 'network', 'request', 'authorization', 'passive_tools', 'application_tests']]],
-    'suite': NotRequired[ToolsCallParamsBody95ArgumentsBodyWebsiteSuite],
+    'suite': NotRequired[ToolsCallParamsBody110ArgumentsBodyWebsiteSuite],
 })
 
-ToolsCallParamsBody95ArgumentsBody = TypedDict('ToolsCallParamsBody95ArgumentsBody', {
+ToolsCallParamsBody110ArgumentsBody = TypedDict('ToolsCallParamsBody110ArgumentsBody', {
     'workload': Literal['pentest', 'load_test', 'risk_simulation'],
     'duration_minutes': int,
     'request_limit': int,
     'target_rps': int,
     'max_concurrency': int,
-    'review_request': NotRequired[ToolsCallParamsBody95ArgumentsBodyReviewRequest],
+    'review_request': NotRequired[ToolsCallParamsBody110ArgumentsBodyReviewRequest],
     'expected_verdict': NotRequired[Literal['allow', 'challenge', 'block']],
-    'website': NotRequired[ToolsCallParamsBody95ArgumentsBodyWebsite],
+    'website': NotRequired[ToolsCallParamsBody110ArgumentsBodyWebsite],
 })
 
-ToolsCallParamsBody95Arguments = TypedDict('ToolsCallParamsBody95Arguments', {
-    'body': ToolsCallParamsBody95ArgumentsBody,
+ToolsCallParamsBody110Arguments = TypedDict('ToolsCallParamsBody110Arguments', {
+    'body': ToolsCallParamsBody110ArgumentsBody,
     'idempotency_key': str,
 })
 
-ToolsCallParamsBody95 = TypedDict('ToolsCallParamsBody95', {
+ToolsCallParamsBody110 = TypedDict('ToolsCallParamsBody110', {
     'name': Literal['testing_quote'],
-    'arguments': ToolsCallParamsBody95Arguments,
+    'arguments': ToolsCallParamsBody110Arguments,
 })
 
-ToolsCallParamsBody96Arguments = TypedDict('ToolsCallParamsBody96Arguments', {
+ToolsCallParamsBody111Arguments = TypedDict('ToolsCallParamsBody111Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody96 = TypedDict('ToolsCallParamsBody96', {
+ToolsCallParamsBody111 = TypedDict('ToolsCallParamsBody111', {
     'name': Literal['testing_start'],
-    'arguments': ToolsCallParamsBody96Arguments,
+    'arguments': ToolsCallParamsBody111Arguments,
 })
 
-ToolsCallParamsBody97Arguments = TypedDict('ToolsCallParamsBody97Arguments', {
+ToolsCallParamsBody112Arguments = TypedDict('ToolsCallParamsBody112Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody97 = TypedDict('ToolsCallParamsBody97', {
+ToolsCallParamsBody112 = TypedDict('ToolsCallParamsBody112', {
     'name': Literal['testing_stop'],
-    'arguments': ToolsCallParamsBody97Arguments,
+    'arguments': ToolsCallParamsBody112Arguments,
 })
 
-ToolsCallParamsBody98Arguments = TypedDict('ToolsCallParamsBody98Arguments', {
+ToolsCallParamsBody113Arguments = TypedDict('ToolsCallParamsBody113Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody98 = TypedDict('ToolsCallParamsBody98', {
+ToolsCallParamsBody113 = TypedDict('ToolsCallParamsBody113', {
     'name': Literal['testing_refresh'],
-    'arguments': ToolsCallParamsBody98Arguments,
+    'arguments': ToolsCallParamsBody113Arguments,
 })
 
-ToolsCallParamsBody99Arguments = TypedDict('ToolsCallParamsBody99Arguments', {
+ToolsCallParamsBody114Arguments = TypedDict('ToolsCallParamsBody114Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody99 = TypedDict('ToolsCallParamsBody99', {
+ToolsCallParamsBody114 = TypedDict('ToolsCallParamsBody114', {
     'name': Literal['testing_test_get'],
-    'arguments': ToolsCallParamsBody99Arguments,
+    'arguments': ToolsCallParamsBody114Arguments,
 })
 
-ToolsCallParamsBody100ArgumentsQuery = TypedDict('ToolsCallParamsBody100ArgumentsQuery', {
+ToolsCallParamsBody115ArgumentsQuery = TypedDict('ToolsCallParamsBody115ArgumentsQuery', {
     'status': NotRequired[Literal['all', 'active', 'history', 'running', 'completed', 'failed', 'cancelled', 'quoted']],
     'profile': NotRequired[Literal['all', 'website_scan', 'http_audit', 'tcp_ports', 'http_load', 'request_replay', 'authorization', 'application_crawl', 'vulnerability_audit', 'assessment', 'review']],
     'runtime': NotRequired[Literal['all', 'under_minute', 'one_to_five', 'over_five']],
@@ -5893,85 +6239,85 @@ ToolsCallParamsBody100ArgumentsQuery = TypedDict('ToolsCallParamsBody100Argument
     'search': NotRequired[str],
 })
 
-ToolsCallParamsBody100Arguments = TypedDict('ToolsCallParamsBody100Arguments', {
-    'query': NotRequired[ToolsCallParamsBody100ArgumentsQuery],
+ToolsCallParamsBody115Arguments = TypedDict('ToolsCallParamsBody115Arguments', {
+    'query': NotRequired[ToolsCallParamsBody115ArgumentsQuery],
 })
 
-ToolsCallParamsBody100 = TypedDict('ToolsCallParamsBody100', {
+ToolsCallParamsBody115 = TypedDict('ToolsCallParamsBody115', {
     'name': Literal['testing_tests'],
-    'arguments': NotRequired[ToolsCallParamsBody100Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody115Arguments],
 })
 
-ToolsCallParamsBody101ArgumentsQuery = TypedDict('ToolsCallParamsBody101ArgumentsQuery', {
+ToolsCallParamsBody116ArgumentsQuery = TypedDict('ToolsCallParamsBody116ArgumentsQuery', {
     'ids': str,
 })
 
-ToolsCallParamsBody101Arguments = TypedDict('ToolsCallParamsBody101Arguments', {
-    'query': ToolsCallParamsBody101ArgumentsQuery,
+ToolsCallParamsBody116Arguments = TypedDict('ToolsCallParamsBody116Arguments', {
+    'query': ToolsCallParamsBody116ArgumentsQuery,
 })
 
-ToolsCallParamsBody101 = TypedDict('ToolsCallParamsBody101', {
+ToolsCallParamsBody116 = TypedDict('ToolsCallParamsBody116', {
     'name': Literal['testing_status'],
-    'arguments': ToolsCallParamsBody101Arguments,
+    'arguments': ToolsCallParamsBody116Arguments,
 })
 
-ToolsCallParamsBody102Arguments = TypedDict('ToolsCallParamsBody102Arguments', {
+ToolsCallParamsBody117Arguments = TypedDict('ToolsCallParamsBody117Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody102 = TypedDict('ToolsCallParamsBody102', {
+ToolsCallParamsBody117 = TypedDict('ToolsCallParamsBody117', {
     'name': Literal['testing_browser'],
-    'arguments': ToolsCallParamsBody102Arguments,
+    'arguments': ToolsCallParamsBody117Arguments,
 })
 
-ToolsCallParamsBody103Arguments = TypedDict('ToolsCallParamsBody103Arguments', {
+ToolsCallParamsBody118Arguments = TypedDict('ToolsCallParamsBody118Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody103 = TypedDict('ToolsCallParamsBody103', {
+ToolsCallParamsBody118 = TypedDict('ToolsCallParamsBody118', {
     'name': Literal['testing_remediation'],
-    'arguments': ToolsCallParamsBody103Arguments,
+    'arguments': ToolsCallParamsBody118Arguments,
 })
 
-ToolsCallParamsBody104ArgumentsQuery = TypedDict('ToolsCallParamsBody104ArgumentsQuery', {
+ToolsCallParamsBody119ArgumentsQuery = TypedDict('ToolsCallParamsBody119ArgumentsQuery', {
     'target_id': NotRequired[str],
 })
 
-ToolsCallParamsBody104Arguments = TypedDict('ToolsCallParamsBody104Arguments', {
-    'query': NotRequired[ToolsCallParamsBody104ArgumentsQuery],
+ToolsCallParamsBody119Arguments = TypedDict('ToolsCallParamsBody119Arguments', {
+    'query': NotRequired[ToolsCallParamsBody119ArgumentsQuery],
 })
 
-ToolsCallParamsBody104 = TypedDict('ToolsCallParamsBody104', {
+ToolsCallParamsBody119 = TypedDict('ToolsCallParamsBody119', {
     'name': Literal['testing_findings'],
-    'arguments': NotRequired[ToolsCallParamsBody104Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody119Arguments],
 })
 
-ToolsCallParamsBody105ArgumentsBody = TypedDict('ToolsCallParamsBody105ArgumentsBody', {
+ToolsCallParamsBody120ArgumentsBody = TypedDict('ToolsCallParamsBody120ArgumentsBody', {
     'status': Literal['open', 'accepted', 'resolved', 'false_positive'],
 })
 
-ToolsCallParamsBody105Arguments = TypedDict('ToolsCallParamsBody105Arguments', {
+ToolsCallParamsBody120Arguments = TypedDict('ToolsCallParamsBody120Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody105ArgumentsBody,
+    'body': ToolsCallParamsBody120ArgumentsBody,
 })
 
-ToolsCallParamsBody105 = TypedDict('ToolsCallParamsBody105', {
+ToolsCallParamsBody120 = TypedDict('ToolsCallParamsBody120', {
     'name': Literal['testing_finding_update'],
-    'arguments': ToolsCallParamsBody105Arguments,
+    'arguments': ToolsCallParamsBody120Arguments,
 })
 
-ToolsCallParamsBody106Arguments = TypedDict('ToolsCallParamsBody106Arguments', {
+ToolsCallParamsBody121Arguments = TypedDict('ToolsCallParamsBody121Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody106 = TypedDict('ToolsCallParamsBody106', {
+ToolsCallParamsBody121 = TypedDict('ToolsCallParamsBody121', {
     'name': Literal['testing_identities'],
-    'arguments': NotRequired[ToolsCallParamsBody106Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody121Arguments],
 })
 
-ToolsCallParamsBody107ArgumentsBody = TypedDict('ToolsCallParamsBody107ArgumentsBody', {
+ToolsCallParamsBody122ArgumentsBody = TypedDict('ToolsCallParamsBody122ArgumentsBody', {
     'target_id': str,
     'name': str,
     'authorization': NotRequired[str],
@@ -5982,59 +6328,59 @@ ToolsCallParamsBody107ArgumentsBody = TypedDict('ToolsCallParamsBody107Arguments
     'expires_at': str,
 })
 
-ToolsCallParamsBody107Arguments = TypedDict('ToolsCallParamsBody107Arguments', {
-    'body': ToolsCallParamsBody107ArgumentsBody,
+ToolsCallParamsBody122Arguments = TypedDict('ToolsCallParamsBody122Arguments', {
+    'body': ToolsCallParamsBody122ArgumentsBody,
 })
 
-ToolsCallParamsBody107 = TypedDict('ToolsCallParamsBody107', {
+ToolsCallParamsBody122 = TypedDict('ToolsCallParamsBody122', {
     'name': Literal['testing_identity_add'],
-    'arguments': ToolsCallParamsBody107Arguments,
+    'arguments': ToolsCallParamsBody122Arguments,
 })
 
-ToolsCallParamsBody108Arguments = TypedDict('ToolsCallParamsBody108Arguments', {
+ToolsCallParamsBody123Arguments = TypedDict('ToolsCallParamsBody123Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody108 = TypedDict('ToolsCallParamsBody108', {
+ToolsCallParamsBody123 = TypedDict('ToolsCallParamsBody123', {
     'name': Literal['testing_identity_revoke'],
-    'arguments': ToolsCallParamsBody108Arguments,
+    'arguments': ToolsCallParamsBody123Arguments,
 })
 
-ToolsCallParamsBody109ArgumentsQuery = TypedDict('ToolsCallParamsBody109ArgumentsQuery', {
+ToolsCallParamsBody124ArgumentsQuery = TypedDict('ToolsCallParamsBody124ArgumentsQuery', {
     'offset': NotRequired[int],
 })
 
-ToolsCallParamsBody109Arguments = TypedDict('ToolsCallParamsBody109Arguments', {
-    'query': NotRequired[ToolsCallParamsBody109ArgumentsQuery],
+ToolsCallParamsBody124Arguments = TypedDict('ToolsCallParamsBody124Arguments', {
+    'query': NotRequired[ToolsCallParamsBody124ArgumentsQuery],
 })
 
-ToolsCallParamsBody109 = TypedDict('ToolsCallParamsBody109', {
+ToolsCallParamsBody124 = TypedDict('ToolsCallParamsBody124', {
     'name': Literal['assessment_list'],
-    'arguments': NotRequired[ToolsCallParamsBody109Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody124Arguments],
 })
 
-ToolsCallParamsBody110Arguments = TypedDict('ToolsCallParamsBody110Arguments', {
+ToolsCallParamsBody125Arguments = TypedDict('ToolsCallParamsBody125Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody110 = TypedDict('ToolsCallParamsBody110', {
+ToolsCallParamsBody125 = TypedDict('ToolsCallParamsBody125', {
     'name': Literal['assessment_get'],
-    'arguments': ToolsCallParamsBody110Arguments,
+    'arguments': ToolsCallParamsBody125Arguments,
 })
 
-ToolsCallParamsBody111Arguments = TypedDict('ToolsCallParamsBody111Arguments', {
+ToolsCallParamsBody126Arguments = TypedDict('ToolsCallParamsBody126Arguments', {
     'id': str,
     'step_id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody111 = TypedDict('ToolsCallParamsBody111', {
+ToolsCallParamsBody126 = TypedDict('ToolsCallParamsBody126', {
     'name': Literal['assessment_step_get'],
-    'arguments': ToolsCallParamsBody111Arguments,
+    'arguments': ToolsCallParamsBody126Arguments,
 })
 
-ToolsCallParamsBody112ArgumentsBody0Plan = TypedDict('ToolsCallParamsBody112ArgumentsBody0Plan', {
+ToolsCallParamsBody127ArgumentsBody0Plan = TypedDict('ToolsCallParamsBody127ArgumentsBody0Plan', {
     'product': Literal['blackout', 'meltdown', 'xray'],
     'target_id': str,
     'api_key_id': str,
@@ -6048,24 +6394,24 @@ ToolsCallParamsBody112ArgumentsBody0Plan = TypedDict('ToolsCallParamsBody112Argu
     'max_concurrency': NotRequired[int],
 })
 
-ToolsCallParamsBody112ArgumentsBody0 = TypedDict('ToolsCallParamsBody112ArgumentsBody0', {
+ToolsCallParamsBody127ArgumentsBody0 = TypedDict('ToolsCallParamsBody127ArgumentsBody0', {
     'operation': Literal['create'],
     'id': str,
-    'plan': ToolsCallParamsBody112ArgumentsBody0Plan,
+    'plan': ToolsCallParamsBody127ArgumentsBody0Plan,
 })
 
-ToolsCallParamsBody112ArgumentsBody1 = TypedDict('ToolsCallParamsBody112ArgumentsBody1', {
+ToolsCallParamsBody127ArgumentsBody1 = TypedDict('ToolsCallParamsBody127ArgumentsBody1', {
     'operation': Literal['start', 'cancel', 'complete'],
     'id': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequestProtection = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequestProtection', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequestProtection = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequest = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequest', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequest = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequest', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -6074,36 +6420,36 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequest = TypedDict('
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequestProtection],
+    'protection': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequestProtection],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequestAssertions = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequestAssertions', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequestAssertions = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequestAssertions', {
     'status': NotRequired[int],
     'contains': NotRequired[str],
     'absent': NotRequired[str],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequest = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequest', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequest = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequest', {
     'method': Literal['GET', 'HEAD', 'OPTIONS', 'POST'],
     'path': str,
     'headers': NotRequired[Dict[str, Any]],
     'body': NotRequired[str],
     'read_only': NotRequired[Literal[True]],
-    'assertions': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequestAssertions],
+    'assertions': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequestAssertions],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteAuthorization = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteAuthorization', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteAuthorization = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteAuthorization', {
     'restricted_identity_id': NotRequired[str],
     'denied_statuses': NotRequired[List[int]],
     'protected_marker': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem', {
     'path': str,
     'identity_id': NotRequired[str],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0', {
     'id': str,
     'name': str,
     'kind': Literal['access'],
@@ -6116,7 +6462,7 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0 = Ty
     'read_only': NotRequired[Literal[True]],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1', {
     'id': str,
     'name': str,
     'kind': Literal['cors'],
@@ -6125,7 +6471,7 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1 = Ty
     'marker': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2', {
     'id': str,
     'name': str,
     'kind': Literal['redirect'],
@@ -6133,7 +6479,7 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2 = Ty
     'parameter': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3', {
     'id': str,
     'name': str,
     'kind': Literal['callback'],
@@ -6141,7 +6487,7 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3 = Ty
     'parameter': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4', {
     'id': str,
     'name': str,
     'kind': Literal['command_canary'],
@@ -6149,22 +6495,22 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4 = Ty
     'parameter': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package', {
     'ecosystem': str,
     'name': str,
     'version': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5', {
     'id': str,
     'name': str,
     'kind': Literal['advisory'],
     'path': str,
     'advisory_id': str,
-    'package': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package],
+    'package': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5Package],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6', {
     'id': str,
     'name': str,
     'kind': Literal['jwt'],
@@ -6173,7 +6519,7 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6 = Ty
     'marker': str,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7', {
     'id': str,
     'name': str,
     'kind': Literal['websocket'],
@@ -6186,7 +6532,7 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7 = Ty
     'read_only': Literal[True],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8', {
     'id': str,
     'name': str,
     'kind': Literal['upload'],
@@ -6199,7 +6545,7 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8 = Ty
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9', {
     'id': str,
     'name': str,
     'kind': Literal['file_boundary'],
@@ -6212,13 +6558,13 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9 = Ty
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect', {
     'statuses': List[Any],
     'contains': NotRequired[str],
     'absent': NotRequired[str],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem', {
     'name': str,
     'path': str,
     'method': Literal['GET', 'POST'],
@@ -6226,24 +6572,24 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10Step
     'body': NotRequired[str],
     'use_session': NotRequired[bool],
     'replay_session': NotRequired[bool],
-    'expect': ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect,
+    'expect': ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItemExpect,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10', {
     'id': str,
     'name': str,
     'kind': Literal['session', 'workflow'],
-    'steps': List[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem],
+    'steps': List[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10StepsItem],
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect', {
     'statuses': List[Any],
     'contains': NotRequired[str],
     'absent': NotRequired[str],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem', {
     'name': str,
     'path': str,
     'method': Literal['GET', 'POST'],
@@ -6251,376 +6597,376 @@ ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11Step
     'body': NotRequired[str],
     'use_session': NotRequired[bool],
     'replay_session': NotRequired[bool],
-    'expect': ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect,
+    'expect': ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItemExpect,
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11 = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11 = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11', {
     'id': str,
     'name': str,
     'kind': Literal['race'],
-    'steps': List[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem],
+    'steps': List[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11StepsItem],
     'test_fixture': Literal[True],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuite = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuite', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuite = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuite', {
     'version': Literal[1],
-    'discovery': List[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem],
-    'cases': List[Union[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10, ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11]],
+    'discovery': List[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteDiscoveryItem],
+    'cases': List[Union[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem0, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem1, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem2, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem3, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem4, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem5, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem6, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem7, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem8, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem9, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem10, ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuiteCasesItem11]],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsite = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsite', {
+ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsite = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsite', {
     'target_id': str,
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load', 'request_replay', 'authorization', 'application_crawl', 'vulnerability_audit', 'assessment'],
     'include_browser': NotRequired[bool],
-    'request': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteRequest],
+    'request': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteRequest],
     'identity_id': NotRequired[str],
-    'authorization': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteAuthorization],
+    'authorization': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteAuthorization],
     'max_pages': NotRequired[int],
     'checks': NotRequired[List[Literal['discovery', 'http', 'vulnerabilities', 'network', 'request', 'authorization', 'passive_tools', 'application_tests']]],
-    'suite': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsiteSuite],
+    'suite': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsiteSuite],
 })
 
-ToolsCallParamsBody112ArgumentsBody2StepConfiguration = TypedDict('ToolsCallParamsBody112ArgumentsBody2StepConfiguration', {
+ToolsCallParamsBody127ArgumentsBody2StepConfiguration = TypedDict('ToolsCallParamsBody127ArgumentsBody2StepConfiguration', {
     'workload': Literal['pentest', 'load_test', 'risk_simulation'],
     'duration_minutes': int,
     'request_limit': int,
     'target_rps': int,
     'max_concurrency': int,
-    'review_request': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationReviewRequest],
+    'review_request': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationReviewRequest],
     'expected_verdict': NotRequired[Literal['allow', 'challenge', 'block']],
-    'website': NotRequired[ToolsCallParamsBody112ArgumentsBody2StepConfigurationWebsite],
+    'website': NotRequired[ToolsCallParamsBody127ArgumentsBody2StepConfigurationWebsite],
 })
 
-ToolsCallParamsBody112ArgumentsBody2Step = TypedDict('ToolsCallParamsBody112ArgumentsBody2Step', {
+ToolsCallParamsBody127ArgumentsBody2Step = TypedDict('ToolsCallParamsBody127ArgumentsBody2Step', {
     'hypothesis': str,
-    'configuration': ToolsCallParamsBody112ArgumentsBody2StepConfiguration,
+    'configuration': ToolsCallParamsBody127ArgumentsBody2StepConfiguration,
     'depends_on': NotRequired[List[str]],
     'retest_of': NotRequired[Optional[str]],
 })
 
-ToolsCallParamsBody112ArgumentsBody2 = TypedDict('ToolsCallParamsBody112ArgumentsBody2', {
+ToolsCallParamsBody127ArgumentsBody2 = TypedDict('ToolsCallParamsBody127ArgumentsBody2', {
     'operation': Literal['step'],
     'id': str,
     'step_id': str,
-    'step': ToolsCallParamsBody112ArgumentsBody2Step,
+    'step': ToolsCallParamsBody127ArgumentsBody2Step,
 })
 
-ToolsCallParamsBody112Arguments = TypedDict('ToolsCallParamsBody112Arguments', {
-    'body': Union[ToolsCallParamsBody112ArgumentsBody0, ToolsCallParamsBody112ArgumentsBody1, ToolsCallParamsBody112ArgumentsBody2],
+ToolsCallParamsBody127Arguments = TypedDict('ToolsCallParamsBody127Arguments', {
+    'body': Union[ToolsCallParamsBody127ArgumentsBody0, ToolsCallParamsBody127ArgumentsBody1, ToolsCallParamsBody127ArgumentsBody2],
 })
 
-ToolsCallParamsBody112 = TypedDict('ToolsCallParamsBody112', {
+ToolsCallParamsBody127 = TypedDict('ToolsCallParamsBody127', {
     'name': Literal['assessment_action'],
-    'arguments': ToolsCallParamsBody112Arguments,
+    'arguments': ToolsCallParamsBody127Arguments,
 })
 
-ToolsCallParamsBody113ArgumentsBody = TypedDict('ToolsCallParamsBody113ArgumentsBody', {
+ToolsCallParamsBody128ArgumentsBody = TypedDict('ToolsCallParamsBody128ArgumentsBody', {
     'target_id': str,
     'revision': str,
     'report': Any,
 })
 
-ToolsCallParamsBody113Arguments = TypedDict('ToolsCallParamsBody113Arguments', {
-    'body': ToolsCallParamsBody113ArgumentsBody,
+ToolsCallParamsBody128Arguments = TypedDict('ToolsCallParamsBody128Arguments', {
+    'body': ToolsCallParamsBody128ArgumentsBody,
 })
 
-ToolsCallParamsBody113 = TypedDict('ToolsCallParamsBody113', {
+ToolsCallParamsBody128 = TypedDict('ToolsCallParamsBody128', {
     'name': Literal['assessment_import'],
-    'arguments': ToolsCallParamsBody113Arguments,
+    'arguments': ToolsCallParamsBody128Arguments,
 })
 
-ToolsCallParamsBody114Arguments = TypedDict('ToolsCallParamsBody114Arguments', {
+ToolsCallParamsBody129Arguments = TypedDict('ToolsCallParamsBody129Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody114 = TypedDict('ToolsCallParamsBody114', {
+ToolsCallParamsBody129 = TypedDict('ToolsCallParamsBody129', {
     'name': Literal['testing_templates'],
-    'arguments': NotRequired[ToolsCallParamsBody114Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody129Arguments],
 })
 
-ToolsCallParamsBody115ArgumentsBody = TypedDict('ToolsCallParamsBody115ArgumentsBody', {
+ToolsCallParamsBody130ArgumentsBody = TypedDict('ToolsCallParamsBody130ArgumentsBody', {
     'schema': str,
     'preview': NotRequired[bool],
 })
 
-ToolsCallParamsBody115Arguments = TypedDict('ToolsCallParamsBody115Arguments', {
-    'body': ToolsCallParamsBody115ArgumentsBody,
+ToolsCallParamsBody130Arguments = TypedDict('ToolsCallParamsBody130Arguments', {
+    'body': ToolsCallParamsBody130ArgumentsBody,
 })
 
-ToolsCallParamsBody115 = TypedDict('ToolsCallParamsBody115', {
+ToolsCallParamsBody130 = TypedDict('ToolsCallParamsBody130', {
     'name': Literal['testing_templates_import'],
-    'arguments': ToolsCallParamsBody115Arguments,
+    'arguments': ToolsCallParamsBody130Arguments,
 })
 
-ToolsCallParamsBody116ArgumentsBody = TypedDict('ToolsCallParamsBody116ArgumentsBody', {
+ToolsCallParamsBody131ArgumentsBody = TypedDict('ToolsCallParamsBody131ArgumentsBody', {
     'id': str,
 })
 
-ToolsCallParamsBody116Arguments = TypedDict('ToolsCallParamsBody116Arguments', {
-    'body': ToolsCallParamsBody116ArgumentsBody,
+ToolsCallParamsBody131Arguments = TypedDict('ToolsCallParamsBody131Arguments', {
+    'body': ToolsCallParamsBody131ArgumentsBody,
 })
 
-ToolsCallParamsBody116 = TypedDict('ToolsCallParamsBody116', {
+ToolsCallParamsBody131 = TypedDict('ToolsCallParamsBody131', {
     'name': Literal['testing_template_remove'],
-    'arguments': ToolsCallParamsBody116Arguments,
+    'arguments': ToolsCallParamsBody131Arguments,
 })
 
-ToolsCallParamsBody117Arguments = TypedDict('ToolsCallParamsBody117Arguments', {
+ToolsCallParamsBody132Arguments = TypedDict('ToolsCallParamsBody132Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody117 = TypedDict('ToolsCallParamsBody117', {
+ToolsCallParamsBody132 = TypedDict('ToolsCallParamsBody132', {
     'name': Literal['protocol_chains'],
-    'arguments': NotRequired[ToolsCallParamsBody117Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody132Arguments],
 })
 
-ToolsCallParamsBody118ArgumentsQuery = TypedDict('ToolsCallParamsBody118ArgumentsQuery', {
+ToolsCallParamsBody133ArgumentsQuery = TypedDict('ToolsCallParamsBody133ArgumentsQuery', {
     'q': str,
 })
 
-ToolsCallParamsBody118Arguments = TypedDict('ToolsCallParamsBody118Arguments', {
-    'query': ToolsCallParamsBody118ArgumentsQuery,
+ToolsCallParamsBody133Arguments = TypedDict('ToolsCallParamsBody133Arguments', {
+    'query': ToolsCallParamsBody133ArgumentsQuery,
 })
 
-ToolsCallParamsBody118 = TypedDict('ToolsCallParamsBody118', {
+ToolsCallParamsBody133 = TypedDict('ToolsCallParamsBody133', {
     'name': Literal['protocol_discover'],
-    'arguments': ToolsCallParamsBody118Arguments,
+    'arguments': ToolsCallParamsBody133Arguments,
 })
 
-ToolsCallParamsBody119ArgumentsQuery = TypedDict('ToolsCallParamsBody119ArgumentsQuery', {
+ToolsCallParamsBody134ArgumentsQuery = TypedDict('ToolsCallParamsBody134ArgumentsQuery', {
     'page': NotRequired[int],
 })
 
-ToolsCallParamsBody119Arguments = TypedDict('ToolsCallParamsBody119Arguments', {
-    'query': NotRequired[ToolsCallParamsBody119ArgumentsQuery],
+ToolsCallParamsBody134Arguments = TypedDict('ToolsCallParamsBody134Arguments', {
+    'query': NotRequired[ToolsCallParamsBody134ArgumentsQuery],
 })
 
-ToolsCallParamsBody119 = TypedDict('ToolsCallParamsBody119', {
+ToolsCallParamsBody134 = TypedDict('ToolsCallParamsBody134', {
     'name': Literal['protocol_targets'],
-    'arguments': NotRequired[ToolsCallParamsBody119Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody134Arguments],
 })
 
-ToolsCallParamsBody120Arguments = TypedDict('ToolsCallParamsBody120Arguments', {
+ToolsCallParamsBody135Arguments = TypedDict('ToolsCallParamsBody135Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody120 = TypedDict('ToolsCallParamsBody120', {
+ToolsCallParamsBody135 = TypedDict('ToolsCallParamsBody135', {
     'name': Literal['protocol_target_get'],
-    'arguments': ToolsCallParamsBody120Arguments,
+    'arguments': ToolsCallParamsBody135Arguments,
 })
 
-ToolsCallParamsBody121ArgumentsBody = TypedDict('ToolsCallParamsBody121ArgumentsBody', {
+ToolsCallParamsBody136ArgumentsBody = TypedDict('ToolsCallParamsBody136ArgumentsBody', {
     'name': str,
     'chain': str,
     'address': str,
     'protocol_slug': NotRequired[Optional[str]],
 })
 
-ToolsCallParamsBody121Arguments = TypedDict('ToolsCallParamsBody121Arguments', {
-    'body': ToolsCallParamsBody121ArgumentsBody,
+ToolsCallParamsBody136Arguments = TypedDict('ToolsCallParamsBody136Arguments', {
+    'body': ToolsCallParamsBody136ArgumentsBody,
 })
 
-ToolsCallParamsBody121 = TypedDict('ToolsCallParamsBody121', {
+ToolsCallParamsBody136 = TypedDict('ToolsCallParamsBody136', {
     'name': Literal['protocol_target_add'],
-    'arguments': ToolsCallParamsBody121Arguments,
+    'arguments': ToolsCallParamsBody136Arguments,
 })
 
-ToolsCallParamsBody122ArgumentsBody = TypedDict('ToolsCallParamsBody122ArgumentsBody', {
+ToolsCallParamsBody137ArgumentsBody = TypedDict('ToolsCallParamsBody137ArgumentsBody', {
     'request_id': str,
 })
 
-ToolsCallParamsBody122Arguments = TypedDict('ToolsCallParamsBody122Arguments', {
+ToolsCallParamsBody137Arguments = TypedDict('ToolsCallParamsBody137Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody122ArgumentsBody,
+    'body': ToolsCallParamsBody137ArgumentsBody,
 })
 
-ToolsCallParamsBody122 = TypedDict('ToolsCallParamsBody122', {
+ToolsCallParamsBody137 = TypedDict('ToolsCallParamsBody137', {
     'name': Literal['protocol_run'],
-    'arguments': ToolsCallParamsBody122Arguments,
+    'arguments': ToolsCallParamsBody137Arguments,
 })
 
-ToolsCallParamsBody123ArgumentsQuery = TypedDict('ToolsCallParamsBody123ArgumentsQuery', {
+ToolsCallParamsBody138ArgumentsQuery = TypedDict('ToolsCallParamsBody138ArgumentsQuery', {
     'target': NotRequired[str],
     'page': NotRequired[int],
 })
 
-ToolsCallParamsBody123Arguments = TypedDict('ToolsCallParamsBody123Arguments', {
-    'query': NotRequired[ToolsCallParamsBody123ArgumentsQuery],
+ToolsCallParamsBody138Arguments = TypedDict('ToolsCallParamsBody138Arguments', {
+    'query': NotRequired[ToolsCallParamsBody138ArgumentsQuery],
 })
 
-ToolsCallParamsBody123 = TypedDict('ToolsCallParamsBody123', {
+ToolsCallParamsBody138 = TypedDict('ToolsCallParamsBody138', {
     'name': Literal['protocol_runs'],
-    'arguments': NotRequired[ToolsCallParamsBody123Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody138Arguments],
 })
 
-ToolsCallParamsBody124Arguments = TypedDict('ToolsCallParamsBody124Arguments', {
+ToolsCallParamsBody139Arguments = TypedDict('ToolsCallParamsBody139Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody124 = TypedDict('ToolsCallParamsBody124', {
+ToolsCallParamsBody139 = TypedDict('ToolsCallParamsBody139', {
     'name': Literal['protocol_run_get'],
-    'arguments': ToolsCallParamsBody124Arguments,
+    'arguments': ToolsCallParamsBody139Arguments,
 })
 
-ToolsCallParamsBody125Arguments = TypedDict('ToolsCallParamsBody125Arguments', {
+ToolsCallParamsBody140Arguments = TypedDict('ToolsCallParamsBody140Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody125 = TypedDict('ToolsCallParamsBody125', {
+ToolsCallParamsBody140 = TypedDict('ToolsCallParamsBody140', {
     'name': Literal['protocol_surface'],
-    'arguments': ToolsCallParamsBody125Arguments,
+    'arguments': ToolsCallParamsBody140Arguments,
 })
 
-ToolsCallParamsBody126ArgumentsQuery = TypedDict('ToolsCallParamsBody126ArgumentsQuery', {
+ToolsCallParamsBody141ArgumentsQuery = TypedDict('ToolsCallParamsBody141ArgumentsQuery', {
     'after': NotRequired[str],
     'revision': int,
 })
 
-ToolsCallParamsBody126Arguments = TypedDict('ToolsCallParamsBody126Arguments', {
+ToolsCallParamsBody141Arguments = TypedDict('ToolsCallParamsBody141Arguments', {
     'id': str,
-    'query': ToolsCallParamsBody126ArgumentsQuery,
+    'query': ToolsCallParamsBody141ArgumentsQuery,
 })
 
-ToolsCallParamsBody126 = TypedDict('ToolsCallParamsBody126', {
+ToolsCallParamsBody141 = TypedDict('ToolsCallParamsBody141', {
     'name': Literal['protocol_surface_chunks'],
-    'arguments': ToolsCallParamsBody126Arguments,
+    'arguments': ToolsCallParamsBody141Arguments,
 })
 
-ToolsCallParamsBody127Arguments = TypedDict('ToolsCallParamsBody127Arguments', {
+ToolsCallParamsBody142Arguments = TypedDict('ToolsCallParamsBody142Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody127 = TypedDict('ToolsCallParamsBody127', {
+ToolsCallParamsBody142 = TypedDict('ToolsCallParamsBody142', {
     'name': Literal['protocol_surface_cancel'],
-    'arguments': ToolsCallParamsBody127Arguments,
+    'arguments': ToolsCallParamsBody142Arguments,
 })
 
-ToolsCallParamsBody128Arguments = TypedDict('ToolsCallParamsBody128Arguments', {
+ToolsCallParamsBody143Arguments = TypedDict('ToolsCallParamsBody143Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody128 = TypedDict('ToolsCallParamsBody128', {
+ToolsCallParamsBody143 = TypedDict('ToolsCallParamsBody143', {
     'name': Literal['protocol_surface_resume'],
-    'arguments': ToolsCallParamsBody128Arguments,
+    'arguments': ToolsCallParamsBody143Arguments,
 })
 
-ToolsCallParamsBody129ArgumentsBodySuiteTestsItem = TypedDict('ToolsCallParamsBody129ArgumentsBodySuiteTestsItem', {
+ToolsCallParamsBody144ArgumentsBodySuiteTestsItem = TypedDict('ToolsCallParamsBody144ArgumentsBodySuiteTestsItem', {
     'function': str,
     'title': str,
     'invariant': str,
     'remediation': str,
 })
 
-ToolsCallParamsBody129ArgumentsBodySuite = TypedDict('ToolsCallParamsBody129ArgumentsBodySuite', {
+ToolsCallParamsBody144ArgumentsBodySuite = TypedDict('ToolsCallParamsBody144ArgumentsBodySuite', {
     'name': str,
     'automatic': NotRequired[bool],
     'source': str,
     'contract': str,
-    'tests': List[ToolsCallParamsBody129ArgumentsBodySuiteTestsItem],
+    'tests': List[ToolsCallParamsBody144ArgumentsBodySuiteTestsItem],
     'iterations': int,
     'seed': str,
     'block_number': NotRequired[str],
 })
 
-ToolsCallParamsBody129ArgumentsBody = TypedDict('ToolsCallParamsBody129ArgumentsBody', {
+ToolsCallParamsBody144ArgumentsBody = TypedDict('ToolsCallParamsBody144ArgumentsBody', {
     'request_id': str,
-    'suite': ToolsCallParamsBody129ArgumentsBodySuite,
+    'suite': ToolsCallParamsBody144ArgumentsBodySuite,
 })
 
-ToolsCallParamsBody129Arguments = TypedDict('ToolsCallParamsBody129Arguments', {
+ToolsCallParamsBody144Arguments = TypedDict('ToolsCallParamsBody144Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody129ArgumentsBody,
+    'body': ToolsCallParamsBody144ArgumentsBody,
 })
 
-ToolsCallParamsBody129 = TypedDict('ToolsCallParamsBody129', {
+ToolsCallParamsBody144 = TypedDict('ToolsCallParamsBody144', {
     'name': Literal['protocol_simulate'],
-    'arguments': ToolsCallParamsBody129Arguments,
+    'arguments': ToolsCallParamsBody144Arguments,
 })
 
-ToolsCallParamsBody130ArgumentsQuery = TypedDict('ToolsCallParamsBody130ArgumentsQuery', {
+ToolsCallParamsBody145ArgumentsQuery = TypedDict('ToolsCallParamsBody145ArgumentsQuery', {
     'target': NotRequired[str],
     'page': NotRequired[int],
 })
 
-ToolsCallParamsBody130Arguments = TypedDict('ToolsCallParamsBody130Arguments', {
-    'query': NotRequired[ToolsCallParamsBody130ArgumentsQuery],
+ToolsCallParamsBody145Arguments = TypedDict('ToolsCallParamsBody145Arguments', {
+    'query': NotRequired[ToolsCallParamsBody145ArgumentsQuery],
 })
 
-ToolsCallParamsBody130 = TypedDict('ToolsCallParamsBody130', {
+ToolsCallParamsBody145 = TypedDict('ToolsCallParamsBody145', {
     'name': Literal['protocol_simulations'],
-    'arguments': NotRequired[ToolsCallParamsBody130Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody145Arguments],
 })
 
-ToolsCallParamsBody131Arguments = TypedDict('ToolsCallParamsBody131Arguments', {
+ToolsCallParamsBody146Arguments = TypedDict('ToolsCallParamsBody146Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody131 = TypedDict('ToolsCallParamsBody131', {
+ToolsCallParamsBody146 = TypedDict('ToolsCallParamsBody146', {
     'name': Literal['protocol_simulation_get'],
-    'arguments': ToolsCallParamsBody131Arguments,
+    'arguments': ToolsCallParamsBody146Arguments,
 })
 
-ToolsCallParamsBody132Arguments = TypedDict('ToolsCallParamsBody132Arguments', {
+ToolsCallParamsBody147Arguments = TypedDict('ToolsCallParamsBody147Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody132 = TypedDict('ToolsCallParamsBody132', {
+ToolsCallParamsBody147 = TypedDict('ToolsCallParamsBody147', {
     'name': Literal['protocol_simulation_cancel'],
-    'arguments': ToolsCallParamsBody132Arguments,
+    'arguments': ToolsCallParamsBody147Arguments,
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteSource0 = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteSource0', {
+ToolsCallParamsBody148ArgumentsBodySuiteSource0 = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteSource0', {
     'kind': Literal['published'],
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteSource1 = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteSource1', {
+ToolsCallParamsBody148ArgumentsBodySuiteSource1 = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteSource1', {
     'kind': Literal['bundle'],
     'files': Dict[str, Any],
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemCallsItem = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemCallsItem', {
+ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemCallsItem = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemCallsItem', {
     'function': str,
     'args': NotRequired[List[Any]],
     'caller': NotRequired[Literal['owner', 'attacker', 'payer']],
     'value': NotRequired[str],
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem', {
+ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem', {
     'address': Union[Literal['owner', 'attacker', 'payer'], str],
     'signer': bool,
     'writable': bool,
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItem = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItem', {
+ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItem = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItem', {
     'data': str,
-    'accounts': List[ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem],
+    'accounts': List[ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItemAccountsItem],
     'signers': NotRequired[List[Literal['owner', 'attacker', 'payer']]],
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemAssertionsItem = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemAssertionsItem', {
+ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemAssertionsItem = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemAssertionsItem', {
     'function': str,
     'args': NotRequired[List[Any]],
     'equals': Any,
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteScenariosItem = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteScenariosItem', {
+ToolsCallParamsBody148ArgumentsBodySuiteScenariosItem = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteScenariosItem', {
     'name': str,
-    'calls': NotRequired[List[ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemCallsItem]],
-    'instructions': NotRequired[List[ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemInstructionsItem]],
+    'calls': NotRequired[List[ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemCallsItem]],
+    'instructions': NotRequired[List[ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemInstructionsItem]],
     'guarded': NotRequired[bool],
     'once': NotRequired[bool],
     'ordered': NotRequired[bool],
     'reject_malformed': NotRequired[bool],
-    'assertions': NotRequired[List[ToolsCallParamsBody133ArgumentsBodySuiteScenariosItemAssertionsItem]],
+    'assertions': NotRequired[List[ToolsCallParamsBody148ArgumentsBodySuiteScenariosItemAssertionsItem]],
     'unchanged_accounts': NotRequired[List[Union[Literal['owner', 'attacker', 'payer'], str]]],
     'assumptions': NotRequired[List[str]],
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteSolanaAccountsItem = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteSolanaAccountsItem', {
+ToolsCallParamsBody148ArgumentsBodySuiteSolanaAccountsItem = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteSolanaAccountsItem', {
     'address': Union[Literal['owner', 'attacker', 'payer'], str],
     'owner': str,
     'lamports': int,
@@ -6628,15 +6974,15 @@ ToolsCallParamsBody133ArgumentsBodySuiteSolanaAccountsItem = TypedDict('ToolsCal
     'executable': NotRequired[bool],
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteSolana = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteSolana', {
+ToolsCallParamsBody148ArgumentsBodySuiteSolana = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteSolana', {
     'program': str,
     'program_base64': NotRequired[str],
     'binary_path': NotRequired[str],
     'idl': NotRequired[Dict[str, Any]],
-    'accounts': NotRequired[List[ToolsCallParamsBody133ArgumentsBodySuiteSolanaAccountsItem]],
+    'accounts': NotRequired[List[ToolsCallParamsBody148ArgumentsBodySuiteSolanaAccountsItem]],
 })
 
-ToolsCallParamsBody133ArgumentsBodySuiteRustPropertiesItem = TypedDict('ToolsCallParamsBody133ArgumentsBodySuiteRustPropertiesItem', {
+ToolsCallParamsBody148ArgumentsBodySuiteRustPropertiesItem = TypedDict('ToolsCallParamsBody148ArgumentsBodySuiteRustPropertiesItem', {
     'name': str,
     'module': str,
     'arguments': Dict[str, Any],
@@ -6644,17 +6990,17 @@ ToolsCallParamsBody133ArgumentsBodySuiteRustPropertiesItem = TypedDict('ToolsCal
     'assertion': str,
 })
 
-ToolsCallParamsBody133ArgumentsBodySuite = TypedDict('ToolsCallParamsBody133ArgumentsBodySuite', {
+ToolsCallParamsBody148ArgumentsBodySuite = TypedDict('ToolsCallParamsBody148ArgumentsBodySuite', {
     'name': str,
-    'source': Union[ToolsCallParamsBody133ArgumentsBodySuiteSource0, ToolsCallParamsBody133ArgumentsBodySuiteSource1],
+    'source': Union[ToolsCallParamsBody148ArgumentsBodySuiteSource0, ToolsCallParamsBody148ArgumentsBodySuiteSource1],
     'family': Literal['evm', 'solana'],
     'contract': NotRequired[str],
     'source_file': NotRequired[str],
     'constructor_args': NotRequired[List[Any]],
     'compiler_version': NotRequired[str],
-    'scenarios': NotRequired[List[ToolsCallParamsBody133ArgumentsBodySuiteScenariosItem]],
-    'solana': NotRequired[ToolsCallParamsBody133ArgumentsBodySuiteSolana],
-    'rust_properties': NotRequired[List[ToolsCallParamsBody133ArgumentsBodySuiteRustPropertiesItem]],
+    'scenarios': NotRequired[List[ToolsCallParamsBody148ArgumentsBodySuiteScenariosItem]],
+    'solana': NotRequired[ToolsCallParamsBody148ArgumentsBodySuiteSolana],
+    'rust_properties': NotRequired[List[ToolsCallParamsBody148ArgumentsBodySuiteRustPropertiesItem]],
     'engines': NotRequired[List[Literal['fuzz', 'smt', 'kani', 'rust_tests']]],
     'iterations': NotRequired[int],
     'seed': str,
@@ -6662,82 +7008,82 @@ ToolsCallParamsBody133ArgumentsBodySuite = TypedDict('ToolsCallParamsBody133Argu
     'timeout_seconds': NotRequired[int],
 })
 
-ToolsCallParamsBody133ArgumentsBody = TypedDict('ToolsCallParamsBody133ArgumentsBody', {
+ToolsCallParamsBody148ArgumentsBody = TypedDict('ToolsCallParamsBody148ArgumentsBody', {
     'request_id': str,
-    'suite': ToolsCallParamsBody133ArgumentsBodySuite,
+    'suite': ToolsCallParamsBody148ArgumentsBodySuite,
 })
 
-ToolsCallParamsBody133Arguments = TypedDict('ToolsCallParamsBody133Arguments', {
+ToolsCallParamsBody148Arguments = TypedDict('ToolsCallParamsBody148Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody133ArgumentsBody,
+    'body': ToolsCallParamsBody148ArgumentsBody,
 })
 
-ToolsCallParamsBody133 = TypedDict('ToolsCallParamsBody133', {
+ToolsCallParamsBody148 = TypedDict('ToolsCallParamsBody148', {
     'name': Literal['protocol_verify'],
-    'arguments': ToolsCallParamsBody133Arguments,
+    'arguments': ToolsCallParamsBody148Arguments,
 })
 
-ToolsCallParamsBody134ArgumentsQuery = TypedDict('ToolsCallParamsBody134ArgumentsQuery', {
+ToolsCallParamsBody149ArgumentsQuery = TypedDict('ToolsCallParamsBody149ArgumentsQuery', {
     'target': str,
     'page': NotRequired[int],
 })
 
-ToolsCallParamsBody134Arguments = TypedDict('ToolsCallParamsBody134Arguments', {
-    'query': ToolsCallParamsBody134ArgumentsQuery,
+ToolsCallParamsBody149Arguments = TypedDict('ToolsCallParamsBody149Arguments', {
+    'query': ToolsCallParamsBody149ArgumentsQuery,
 })
 
-ToolsCallParamsBody134 = TypedDict('ToolsCallParamsBody134', {
+ToolsCallParamsBody149 = TypedDict('ToolsCallParamsBody149', {
     'name': Literal['protocol_verifications'],
-    'arguments': ToolsCallParamsBody134Arguments,
+    'arguments': ToolsCallParamsBody149Arguments,
 })
 
-ToolsCallParamsBody135ArgumentsQuery = TypedDict('ToolsCallParamsBody135ArgumentsQuery', {
+ToolsCallParamsBody150ArgumentsQuery = TypedDict('ToolsCallParamsBody150ArgumentsQuery', {
     'source': NotRequired[Literal['0', '1']],
 })
 
-ToolsCallParamsBody135Arguments = TypedDict('ToolsCallParamsBody135Arguments', {
+ToolsCallParamsBody150Arguments = TypedDict('ToolsCallParamsBody150Arguments', {
     'id': str,
-    'query': NotRequired[ToolsCallParamsBody135ArgumentsQuery],
+    'query': NotRequired[ToolsCallParamsBody150ArgumentsQuery],
 })
 
-ToolsCallParamsBody135 = TypedDict('ToolsCallParamsBody135', {
+ToolsCallParamsBody150 = TypedDict('ToolsCallParamsBody150', {
     'name': Literal['protocol_verification_get'],
-    'arguments': ToolsCallParamsBody135Arguments,
+    'arguments': ToolsCallParamsBody150Arguments,
 })
 
-ToolsCallParamsBody136Arguments = TypedDict('ToolsCallParamsBody136Arguments', {
+ToolsCallParamsBody151Arguments = TypedDict('ToolsCallParamsBody151Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody136 = TypedDict('ToolsCallParamsBody136', {
+ToolsCallParamsBody151 = TypedDict('ToolsCallParamsBody151', {
     'name': Literal['protocol_verification_cancel'],
-    'arguments': ToolsCallParamsBody136Arguments,
+    'arguments': ToolsCallParamsBody151Arguments,
 })
 
-ToolsCallParamsBody137Arguments = TypedDict('ToolsCallParamsBody137Arguments', {
+ToolsCallParamsBody152Arguments = TypedDict('ToolsCallParamsBody152Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody137 = TypedDict('ToolsCallParamsBody137', {
+ToolsCallParamsBody152 = TypedDict('ToolsCallParamsBody152', {
     'name': Literal['protocol_verification_resume'],
-    'arguments': ToolsCallParamsBody137Arguments,
+    'arguments': ToolsCallParamsBody152Arguments,
 })
 
-ToolsCallParamsBody138ArgumentsBody = TypedDict('ToolsCallParamsBody138ArgumentsBody', {
+ToolsCallParamsBody153ArgumentsBody = TypedDict('ToolsCallParamsBody153ArgumentsBody', {
     'request_id': str,
 })
 
-ToolsCallParamsBody138Arguments = TypedDict('ToolsCallParamsBody138Arguments', {
+ToolsCallParamsBody153Arguments = TypedDict('ToolsCallParamsBody153Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody138ArgumentsBody,
+    'body': ToolsCallParamsBody153ArgumentsBody,
 })
 
-ToolsCallParamsBody138 = TypedDict('ToolsCallParamsBody138', {
+ToolsCallParamsBody153 = TypedDict('ToolsCallParamsBody153', {
     'name': Literal['protocol_verification_replay'],
-    'arguments': ToolsCallParamsBody138Arguments,
+    'arguments': ToolsCallParamsBody153Arguments,
 })
 
-ToolsCallParamsBody139ArgumentsQuery = TypedDict('ToolsCallParamsBody139ArgumentsQuery', {
+ToolsCallParamsBody154ArgumentsQuery = TypedDict('ToolsCallParamsBody154ArgumentsQuery', {
     'q': NotRequired[str],
     'offset': NotRequired[int],
     'limit': NotRequired[int],
@@ -6747,193 +7093,193 @@ ToolsCallParamsBody139ArgumentsQuery = TypedDict('ToolsCallParamsBody139Argument
     'outcome': NotRequired[str],
 })
 
-ToolsCallParamsBody139Arguments = TypedDict('ToolsCallParamsBody139Arguments', {
-    'query': NotRequired[ToolsCallParamsBody139ArgumentsQuery],
+ToolsCallParamsBody154Arguments = TypedDict('ToolsCallParamsBody154Arguments', {
+    'query': NotRequired[ToolsCallParamsBody154ArgumentsQuery],
 })
 
-ToolsCallParamsBody139 = TypedDict('ToolsCallParamsBody139', {
+ToolsCallParamsBody154 = TypedDict('ToolsCallParamsBody154', {
     'name': Literal['xray_resources'],
-    'arguments': NotRequired[ToolsCallParamsBody139Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody154Arguments],
 })
 
-ToolsCallParamsBody140ArgumentsBody = TypedDict('ToolsCallParamsBody140ArgumentsBody', {
+ToolsCallParamsBody155ArgumentsBody = TypedDict('ToolsCallParamsBody155ArgumentsBody', {
     'url': str,
     'mode': NotRequired[Literal['lookup_or_scan', 'rescan']],
 })
 
-ToolsCallParamsBody140Arguments = TypedDict('ToolsCallParamsBody140Arguments', {
-    'body': ToolsCallParamsBody140ArgumentsBody,
+ToolsCallParamsBody155Arguments = TypedDict('ToolsCallParamsBody155Arguments', {
+    'body': ToolsCallParamsBody155ArgumentsBody,
     'idempotency_key': str,
 })
 
-ToolsCallParamsBody140 = TypedDict('ToolsCallParamsBody140', {
+ToolsCallParamsBody155 = TypedDict('ToolsCallParamsBody155', {
     'name': Literal['xray_scan'],
-    'arguments': ToolsCallParamsBody140Arguments,
+    'arguments': ToolsCallParamsBody155Arguments,
 })
 
-ToolsCallParamsBody141Arguments = TypedDict('ToolsCallParamsBody141Arguments', {
+ToolsCallParamsBody156Arguments = TypedDict('ToolsCallParamsBody156Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody141 = TypedDict('ToolsCallParamsBody141', {
+ToolsCallParamsBody156 = TypedDict('ToolsCallParamsBody156', {
     'name': Literal['xray_progress'],
-    'arguments': ToolsCallParamsBody141Arguments,
+    'arguments': ToolsCallParamsBody156Arguments,
 })
 
-ToolsCallParamsBody142Arguments = TypedDict('ToolsCallParamsBody142Arguments', {
+ToolsCallParamsBody157Arguments = TypedDict('ToolsCallParamsBody157Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody142 = TypedDict('ToolsCallParamsBody142', {
+ToolsCallParamsBody157 = TypedDict('ToolsCallParamsBody157', {
     'name': Literal['xray_pause'],
-    'arguments': ToolsCallParamsBody142Arguments,
+    'arguments': ToolsCallParamsBody157Arguments,
 })
 
-ToolsCallParamsBody143Arguments = TypedDict('ToolsCallParamsBody143Arguments', {
+ToolsCallParamsBody158Arguments = TypedDict('ToolsCallParamsBody158Arguments', {
     'id': str,
 })
 
-ToolsCallParamsBody143 = TypedDict('ToolsCallParamsBody143', {
+ToolsCallParamsBody158 = TypedDict('ToolsCallParamsBody158', {
     'name': Literal['xray_resume'],
-    'arguments': ToolsCallParamsBody143Arguments,
+    'arguments': ToolsCallParamsBody158Arguments,
 })
 
-ToolsCallParamsBody144ArgumentsQuery = TypedDict('ToolsCallParamsBody144ArgumentsQuery', {
+ToolsCallParamsBody159ArgumentsQuery = TypedDict('ToolsCallParamsBody159ArgumentsQuery', {
     'batch': NotRequired[int],
     'part': NotRequired[int],
     'path': NotRequired[str],
 })
 
-ToolsCallParamsBody144Arguments = TypedDict('ToolsCallParamsBody144Arguments', {
+ToolsCallParamsBody159Arguments = TypedDict('ToolsCallParamsBody159Arguments', {
     'id': str,
-    'query': NotRequired[ToolsCallParamsBody144ArgumentsQuery],
+    'query': NotRequired[ToolsCallParamsBody159ArgumentsQuery],
 })
 
-ToolsCallParamsBody144 = TypedDict('ToolsCallParamsBody144', {
+ToolsCallParamsBody159 = TypedDict('ToolsCallParamsBody159', {
     'name': Literal['xray_live_collection'],
-    'arguments': ToolsCallParamsBody144Arguments,
+    'arguments': ToolsCallParamsBody159Arguments,
 })
 
-ToolsCallParamsBody145ArgumentsQuery = TypedDict('ToolsCallParamsBody145ArgumentsQuery', {
+ToolsCallParamsBody160ArgumentsQuery = TypedDict('ToolsCallParamsBody160ArgumentsQuery', {
     'resource_id': str,
     'scan_id': NotRequired[str],
 })
 
-ToolsCallParamsBody145Arguments = TypedDict('ToolsCallParamsBody145Arguments', {
-    'query': ToolsCallParamsBody145ArgumentsQuery,
+ToolsCallParamsBody160Arguments = TypedDict('ToolsCallParamsBody160Arguments', {
+    'query': ToolsCallParamsBody160ArgumentsQuery,
 })
 
-ToolsCallParamsBody145 = TypedDict('ToolsCallParamsBody145', {
+ToolsCallParamsBody160 = TypedDict('ToolsCallParamsBody160', {
     'name': Literal['xray_report'],
-    'arguments': ToolsCallParamsBody145Arguments,
+    'arguments': ToolsCallParamsBody160Arguments,
 })
 
-ToolsCallParamsBody146ArgumentsQuery = TypedDict('ToolsCallParamsBody146ArgumentsQuery', {
+ToolsCallParamsBody161ArgumentsQuery = TypedDict('ToolsCallParamsBody161ArgumentsQuery', {
     'resource_id': str,
     'offset': NotRequired[int],
 })
 
-ToolsCallParamsBody146Arguments = TypedDict('ToolsCallParamsBody146Arguments', {
-    'query': ToolsCallParamsBody146ArgumentsQuery,
+ToolsCallParamsBody161Arguments = TypedDict('ToolsCallParamsBody161Arguments', {
+    'query': ToolsCallParamsBody161ArgumentsQuery,
 })
 
-ToolsCallParamsBody146 = TypedDict('ToolsCallParamsBody146', {
+ToolsCallParamsBody161 = TypedDict('ToolsCallParamsBody161', {
     'name': Literal['xray_history'],
-    'arguments': ToolsCallParamsBody146Arguments,
+    'arguments': ToolsCallParamsBody161Arguments,
 })
 
-ToolsCallParamsBody147ArgumentsQuery = TypedDict('ToolsCallParamsBody147ArgumentsQuery', {
+ToolsCallParamsBody162ArgumentsQuery = TypedDict('ToolsCallParamsBody162ArgumentsQuery', {
     'scan_id': str,
     'batch': NotRequired[int],
     'part': NotRequired[int],
 })
 
-ToolsCallParamsBody147Arguments = TypedDict('ToolsCallParamsBody147Arguments', {
-    'query': ToolsCallParamsBody147ArgumentsQuery,
+ToolsCallParamsBody162Arguments = TypedDict('ToolsCallParamsBody162Arguments', {
+    'query': ToolsCallParamsBody162ArgumentsQuery,
 })
 
-ToolsCallParamsBody147 = TypedDict('ToolsCallParamsBody147', {
+ToolsCallParamsBody162 = TypedDict('ToolsCallParamsBody162', {
     'name': Literal['xray_collection'],
-    'arguments': ToolsCallParamsBody147Arguments,
+    'arguments': ToolsCallParamsBody162Arguments,
 })
 
-ToolsCallParamsBody148ArgumentsQuery = TypedDict('ToolsCallParamsBody148ArgumentsQuery', {
+ToolsCallParamsBody163ArgumentsQuery = TypedDict('ToolsCallParamsBody163ArgumentsQuery', {
     'resource_id': str,
     'scan_id': str,
 })
 
-ToolsCallParamsBody148Arguments = TypedDict('ToolsCallParamsBody148Arguments', {
-    'query': ToolsCallParamsBody148ArgumentsQuery,
+ToolsCallParamsBody163Arguments = TypedDict('ToolsCallParamsBody163Arguments', {
+    'query': ToolsCallParamsBody163ArgumentsQuery,
 })
 
-ToolsCallParamsBody148 = TypedDict('ToolsCallParamsBody148', {
+ToolsCallParamsBody163 = TypedDict('ToolsCallParamsBody163', {
     'name': Literal['xray_checks'],
-    'arguments': ToolsCallParamsBody148Arguments,
+    'arguments': ToolsCallParamsBody163Arguments,
 })
 
-ToolsCallParamsBody149ArgumentsBodyTarget0 = TypedDict('ToolsCallParamsBody149ArgumentsBodyTarget0', {
+ToolsCallParamsBody164ArgumentsBodyTarget0 = TypedDict('ToolsCallParamsBody164ArgumentsBodyTarget0', {
     'kind': Literal['page'],
     'url': str,
     'batch': NotRequired[int],
 })
 
-ToolsCallParamsBody149ArgumentsBodyTarget1 = TypedDict('ToolsCallParamsBody149ArgumentsBodyTarget1', {
+ToolsCallParamsBody164ArgumentsBodyTarget1 = TypedDict('ToolsCallParamsBody164ArgumentsBodyTarget1', {
     'kind': Literal['wallet'],
     'index': int,
 })
 
-ToolsCallParamsBody149ArgumentsBodyTarget2 = TypedDict('ToolsCallParamsBody149ArgumentsBodyTarget2', {
+ToolsCallParamsBody164ArgumentsBodyTarget2 = TypedDict('ToolsCallParamsBody164ArgumentsBodyTarget2', {
     'kind': Literal['download'],
     'index': int,
 })
 
-ToolsCallParamsBody149ArgumentsBody = TypedDict('ToolsCallParamsBody149ArgumentsBody', {
+ToolsCallParamsBody164ArgumentsBody = TypedDict('ToolsCallParamsBody164ArgumentsBody', {
     'resource_id': str,
     'scan_id': str,
-    'target': Union[ToolsCallParamsBody149ArgumentsBodyTarget0, ToolsCallParamsBody149ArgumentsBodyTarget1, ToolsCallParamsBody149ArgumentsBodyTarget2],
+    'target': Union[ToolsCallParamsBody164ArgumentsBodyTarget0, ToolsCallParamsBody164ArgumentsBodyTarget1, ToolsCallParamsBody164ArgumentsBodyTarget2],
 })
 
-ToolsCallParamsBody149Arguments = TypedDict('ToolsCallParamsBody149Arguments', {
-    'body': ToolsCallParamsBody149ArgumentsBody,
+ToolsCallParamsBody164Arguments = TypedDict('ToolsCallParamsBody164Arguments', {
+    'body': ToolsCallParamsBody164ArgumentsBody,
 })
 
-ToolsCallParamsBody149 = TypedDict('ToolsCallParamsBody149', {
+ToolsCallParamsBody164 = TypedDict('ToolsCallParamsBody164', {
     'name': Literal['xray_check'],
-    'arguments': ToolsCallParamsBody149Arguments,
+    'arguments': ToolsCallParamsBody164Arguments,
 })
 
-ToolsCallParamsBody150ArgumentsBody = TypedDict('ToolsCallParamsBody150ArgumentsBody', {
+ToolsCallParamsBody165ArgumentsBody = TypedDict('ToolsCallParamsBody165ArgumentsBody', {
     'resource_id': str,
     'scan_id': str,
 })
 
-ToolsCallParamsBody150Arguments = TypedDict('ToolsCallParamsBody150Arguments', {
-    'body': ToolsCallParamsBody150ArgumentsBody,
+ToolsCallParamsBody165Arguments = TypedDict('ToolsCallParamsBody165Arguments', {
+    'body': ToolsCallParamsBody165ArgumentsBody,
 })
 
-ToolsCallParamsBody150 = TypedDict('ToolsCallParamsBody150', {
+ToolsCallParamsBody165 = TypedDict('ToolsCallParamsBody165', {
     'name': Literal['xray_publish'],
-    'arguments': ToolsCallParamsBody150Arguments,
+    'arguments': ToolsCallParamsBody165Arguments,
 })
 
-ToolsCallParamsBody151ArgumentsQuery = TypedDict('ToolsCallParamsBody151ArgumentsQuery', {
+ToolsCallParamsBody166ArgumentsQuery = TypedDict('ToolsCallParamsBody166ArgumentsQuery', {
     'q': NotRequired[str],
     'website': NotRequired[str],
     'resource': NotRequired[str],
     'after': NotRequired[str],
 })
 
-ToolsCallParamsBody151Arguments = TypedDict('ToolsCallParamsBody151Arguments', {
-    'query': NotRequired[ToolsCallParamsBody151ArgumentsQuery],
+ToolsCallParamsBody166Arguments = TypedDict('ToolsCallParamsBody166Arguments', {
+    'query': NotRequired[ToolsCallParamsBody166ArgumentsQuery],
 })
 
-ToolsCallParamsBody151 = TypedDict('ToolsCallParamsBody151', {
+ToolsCallParamsBody166 = TypedDict('ToolsCallParamsBody166', {
     'name': Literal['xray_knowledge'],
-    'arguments': NotRequired[ToolsCallParamsBody151Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody166Arguments],
 })
 
-ToolsCallParamsBody152ArgumentsBody = TypedDict('ToolsCallParamsBody152ArgumentsBody', {
+ToolsCallParamsBody167ArgumentsBody = TypedDict('ToolsCallParamsBody167ArgumentsBody', {
     'subject_id': str,
     'object_id': NotRequired[Optional[str]],
     'kind': Literal['identity', 'related', 'same_operator', 'impersonates'],
@@ -6942,22 +7288,22 @@ ToolsCallParamsBody152ArgumentsBody = TypedDict('ToolsCallParamsBody152Arguments
     'evidence_scan_id': NotRequired[Optional[str]],
 })
 
-ToolsCallParamsBody152Arguments = TypedDict('ToolsCallParamsBody152Arguments', {
-    'body': ToolsCallParamsBody152ArgumentsBody,
+ToolsCallParamsBody167Arguments = TypedDict('ToolsCallParamsBody167Arguments', {
+    'body': ToolsCallParamsBody167ArgumentsBody,
 })
 
-ToolsCallParamsBody152 = TypedDict('ToolsCallParamsBody152', {
+ToolsCallParamsBody167 = TypedDict('ToolsCallParamsBody167', {
     'name': Literal['xray_assess'],
-    'arguments': ToolsCallParamsBody152Arguments,
+    'arguments': ToolsCallParamsBody167Arguments,
 })
 
-ToolsCallParamsBody153ArgumentsBodyProtection = TypedDict('ToolsCallParamsBody153ArgumentsBodyProtection', {
+ToolsCallParamsBody168ArgumentsBodyProtection = TypedDict('ToolsCallParamsBody168ArgumentsBodyProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallParamsBody153ArgumentsBody = TypedDict('ToolsCallParamsBody153ArgumentsBody', {
+ToolsCallParamsBody168ArgumentsBody = TypedDict('ToolsCallParamsBody168ArgumentsBody', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -6966,35 +7312,35 @@ ToolsCallParamsBody153ArgumentsBody = TypedDict('ToolsCallParamsBody153Arguments
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallParamsBody153ArgumentsBodyProtection],
+    'protection': NotRequired[ToolsCallParamsBody168ArgumentsBodyProtection],
 })
 
-ToolsCallParamsBody153Arguments = TypedDict('ToolsCallParamsBody153Arguments', {
-    'body': ToolsCallParamsBody153ArgumentsBody,
+ToolsCallParamsBody168Arguments = TypedDict('ToolsCallParamsBody168Arguments', {
+    'body': ToolsCallParamsBody168ArgumentsBody,
 })
 
-ToolsCallParamsBody153 = TypedDict('ToolsCallParamsBody153', {
+ToolsCallParamsBody168 = TypedDict('ToolsCallParamsBody168', {
     'name': Literal['review_action'],
-    'arguments': ToolsCallParamsBody153Arguments,
+    'arguments': ToolsCallParamsBody168Arguments,
 })
 
-ToolsCallParamsBody154Arguments = TypedDict('ToolsCallParamsBody154Arguments', {
+ToolsCallParamsBody169Arguments = TypedDict('ToolsCallParamsBody169Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody154 = TypedDict('ToolsCallParamsBody154', {
+ToolsCallParamsBody169 = TypedDict('ToolsCallParamsBody169', {
     'name': Literal['review_get'],
-    'arguments': ToolsCallParamsBody154Arguments,
+    'arguments': ToolsCallParamsBody169Arguments,
 })
 
-ToolsCallParamsBody155ArgumentsBodyActionProtection = TypedDict('ToolsCallParamsBody155ArgumentsBodyActionProtection', {
+ToolsCallParamsBody170ArgumentsBodyActionProtection = TypedDict('ToolsCallParamsBody170ArgumentsBodyActionProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallParamsBody155ArgumentsBodyAction = TypedDict('ToolsCallParamsBody155ArgumentsBodyAction', {
+ToolsCallParamsBody170ArgumentsBodyAction = TypedDict('ToolsCallParamsBody170ArgumentsBodyAction', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -7003,130 +7349,130 @@ ToolsCallParamsBody155ArgumentsBodyAction = TypedDict('ToolsCallParamsBody155Arg
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallParamsBody155ArgumentsBodyActionProtection],
+    'protection': NotRequired[ToolsCallParamsBody170ArgumentsBodyActionProtection],
 })
 
-ToolsCallParamsBody155ArgumentsBody = TypedDict('ToolsCallParamsBody155ArgumentsBody', {
-    'action': ToolsCallParamsBody155ArgumentsBodyAction,
+ToolsCallParamsBody170ArgumentsBody = TypedDict('ToolsCallParamsBody170ArgumentsBody', {
+    'action': ToolsCallParamsBody170ArgumentsBodyAction,
     'execution_id': str,
 })
 
-ToolsCallParamsBody155Arguments = TypedDict('ToolsCallParamsBody155Arguments', {
-    'body': ToolsCallParamsBody155ArgumentsBody,
+ToolsCallParamsBody170Arguments = TypedDict('ToolsCallParamsBody170Arguments', {
+    'body': ToolsCallParamsBody170ArgumentsBody,
 })
 
-ToolsCallParamsBody155 = TypedDict('ToolsCallParamsBody155', {
+ToolsCallParamsBody170 = TypedDict('ToolsCallParamsBody170', {
     'name': Literal['security_execution_claim'],
-    'arguments': ToolsCallParamsBody155Arguments,
+    'arguments': ToolsCallParamsBody170Arguments,
 })
 
-ToolsCallParamsBody156ArgumentsBody = TypedDict('ToolsCallParamsBody156ArgumentsBody', {
+ToolsCallParamsBody171ArgumentsBody = TypedDict('ToolsCallParamsBody171ArgumentsBody', {
     'execution_id': str,
     'status': Literal['submitted', 'failed', 'unknown'],
     'transaction_reference': NotRequired[str],
 })
 
-ToolsCallParamsBody156Arguments = TypedDict('ToolsCallParamsBody156Arguments', {
-    'body': ToolsCallParamsBody156ArgumentsBody,
+ToolsCallParamsBody171Arguments = TypedDict('ToolsCallParamsBody171Arguments', {
+    'body': ToolsCallParamsBody171ArgumentsBody,
 })
 
-ToolsCallParamsBody156 = TypedDict('ToolsCallParamsBody156', {
+ToolsCallParamsBody171 = TypedDict('ToolsCallParamsBody171', {
     'name': Literal['security_execution_report'],
-    'arguments': ToolsCallParamsBody156Arguments,
+    'arguments': ToolsCallParamsBody171Arguments,
 })
 
-ToolsCallParamsBody157Arguments = TypedDict('ToolsCallParamsBody157Arguments', {
+ToolsCallParamsBody172Arguments = TypedDict('ToolsCallParamsBody172Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody157 = TypedDict('ToolsCallParamsBody157', {
+ToolsCallParamsBody172 = TypedDict('ToolsCallParamsBody172', {
     'name': Literal['security_capabilities'],
-    'arguments': NotRequired[ToolsCallParamsBody157Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody172Arguments],
 })
 
-ToolsCallParamsBody158Arguments = TypedDict('ToolsCallParamsBody158Arguments', {
+ToolsCallParamsBody173Arguments = TypedDict('ToolsCallParamsBody173Arguments', {
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody158 = TypedDict('ToolsCallParamsBody158', {
+ToolsCallParamsBody173 = TypedDict('ToolsCallParamsBody173', {
     'name': Literal['security_fee_capabilities'],
-    'arguments': NotRequired[ToolsCallParamsBody158Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody173Arguments],
 })
 
-ToolsCallParamsBody159ArgumentsBody = TypedDict('ToolsCallParamsBody159ArgumentsBody', {
+ToolsCallParamsBody174ArgumentsBody = TypedDict('ToolsCallParamsBody174ArgumentsBody', {
     'review_request_id': str,
     'rail': Literal['near', 'solana', 'evm', 'bitcoin'],
 })
 
-ToolsCallParamsBody159Arguments = TypedDict('ToolsCallParamsBody159Arguments', {
-    'body': ToolsCallParamsBody159ArgumentsBody,
+ToolsCallParamsBody174Arguments = TypedDict('ToolsCallParamsBody174Arguments', {
+    'body': ToolsCallParamsBody174ArgumentsBody,
 })
 
-ToolsCallParamsBody159 = TypedDict('ToolsCallParamsBody159', {
+ToolsCallParamsBody174 = TypedDict('ToolsCallParamsBody174', {
     'name': Literal['security_fee_quote'],
-    'arguments': ToolsCallParamsBody159Arguments,
+    'arguments': ToolsCallParamsBody174Arguments,
 })
 
-ToolsCallParamsBody160ArgumentsBody = TypedDict('ToolsCallParamsBody160ArgumentsBody', {
+ToolsCallParamsBody175ArgumentsBody = TypedDict('ToolsCallParamsBody175ArgumentsBody', {
     'quote_id': str,
     'transaction_reference': str,
 })
 
-ToolsCallParamsBody160Arguments = TypedDict('ToolsCallParamsBody160Arguments', {
-    'body': ToolsCallParamsBody160ArgumentsBody,
+ToolsCallParamsBody175Arguments = TypedDict('ToolsCallParamsBody175Arguments', {
+    'body': ToolsCallParamsBody175ArgumentsBody,
 })
 
-ToolsCallParamsBody160 = TypedDict('ToolsCallParamsBody160', {
+ToolsCallParamsBody175 = TypedDict('ToolsCallParamsBody175', {
     'name': Literal['security_fee_settle'],
-    'arguments': ToolsCallParamsBody160Arguments,
+    'arguments': ToolsCallParamsBody175Arguments,
 })
 
-ToolsCallParamsBody161ArgumentsBody = TypedDict('ToolsCallParamsBody161ArgumentsBody', {
+ToolsCallParamsBody176ArgumentsBody = TypedDict('ToolsCallParamsBody176ArgumentsBody', {
     'action_review_id': NotRequired[str],
     'payload': Dict[str, Any],
     'intent': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody161Arguments = TypedDict('ToolsCallParamsBody161Arguments', {
-    'body': ToolsCallParamsBody161ArgumentsBody,
+ToolsCallParamsBody176Arguments = TypedDict('ToolsCallParamsBody176Arguments', {
+    'body': ToolsCallParamsBody176ArgumentsBody,
 })
 
-ToolsCallParamsBody161 = TypedDict('ToolsCallParamsBody161', {
+ToolsCallParamsBody176 = TypedDict('ToolsCallParamsBody176', {
     'name': Literal['evidence_commit'],
-    'arguments': ToolsCallParamsBody161Arguments,
+    'arguments': ToolsCallParamsBody176Arguments,
 })
 
-ToolsCallParamsBody162Arguments = TypedDict('ToolsCallParamsBody162Arguments', {
+ToolsCallParamsBody177Arguments = TypedDict('ToolsCallParamsBody177Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody162 = TypedDict('ToolsCallParamsBody162', {
+ToolsCallParamsBody177 = TypedDict('ToolsCallParamsBody177', {
     'name': Literal['evidence_get'],
-    'arguments': ToolsCallParamsBody162Arguments,
+    'arguments': ToolsCallParamsBody177Arguments,
 })
 
-ToolsCallParamsBody163ArgumentsQuery = TypedDict('ToolsCallParamsBody163ArgumentsQuery', {
+ToolsCallParamsBody178ArgumentsQuery = TypedDict('ToolsCallParamsBody178ArgumentsQuery', {
     'node_type': NotRequired[str],
     'ref_hash': NotRequired[str],
 })
 
-ToolsCallParamsBody163Arguments = TypedDict('ToolsCallParamsBody163Arguments', {
-    'query': NotRequired[ToolsCallParamsBody163ArgumentsQuery],
+ToolsCallParamsBody178Arguments = TypedDict('ToolsCallParamsBody178Arguments', {
+    'query': NotRequired[ToolsCallParamsBody178ArgumentsQuery],
 })
 
-ToolsCallParamsBody163 = TypedDict('ToolsCallParamsBody163', {
+ToolsCallParamsBody178 = TypedDict('ToolsCallParamsBody178', {
     'name': Literal['graph_query'],
-    'arguments': NotRequired[ToolsCallParamsBody163Arguments],
+    'arguments': NotRequired[ToolsCallParamsBody178Arguments],
 })
 
-ToolsCallParamsBody164ArgumentsBodyProtection = TypedDict('ToolsCallParamsBody164ArgumentsBodyProtection', {
+ToolsCallParamsBody179ArgumentsBodyProtection = TypedDict('ToolsCallParamsBody179ArgumentsBodyProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallParamsBody164ArgumentsBody = TypedDict('ToolsCallParamsBody164ArgumentsBody', {
+ToolsCallParamsBody179ArgumentsBody = TypedDict('ToolsCallParamsBody179ArgumentsBody', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -7135,25 +7481,25 @@ ToolsCallParamsBody164ArgumentsBody = TypedDict('ToolsCallParamsBody164Arguments
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallParamsBody164ArgumentsBodyProtection],
+    'protection': NotRequired[ToolsCallParamsBody179ArgumentsBodyProtection],
 })
 
-ToolsCallParamsBody164Arguments = TypedDict('ToolsCallParamsBody164Arguments', {
-    'body': ToolsCallParamsBody164ArgumentsBody,
+ToolsCallParamsBody179Arguments = TypedDict('ToolsCallParamsBody179Arguments', {
+    'body': ToolsCallParamsBody179ArgumentsBody,
 })
 
-ToolsCallParamsBody164 = TypedDict('ToolsCallParamsBody164', {
+ToolsCallParamsBody179 = TypedDict('ToolsCallParamsBody179', {
     'name': Literal['policy_evaluate'],
-    'arguments': ToolsCallParamsBody164Arguments,
+    'arguments': ToolsCallParamsBody179Arguments,
 })
 
-ToolsCallParamsBody165ArgumentsBodyProtection = TypedDict('ToolsCallParamsBody165ArgumentsBodyProtection', {
+ToolsCallParamsBody180ArgumentsBodyProtection = TypedDict('ToolsCallParamsBody180ArgumentsBodyProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallParamsBody165ArgumentsBody = TypedDict('ToolsCallParamsBody165ArgumentsBody', {
+ToolsCallParamsBody180ArgumentsBody = TypedDict('ToolsCallParamsBody180ArgumentsBody', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -7162,35 +7508,35 @@ ToolsCallParamsBody165ArgumentsBody = TypedDict('ToolsCallParamsBody165Arguments
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallParamsBody165ArgumentsBodyProtection],
+    'protection': NotRequired[ToolsCallParamsBody180ArgumentsBodyProtection],
 })
 
-ToolsCallParamsBody165Arguments = TypedDict('ToolsCallParamsBody165Arguments', {
-    'body': ToolsCallParamsBody165ArgumentsBody,
+ToolsCallParamsBody180Arguments = TypedDict('ToolsCallParamsBody180Arguments', {
+    'body': ToolsCallParamsBody180ArgumentsBody,
 })
 
-ToolsCallParamsBody165 = TypedDict('ToolsCallParamsBody165', {
+ToolsCallParamsBody180 = TypedDict('ToolsCallParamsBody180', {
     'name': Literal['web_session'],
-    'arguments': ToolsCallParamsBody165Arguments,
+    'arguments': ToolsCallParamsBody180Arguments,
 })
 
-ToolsCallParamsBody166Arguments = TypedDict('ToolsCallParamsBody166Arguments', {
+ToolsCallParamsBody181Arguments = TypedDict('ToolsCallParamsBody181Arguments', {
     'id': str,
     'query': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallParamsBody166 = TypedDict('ToolsCallParamsBody166', {
+ToolsCallParamsBody181 = TypedDict('ToolsCallParamsBody181', {
     'name': Literal['monitor_configuration'],
-    'arguments': ToolsCallParamsBody166Arguments,
+    'arguments': ToolsCallParamsBody181Arguments,
 })
 
-ToolsCallParamsBody167ArgumentsBodyInputsItem = TypedDict('ToolsCallParamsBody167ArgumentsBodyInputsItem', {
+ToolsCallParamsBody182ArgumentsBodyInputsItem = TypedDict('ToolsCallParamsBody182ArgumentsBodyInputsItem', {
     'field': str,
     'value': str,
     'kind': NotRequired[Literal['text', 'code', 'path', 'url']],
 })
 
-ToolsCallParamsBody167ArgumentsBodyEdge = TypedDict('ToolsCallParamsBody167ArgumentsBodyEdge', {
+ToolsCallParamsBody182ArgumentsBodyEdge = TypedDict('ToolsCallParamsBody182ArgumentsBodyEdge', {
     'country': NotRequired[str],
     'asn': NotRequired[int],
     'tls_version': NotRequired[Literal['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3', 'unknown']],
@@ -7200,13 +7546,13 @@ ToolsCallParamsBody167ArgumentsBodyEdge = TypedDict('ToolsCallParamsBody167Argum
     'waf_score': NotRequired[int],
 })
 
-ToolsCallParamsBody167ArgumentsBodyProviderDetectionsItem = TypedDict('ToolsCallParamsBody167ArgumentsBodyProviderDetectionsItem', {
+ToolsCallParamsBody182ArgumentsBodyProviderDetectionsItem = TypedDict('ToolsCallParamsBody182ArgumentsBodyProviderDetectionsItem', {
     'model_id': str,
     'rule_id': str,
     'severity': Literal['medium', 'high', 'critical'],
 })
 
-ToolsCallParamsBody167ArgumentsBody = TypedDict('ToolsCallParamsBody167ArgumentsBody', {
+ToolsCallParamsBody182ArgumentsBody = TypedDict('ToolsCallParamsBody182ArgumentsBody', {
     'event_id': str,
     'request_id': str,
     'occurred_at': str,
@@ -7228,34 +7574,34 @@ ToolsCallParamsBody167ArgumentsBody = TypedDict('ToolsCallParamsBody167Arguments
     'duration_ms': NotRequired[float],
     'request_bytes': NotRequired[int],
     'response_bytes': NotRequired[int],
-    'inputs': NotRequired[List[ToolsCallParamsBody167ArgumentsBodyInputsItem]],
+    'inputs': NotRequired[List[ToolsCallParamsBody182ArgumentsBodyInputsItem]],
     'signals': NotRequired[List[Literal['object_access_denied', 'function_access_denied', 'protected_field_rejected', 'authentication_failed', 'authentication_succeeded', 'session_rejected', 'outbound_destination_blocked', 'upload_quarantined', 'export_limit_exceeded', 'webhook_signature_rejected', 'webhook_replayed', 'cors_rejected', 'csrf_rejected', 'workflow_rejected', 'duplicate_execution_rejected', 'jwt_rejected', 'resource_limit_exceeded']]],
     'authentication_subject': NotRequired[str],
-    'edge': NotRequired[ToolsCallParamsBody167ArgumentsBodyEdge],
-    'provider_detections': NotRequired[List[ToolsCallParamsBody167ArgumentsBodyProviderDetectionsItem]],
+    'edge': NotRequired[ToolsCallParamsBody182ArgumentsBodyEdge],
+    'provider_detections': NotRequired[List[ToolsCallParamsBody182ArgumentsBodyProviderDetectionsItem]],
     'enforcement': NotRequired[Literal['none', 'observed', 'blocked', 'challenged', 'rate_limited', 'failed']],
     'decision_id': NotRequired[str],
     'inspection': NotRequired[Literal['complete', 'metadata_only', 'truncated', 'unsupported']],
     'authorized_test': NotRequired[bool],
 })
 
-ToolsCallParamsBody167Arguments = TypedDict('ToolsCallParamsBody167Arguments', {
+ToolsCallParamsBody182Arguments = TypedDict('ToolsCallParamsBody182Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody167ArgumentsBody,
+    'body': ToolsCallParamsBody182ArgumentsBody,
 })
 
-ToolsCallParamsBody167 = TypedDict('ToolsCallParamsBody167', {
+ToolsCallParamsBody182 = TypedDict('ToolsCallParamsBody182', {
     'name': Literal['monitor_evaluate'],
-    'arguments': ToolsCallParamsBody167Arguments,
+    'arguments': ToolsCallParamsBody182Arguments,
 })
 
-ToolsCallParamsBody168ArgumentsBodyEventsItemInputsItem = TypedDict('ToolsCallParamsBody168ArgumentsBodyEventsItemInputsItem', {
+ToolsCallParamsBody183ArgumentsBodyEventsItemInputsItem = TypedDict('ToolsCallParamsBody183ArgumentsBodyEventsItemInputsItem', {
     'field': str,
     'value': str,
     'kind': NotRequired[Literal['text', 'code', 'path', 'url']],
 })
 
-ToolsCallParamsBody168ArgumentsBodyEventsItemEdge = TypedDict('ToolsCallParamsBody168ArgumentsBodyEventsItemEdge', {
+ToolsCallParamsBody183ArgumentsBodyEventsItemEdge = TypedDict('ToolsCallParamsBody183ArgumentsBodyEventsItemEdge', {
     'country': NotRequired[str],
     'asn': NotRequired[int],
     'tls_version': NotRequired[Literal['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3', 'unknown']],
@@ -7265,13 +7611,13 @@ ToolsCallParamsBody168ArgumentsBodyEventsItemEdge = TypedDict('ToolsCallParamsBo
     'waf_score': NotRequired[int],
 })
 
-ToolsCallParamsBody168ArgumentsBodyEventsItemProviderDetectionsItem = TypedDict('ToolsCallParamsBody168ArgumentsBodyEventsItemProviderDetectionsItem', {
+ToolsCallParamsBody183ArgumentsBodyEventsItemProviderDetectionsItem = TypedDict('ToolsCallParamsBody183ArgumentsBodyEventsItemProviderDetectionsItem', {
     'model_id': str,
     'rule_id': str,
     'severity': Literal['medium', 'high', 'critical'],
 })
 
-ToolsCallParamsBody168ArgumentsBodyEventsItem = TypedDict('ToolsCallParamsBody168ArgumentsBodyEventsItem', {
+ToolsCallParamsBody183ArgumentsBodyEventsItem = TypedDict('ToolsCallParamsBody183ArgumentsBodyEventsItem', {
     'event_id': str,
     'request_id': str,
     'occurred_at': str,
@@ -7293,32 +7639,32 @@ ToolsCallParamsBody168ArgumentsBodyEventsItem = TypedDict('ToolsCallParamsBody16
     'duration_ms': NotRequired[float],
     'request_bytes': NotRequired[int],
     'response_bytes': NotRequired[int],
-    'inputs': NotRequired[List[ToolsCallParamsBody168ArgumentsBodyEventsItemInputsItem]],
+    'inputs': NotRequired[List[ToolsCallParamsBody183ArgumentsBodyEventsItemInputsItem]],
     'signals': NotRequired[List[Literal['object_access_denied', 'function_access_denied', 'protected_field_rejected', 'authentication_failed', 'authentication_succeeded', 'session_rejected', 'outbound_destination_blocked', 'upload_quarantined', 'export_limit_exceeded', 'webhook_signature_rejected', 'webhook_replayed', 'cors_rejected', 'csrf_rejected', 'workflow_rejected', 'duplicate_execution_rejected', 'jwt_rejected', 'resource_limit_exceeded']]],
     'authentication_subject': NotRequired[str],
-    'edge': NotRequired[ToolsCallParamsBody168ArgumentsBodyEventsItemEdge],
-    'provider_detections': NotRequired[List[ToolsCallParamsBody168ArgumentsBodyEventsItemProviderDetectionsItem]],
+    'edge': NotRequired[ToolsCallParamsBody183ArgumentsBodyEventsItemEdge],
+    'provider_detections': NotRequired[List[ToolsCallParamsBody183ArgumentsBodyEventsItemProviderDetectionsItem]],
     'enforcement': NotRequired[Literal['none', 'observed', 'blocked', 'challenged', 'rate_limited', 'failed']],
     'decision_id': NotRequired[str],
     'inspection': NotRequired[Literal['complete', 'metadata_only', 'truncated', 'unsupported']],
     'authorized_test': NotRequired[bool],
 })
 
-ToolsCallParamsBody168ArgumentsBody = TypedDict('ToolsCallParamsBody168ArgumentsBody', {
-    'events': List[ToolsCallParamsBody168ArgumentsBodyEventsItem],
+ToolsCallParamsBody183ArgumentsBody = TypedDict('ToolsCallParamsBody183ArgumentsBody', {
+    'events': List[ToolsCallParamsBody183ArgumentsBodyEventsItem],
 })
 
-ToolsCallParamsBody168Arguments = TypedDict('ToolsCallParamsBody168Arguments', {
+ToolsCallParamsBody183Arguments = TypedDict('ToolsCallParamsBody183Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody168ArgumentsBody,
+    'body': ToolsCallParamsBody183ArgumentsBody,
 })
 
-ToolsCallParamsBody168 = TypedDict('ToolsCallParamsBody168', {
+ToolsCallParamsBody183 = TypedDict('ToolsCallParamsBody183', {
     'name': Literal['monitor_traffic'],
-    'arguments': ToolsCallParamsBody168Arguments,
+    'arguments': ToolsCallParamsBody183Arguments,
 })
 
-ToolsCallParamsBody169ArgumentsBody = TypedDict('ToolsCallParamsBody169ArgumentsBody', {
+ToolsCallParamsBody184ArgumentsBody = TypedDict('ToolsCallParamsBody184ArgumentsBody', {
     'event_id': str,
     'event_type': Literal['heartbeat', 'transaction', 'alert'],
     'severity': NotRequired[Literal['info', 'warning', 'critical']],
@@ -7326,18 +7672,18 @@ ToolsCallParamsBody169ArgumentsBody = TypedDict('ToolsCallParamsBody169Arguments
     'transaction_hash': NotRequired[str],
 })
 
-ToolsCallParamsBody169Arguments = TypedDict('ToolsCallParamsBody169Arguments', {
+ToolsCallParamsBody184Arguments = TypedDict('ToolsCallParamsBody184Arguments', {
     'id': str,
-    'body': ToolsCallParamsBody169ArgumentsBody,
+    'body': ToolsCallParamsBody184ArgumentsBody,
 })
 
-ToolsCallParamsBody169 = TypedDict('ToolsCallParamsBody169', {
+ToolsCallParamsBody184 = TypedDict('ToolsCallParamsBody184', {
     'name': Literal['monitor_event'],
-    'arguments': ToolsCallParamsBody169Arguments,
+    'arguments': ToolsCallParamsBody184Arguments,
 })
 
 ToolsCallParams = TypedDict('ToolsCallParams', {
-    'body': Union[ToolsCallParamsBody0, ToolsCallParamsBody1, ToolsCallParamsBody2, ToolsCallParamsBody3, ToolsCallParamsBody4, ToolsCallParamsBody5, ToolsCallParamsBody6, ToolsCallParamsBody7, ToolsCallParamsBody8, ToolsCallParamsBody9, ToolsCallParamsBody10, ToolsCallParamsBody11, ToolsCallParamsBody12, ToolsCallParamsBody13, ToolsCallParamsBody14, ToolsCallParamsBody15, ToolsCallParamsBody16, ToolsCallParamsBody17, ToolsCallParamsBody18, ToolsCallParamsBody19, ToolsCallParamsBody20, ToolsCallParamsBody21, ToolsCallParamsBody22, ToolsCallParamsBody23, ToolsCallParamsBody24, ToolsCallParamsBody25, ToolsCallParamsBody26, ToolsCallParamsBody27, ToolsCallParamsBody28, ToolsCallParamsBody29, ToolsCallParamsBody30, ToolsCallParamsBody31, ToolsCallParamsBody32, ToolsCallParamsBody33, ToolsCallParamsBody34, ToolsCallParamsBody35, ToolsCallParamsBody36, ToolsCallParamsBody37, ToolsCallParamsBody38, ToolsCallParamsBody39, ToolsCallParamsBody40, ToolsCallParamsBody41, ToolsCallParamsBody42, ToolsCallParamsBody43, ToolsCallParamsBody44, ToolsCallParamsBody45, ToolsCallParamsBody46, ToolsCallParamsBody47, ToolsCallParamsBody48, ToolsCallParamsBody49, ToolsCallParamsBody50, ToolsCallParamsBody51, ToolsCallParamsBody52, ToolsCallParamsBody53, ToolsCallParamsBody54, ToolsCallParamsBody55, ToolsCallParamsBody56, ToolsCallParamsBody57, ToolsCallParamsBody58, ToolsCallParamsBody59, ToolsCallParamsBody60, ToolsCallParamsBody61, ToolsCallParamsBody62, ToolsCallParamsBody63, ToolsCallParamsBody64, ToolsCallParamsBody65, ToolsCallParamsBody66, ToolsCallParamsBody67, ToolsCallParamsBody68, ToolsCallParamsBody69, ToolsCallParamsBody70, ToolsCallParamsBody71, ToolsCallParamsBody72, ToolsCallParamsBody73, ToolsCallParamsBody74, ToolsCallParamsBody75, ToolsCallParamsBody76, ToolsCallParamsBody77, ToolsCallParamsBody78, ToolsCallParamsBody79, ToolsCallParamsBody80, ToolsCallParamsBody81, ToolsCallParamsBody82, ToolsCallParamsBody83, ToolsCallParamsBody84, ToolsCallParamsBody85, ToolsCallParamsBody86, ToolsCallParamsBody87, ToolsCallParamsBody88, ToolsCallParamsBody89, ToolsCallParamsBody90, ToolsCallParamsBody91, ToolsCallParamsBody92, ToolsCallParamsBody93, ToolsCallParamsBody94, ToolsCallParamsBody95, ToolsCallParamsBody96, ToolsCallParamsBody97, ToolsCallParamsBody98, ToolsCallParamsBody99, ToolsCallParamsBody100, ToolsCallParamsBody101, ToolsCallParamsBody102, ToolsCallParamsBody103, ToolsCallParamsBody104, ToolsCallParamsBody105, ToolsCallParamsBody106, ToolsCallParamsBody107, ToolsCallParamsBody108, ToolsCallParamsBody109, ToolsCallParamsBody110, ToolsCallParamsBody111, ToolsCallParamsBody112, ToolsCallParamsBody113, ToolsCallParamsBody114, ToolsCallParamsBody115, ToolsCallParamsBody116, ToolsCallParamsBody117, ToolsCallParamsBody118, ToolsCallParamsBody119, ToolsCallParamsBody120, ToolsCallParamsBody121, ToolsCallParamsBody122, ToolsCallParamsBody123, ToolsCallParamsBody124, ToolsCallParamsBody125, ToolsCallParamsBody126, ToolsCallParamsBody127, ToolsCallParamsBody128, ToolsCallParamsBody129, ToolsCallParamsBody130, ToolsCallParamsBody131, ToolsCallParamsBody132, ToolsCallParamsBody133, ToolsCallParamsBody134, ToolsCallParamsBody135, ToolsCallParamsBody136, ToolsCallParamsBody137, ToolsCallParamsBody138, ToolsCallParamsBody139, ToolsCallParamsBody140, ToolsCallParamsBody141, ToolsCallParamsBody142, ToolsCallParamsBody143, ToolsCallParamsBody144, ToolsCallParamsBody145, ToolsCallParamsBody146, ToolsCallParamsBody147, ToolsCallParamsBody148, ToolsCallParamsBody149, ToolsCallParamsBody150, ToolsCallParamsBody151, ToolsCallParamsBody152, ToolsCallParamsBody153, ToolsCallParamsBody154, ToolsCallParamsBody155, ToolsCallParamsBody156, ToolsCallParamsBody157, ToolsCallParamsBody158, ToolsCallParamsBody159, ToolsCallParamsBody160, ToolsCallParamsBody161, ToolsCallParamsBody162, ToolsCallParamsBody163, ToolsCallParamsBody164, ToolsCallParamsBody165, ToolsCallParamsBody166, ToolsCallParamsBody167, ToolsCallParamsBody168, ToolsCallParamsBody169],
+    'body': Union[ToolsCallParamsBody0, ToolsCallParamsBody1, ToolsCallParamsBody2, ToolsCallParamsBody3, ToolsCallParamsBody4, ToolsCallParamsBody5, ToolsCallParamsBody6, ToolsCallParamsBody7, ToolsCallParamsBody8, ToolsCallParamsBody9, ToolsCallParamsBody10, ToolsCallParamsBody11, ToolsCallParamsBody12, ToolsCallParamsBody13, ToolsCallParamsBody14, ToolsCallParamsBody15, ToolsCallParamsBody16, ToolsCallParamsBody17, ToolsCallParamsBody18, ToolsCallParamsBody19, ToolsCallParamsBody20, ToolsCallParamsBody21, ToolsCallParamsBody22, ToolsCallParamsBody23, ToolsCallParamsBody24, ToolsCallParamsBody25, ToolsCallParamsBody26, ToolsCallParamsBody27, ToolsCallParamsBody28, ToolsCallParamsBody29, ToolsCallParamsBody30, ToolsCallParamsBody31, ToolsCallParamsBody32, ToolsCallParamsBody33, ToolsCallParamsBody34, ToolsCallParamsBody35, ToolsCallParamsBody36, ToolsCallParamsBody37, ToolsCallParamsBody38, ToolsCallParamsBody39, ToolsCallParamsBody40, ToolsCallParamsBody41, ToolsCallParamsBody42, ToolsCallParamsBody43, ToolsCallParamsBody44, ToolsCallParamsBody45, ToolsCallParamsBody46, ToolsCallParamsBody47, ToolsCallParamsBody48, ToolsCallParamsBody49, ToolsCallParamsBody50, ToolsCallParamsBody51, ToolsCallParamsBody52, ToolsCallParamsBody53, ToolsCallParamsBody54, ToolsCallParamsBody55, ToolsCallParamsBody56, ToolsCallParamsBody57, ToolsCallParamsBody58, ToolsCallParamsBody59, ToolsCallParamsBody60, ToolsCallParamsBody61, ToolsCallParamsBody62, ToolsCallParamsBody63, ToolsCallParamsBody64, ToolsCallParamsBody65, ToolsCallParamsBody66, ToolsCallParamsBody67, ToolsCallParamsBody68, ToolsCallParamsBody69, ToolsCallParamsBody70, ToolsCallParamsBody71, ToolsCallParamsBody72, ToolsCallParamsBody73, ToolsCallParamsBody74, ToolsCallParamsBody75, ToolsCallParamsBody76, ToolsCallParamsBody77, ToolsCallParamsBody78, ToolsCallParamsBody79, ToolsCallParamsBody80, ToolsCallParamsBody81, ToolsCallParamsBody82, ToolsCallParamsBody83, ToolsCallParamsBody84, ToolsCallParamsBody85, ToolsCallParamsBody86, ToolsCallParamsBody87, ToolsCallParamsBody88, ToolsCallParamsBody89, ToolsCallParamsBody90, ToolsCallParamsBody91, ToolsCallParamsBody92, ToolsCallParamsBody93, ToolsCallParamsBody94, ToolsCallParamsBody95, ToolsCallParamsBody96, ToolsCallParamsBody97, ToolsCallParamsBody98, ToolsCallParamsBody99, ToolsCallParamsBody100, ToolsCallParamsBody101, ToolsCallParamsBody102, ToolsCallParamsBody103, ToolsCallParamsBody104, ToolsCallParamsBody105, ToolsCallParamsBody106, ToolsCallParamsBody107, ToolsCallParamsBody108, ToolsCallParamsBody109, ToolsCallParamsBody110, ToolsCallParamsBody111, ToolsCallParamsBody112, ToolsCallParamsBody113, ToolsCallParamsBody114, ToolsCallParamsBody115, ToolsCallParamsBody116, ToolsCallParamsBody117, ToolsCallParamsBody118, ToolsCallParamsBody119, ToolsCallParamsBody120, ToolsCallParamsBody121, ToolsCallParamsBody122, ToolsCallParamsBody123, ToolsCallParamsBody124, ToolsCallParamsBody125, ToolsCallParamsBody126, ToolsCallParamsBody127, ToolsCallParamsBody128, ToolsCallParamsBody129, ToolsCallParamsBody130, ToolsCallParamsBody131, ToolsCallParamsBody132, ToolsCallParamsBody133, ToolsCallParamsBody134, ToolsCallParamsBody135, ToolsCallParamsBody136, ToolsCallParamsBody137, ToolsCallParamsBody138, ToolsCallParamsBody139, ToolsCallParamsBody140, ToolsCallParamsBody141, ToolsCallParamsBody142, ToolsCallParamsBody143, ToolsCallParamsBody144, ToolsCallParamsBody145, ToolsCallParamsBody146, ToolsCallParamsBody147, ToolsCallParamsBody148, ToolsCallParamsBody149, ToolsCallParamsBody150, ToolsCallParamsBody151, ToolsCallParamsBody152, ToolsCallParamsBody153, ToolsCallParamsBody154, ToolsCallParamsBody155, ToolsCallParamsBody156, ToolsCallParamsBody157, ToolsCallParamsBody158, ToolsCallParamsBody159, ToolsCallParamsBody160, ToolsCallParamsBody161, ToolsCallParamsBody162, ToolsCallParamsBody163, ToolsCallParamsBody164, ToolsCallParamsBody165, ToolsCallParamsBody166, ToolsCallParamsBody167, ToolsCallParamsBody168, ToolsCallParamsBody169, ToolsCallParamsBody170, ToolsCallParamsBody171, ToolsCallParamsBody172, ToolsCallParamsBody173, ToolsCallParamsBody174, ToolsCallParamsBody175, ToolsCallParamsBody176, ToolsCallParamsBody177, ToolsCallParamsBody178, ToolsCallParamsBody179, ToolsCallParamsBody180, ToolsCallParamsBody181, ToolsCallParamsBody182, ToolsCallParamsBody183, ToolsCallParamsBody184],
 })
 
 ToolsCallResponseValue00Metadata = TypedDict('ToolsCallResponseValue00Metadata', {
@@ -7985,73 +8331,163 @@ ToolsCallResponseValue073 = TypedDict('ToolsCallResponseValue073', {
     'data': Dict[str, Any],
 })
 
-ToolsCallResponseValue074Usage = TypedDict('ToolsCallResponseValue074Usage', {
-    'prompt_tokens': NotRequired[int],
-    'completion_tokens': NotRequired[int],
-    'total_tokens': NotRequired[int],
-})
-
-ToolsCallResponseValue074ChoicesItemMessage = TypedDict('ToolsCallResponseValue074ChoicesItemMessage', {
-    'role': NotRequired[Literal['assistant']],
-    'content': NotRequired[Optional[str]],
-    'tool_calls': NotRequired[List[Dict[str, Any]]],
-})
-
-ToolsCallResponseValue074ChoicesItem = TypedDict('ToolsCallResponseValue074ChoicesItem', {
-    'index': Literal[0],
-    'message': ToolsCallResponseValue074ChoicesItemMessage,
-    'finish_reason': Literal['stop', 'length', 'tool_calls'],
-})
-
 ToolsCallResponseValue074 = TypedDict('ToolsCallResponseValue074', {
-    'id': str,
-    'object': Literal['chat.completion'],
-    'created': int,
-    'model': Literal['proxy-1'],
-    'usage': ToolsCallResponseValue074Usage,
-    'choices': List[ToolsCallResponseValue074ChoicesItem],
-})
-
-ToolsCallResponseValue075Usage = TypedDict('ToolsCallResponseValue075Usage', {
-    'prompt_tokens': NotRequired[int],
-    'completion_tokens': NotRequired[int],
-    'total_tokens': NotRequired[int],
-})
-
-ToolsCallResponseValue075ChoicesItemMessage = TypedDict('ToolsCallResponseValue075ChoicesItemMessage', {
-    'role': NotRequired[Literal['assistant']],
-    'content': NotRequired[Optional[str]],
-    'tool_calls': NotRequired[List[Dict[str, Any]]],
-})
-
-ToolsCallResponseValue075ChoicesItem = TypedDict('ToolsCallResponseValue075ChoicesItem', {
-    'index': Literal[0],
-    'message': ToolsCallResponseValue075ChoicesItemMessage,
-    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+    'ok': Literal[True],
+    'data': Dict[str, Any],
 })
 
 ToolsCallResponseValue075 = TypedDict('ToolsCallResponseValue075', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue076 = TypedDict('ToolsCallResponseValue076', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue077 = TypedDict('ToolsCallResponseValue077', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue078 = TypedDict('ToolsCallResponseValue078', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue079 = TypedDict('ToolsCallResponseValue079', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue080 = TypedDict('ToolsCallResponseValue080', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue081 = TypedDict('ToolsCallResponseValue081', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue082 = TypedDict('ToolsCallResponseValue082', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue083 = TypedDict('ToolsCallResponseValue083', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue084 = TypedDict('ToolsCallResponseValue084', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue085 = TypedDict('ToolsCallResponseValue085', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue086 = TypedDict('ToolsCallResponseValue086', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue087Context = TypedDict('ToolsCallResponseValue087Context', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
+})
+
+ToolsCallResponseValue087Usage = TypedDict('ToolsCallResponseValue087Usage', {
+    'prompt_tokens': NotRequired[int],
+    'completion_tokens': NotRequired[int],
+    'total_tokens': NotRequired[int],
+})
+
+ToolsCallResponseValue087ChoicesItemMessage = TypedDict('ToolsCallResponseValue087ChoicesItemMessage', {
+    'role': NotRequired[Literal['assistant']],
+    'content': NotRequired[Optional[str]],
+    'tool_calls': NotRequired[List[Dict[str, Any]]],
+})
+
+ToolsCallResponseValue087ChoicesItem = TypedDict('ToolsCallResponseValue087ChoicesItem', {
+    'index': Literal[0],
+    'message': ToolsCallResponseValue087ChoicesItemMessage,
+    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+})
+
+ToolsCallResponseValue087 = TypedDict('ToolsCallResponseValue087', {
+    'context': NotRequired[ToolsCallResponseValue087Context],
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
     'model': Literal['proxy-1'],
-    'usage': ToolsCallResponseValue075Usage,
-    'choices': List[ToolsCallResponseValue075ChoicesItem],
+    'usage': ToolsCallResponseValue087Usage,
+    'choices': List[ToolsCallResponseValue087ChoicesItem],
 })
 
-ToolsCallResponseValue076DataItem = TypedDict('ToolsCallResponseValue076DataItem', {
+ToolsCallResponseValue088 = TypedDict('ToolsCallResponseValue088', {
+    'message': int,
+    'offset': int,
+    'content': str,
+    'total_characters': int,
+    'next_offset': Optional[int],
+    'format': NotRequired[str],
+})
+
+ToolsCallResponseValue089Context = TypedDict('ToolsCallResponseValue089Context', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
+})
+
+ToolsCallResponseValue089Usage = TypedDict('ToolsCallResponseValue089Usage', {
+    'prompt_tokens': NotRequired[int],
+    'completion_tokens': NotRequired[int],
+    'total_tokens': NotRequired[int],
+})
+
+ToolsCallResponseValue089ChoicesItemMessage = TypedDict('ToolsCallResponseValue089ChoicesItemMessage', {
+    'role': NotRequired[Literal['assistant']],
+    'content': NotRequired[Optional[str]],
+    'tool_calls': NotRequired[List[Dict[str, Any]]],
+})
+
+ToolsCallResponseValue089ChoicesItem = TypedDict('ToolsCallResponseValue089ChoicesItem', {
+    'index': Literal[0],
+    'message': ToolsCallResponseValue089ChoicesItemMessage,
+    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+})
+
+ToolsCallResponseValue089 = TypedDict('ToolsCallResponseValue089', {
+    'context': NotRequired[ToolsCallResponseValue089Context],
+    'id': str,
+    'object': Literal['chat.completion'],
+    'created': int,
+    'model': Literal['proxy-1'],
+    'usage': ToolsCallResponseValue089Usage,
+    'choices': List[ToolsCallResponseValue089ChoicesItem],
+})
+
+ToolsCallResponseValue090DataItem = TypedDict('ToolsCallResponseValue090DataItem', {
     'id': Literal['proxy-1'],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
 })
 
-ToolsCallResponseValue076 = TypedDict('ToolsCallResponseValue076', {
+ToolsCallResponseValue090 = TypedDict('ToolsCallResponseValue090', {
     'object': NotRequired[Literal['list']],
-    'data': NotRequired[List[ToolsCallResponseValue076DataItem]],
+    'data': NotRequired[List[ToolsCallResponseValue090DataItem]],
 })
 
-ToolsCallResponseValue077Capabilities = TypedDict('ToolsCallResponseValue077Capabilities', {
+ToolsCallResponseValue091Capabilities = TypedDict('ToolsCallResponseValue091Capabilities', {
     'images': bool,
     'server_images': bool,
     'events': int,
@@ -8066,14 +8502,14 @@ ToolsCallResponseValue077Capabilities = TypedDict('ToolsCallResponseValue077Capa
     'workspace_policy': Literal['allow_all', 'standard'],
 })
 
-ToolsCallResponseValue077BillingTrial = TypedDict('ToolsCallResponseValue077BillingTrial', {
+ToolsCallResponseValue091BillingTrial = TypedDict('ToolsCallResponseValue091BillingTrial', {
     'minutes': int,
     'starts_on': Literal['first_message'],
     'allow_all_expires_with_trial': bool,
     'automatic_renewal': bool,
 })
 
-ToolsCallResponseValue077BillingActivation = TypedDict('ToolsCallResponseValue077BillingActivation', {
+ToolsCallResponseValue091BillingActivation = TypedDict('ToolsCallResponseValue091BillingActivation', {
     'scope': str,
     'path': str,
     'tool': str,
@@ -8083,7 +8519,7 @@ ToolsCallResponseValue077BillingActivation = TypedDict('ToolsCallResponseValue07
     'metered_api_key_cap': bool,
 })
 
-ToolsCallResponseValue077Billing = TypedDict('ToolsCallResponseValue077Billing', {
+ToolsCallResponseValue091Billing = TypedDict('ToolsCallResponseValue091Billing', {
     'mode': Literal['access_pass'],
     'credits_per_day': NotRequired[float],
     'credits_per_hour': float,
@@ -8091,17 +8527,17 @@ ToolsCallResponseValue077Billing = TypedDict('ToolsCallResponseValue077Billing',
     'max_hours': int,
     'usd_per_credit': float,
     'additional_message_credits': float,
-    'trial': ToolsCallResponseValue077BillingTrial,
-    'activation': ToolsCallResponseValue077BillingActivation,
+    'trial': ToolsCallResponseValue091BillingTrial,
+    'activation': ToolsCallResponseValue091BillingActivation,
 })
 
-ToolsCallResponseValue077Limits = TypedDict('ToolsCallResponseValue077Limits', {
+ToolsCallResponseValue091Limits = TypedDict('ToolsCallResponseValue091Limits', {
     'input_bytes': int,
     'output_tokens': int,
     'messages_per_minute': int,
 })
 
-ToolsCallResponseValue077 = TypedDict('ToolsCallResponseValue077', {
+ToolsCallResponseValue091 = TypedDict('ToolsCallResponseValue091', {
     'model': str,
     'environment': Literal['sandbox', 'production'],
     'protocol': Literal[2],
@@ -8121,22 +8557,35 @@ ToolsCallResponseValue077 = TypedDict('ToolsCallResponseValue077', {
     'trial_expires_at': NotRequired[Optional[str]],
     'trial_message_limit': NotRequired[int],
     'trial_token_limit': NotRequired[int],
-    'capabilities': ToolsCallResponseValue077Capabilities,
-    'billing': ToolsCallResponseValue077Billing,
-    'limits': ToolsCallResponseValue077Limits,
+    'capabilities': ToolsCallResponseValue091Capabilities,
+    'billing': ToolsCallResponseValue091Billing,
+    'limits': ToolsCallResponseValue091Limits,
     'manage_url': str,
 })
 
-ToolsCallResponseValue078 = TypedDict('ToolsCallResponseValue078', {
+ToolsCallResponseValue092 = TypedDict('ToolsCallResponseValue092', {
     'id': str,
     'replay': bool,
 })
 
-ToolsCallResponseValue079 = TypedDict('ToolsCallResponseValue079', {
+ToolsCallResponseValue093 = TypedDict('ToolsCallResponseValue093', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue080Outcome = TypedDict('ToolsCallResponseValue080Outcome', {
+ToolsCallResponseValue094ErrorReport = TypedDict('ToolsCallResponseValue094ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue094Outcome = TypedDict('ToolsCallResponseValue094Outcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
     'reason': NotRequired[Optional[str]],
@@ -8144,21 +8593,22 @@ ToolsCallResponseValue080Outcome = TypedDict('ToolsCallResponseValue080Outcome',
     'evidence': List[str],
 })
 
-ToolsCallResponseValue080InputRequest = TypedDict('ToolsCallResponseValue080InputRequest', {
+ToolsCallResponseValue094InputRequest = TypedDict('ToolsCallResponseValue094InputRequest', {
     'id': NotRequired[str],
     'question': NotRequired[str],
     'options': NotRequired[List[str]],
 })
 
-ToolsCallResponseValue080 = TypedDict('ToolsCallResponseValue080', {
+ToolsCallResponseValue094 = TypedDict('ToolsCallResponseValue094', {
+    'error_report': NotRequired[ToolsCallResponseValue094ErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
-    'outcome': NotRequired[ToolsCallResponseValue080Outcome],
+    'outcome': NotRequired[ToolsCallResponseValue094Outcome],
     'runtime': NotRequired[str],
     'output': str,
     'error': NotRequired[Optional[str]],
-    'input_request': NotRequired[ToolsCallResponseValue080InputRequest],
+    'input_request': NotRequired[ToolsCallResponseValue094InputRequest],
     'waiting_for_resources': NotRequired[bool],
     'plan': NotRequired[Any],
     'resources': NotRequired[List[Dict[str, Any]]],
@@ -8167,7 +8617,20 @@ ToolsCallResponseValue080 = TypedDict('ToolsCallResponseValue080', {
     'usage': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallResponseValue081Outcome = TypedDict('ToolsCallResponseValue081Outcome', {
+ToolsCallResponseValue095ErrorReport = TypedDict('ToolsCallResponseValue095ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue095Outcome = TypedDict('ToolsCallResponseValue095Outcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
     'reason': NotRequired[Optional[str]],
@@ -8175,21 +8638,22 @@ ToolsCallResponseValue081Outcome = TypedDict('ToolsCallResponseValue081Outcome',
     'evidence': List[str],
 })
 
-ToolsCallResponseValue081InputRequest = TypedDict('ToolsCallResponseValue081InputRequest', {
+ToolsCallResponseValue095InputRequest = TypedDict('ToolsCallResponseValue095InputRequest', {
     'id': NotRequired[str],
     'question': NotRequired[str],
     'options': NotRequired[List[str]],
 })
 
-ToolsCallResponseValue081 = TypedDict('ToolsCallResponseValue081', {
+ToolsCallResponseValue095 = TypedDict('ToolsCallResponseValue095', {
+    'error_report': NotRequired[ToolsCallResponseValue095ErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
-    'outcome': NotRequired[ToolsCallResponseValue081Outcome],
+    'outcome': NotRequired[ToolsCallResponseValue095Outcome],
     'runtime': NotRequired[str],
     'output': str,
     'error': NotRequired[Optional[str]],
-    'input_request': NotRequired[ToolsCallResponseValue081InputRequest],
+    'input_request': NotRequired[ToolsCallResponseValue095InputRequest],
     'waiting_for_resources': NotRequired[bool],
     'plan': NotRequired[Any],
     'resources': NotRequired[List[Dict[str, Any]]],
@@ -8198,15 +8662,60 @@ ToolsCallResponseValue081 = TypedDict('ToolsCallResponseValue081', {
     'usage': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallResponseValue082 = TypedDict('ToolsCallResponseValue082', {
+ToolsCallResponseValue096ErrorReport = TypedDict('ToolsCallResponseValue096ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue096Outcome = TypedDict('ToolsCallResponseValue096Outcome', {
+    'version': Literal[1],
+    'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
+    'reason': NotRequired[Optional[str]],
+    'remaining': List[str],
+    'evidence': List[str],
+})
+
+ToolsCallResponseValue096InputRequest = TypedDict('ToolsCallResponseValue096InputRequest', {
+    'id': NotRequired[str],
+    'question': NotRequired[str],
+    'options': NotRequired[List[str]],
+})
+
+ToolsCallResponseValue096 = TypedDict('ToolsCallResponseValue096', {
+    'error_report': NotRequired[ToolsCallResponseValue096ErrorReport],
+    'id': str,
+    'state': str,
+    'settled': bool,
+    'outcome': NotRequired[ToolsCallResponseValue096Outcome],
+    'runtime': NotRequired[str],
+    'output': str,
+    'error': NotRequired[Optional[str]],
+    'input_request': NotRequired[ToolsCallResponseValue096InputRequest],
+    'waiting_for_resources': NotRequired[bool],
+    'plan': NotRequired[Any],
+    'resources': NotRequired[List[Dict[str, Any]]],
+    'execution': NotRequired[Any],
+    'next_actions': NotRequired[List[Any]],
+    'usage': NotRequired[Dict[str, Any]],
+})
+
+ToolsCallResponseValue097 = TypedDict('ToolsCallResponseValue097', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue083 = TypedDict('ToolsCallResponseValue083', {
+ToolsCallResponseValue098 = TypedDict('ToolsCallResponseValue098', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue084RecordsItem = TypedDict('ToolsCallResponseValue084RecordsItem', {
+ToolsCallResponseValue099RecordsItem = TypedDict('ToolsCallResponseValue099RecordsItem', {
     'id': str,
     'kind': str,
     'name': str,
@@ -8219,8 +8728,8 @@ ToolsCallResponseValue084RecordsItem = TypedDict('ToolsCallResponseValue084Recor
     'unavailable': NotRequired[bool],
 })
 
-ToolsCallResponseValue084 = TypedDict('ToolsCallResponseValue084', {
-    'records': List[ToolsCallResponseValue084RecordsItem],
+ToolsCallResponseValue099 = TypedDict('ToolsCallResponseValue099', {
+    'records': List[ToolsCallResponseValue099RecordsItem],
     'page': int,
     'total': int,
     'has_more': bool,
@@ -8228,7 +8737,7 @@ ToolsCallResponseValue084 = TypedDict('ToolsCallResponseValue084', {
     'state': str,
 })
 
-ToolsCallResponseValue085 = TypedDict('ToolsCallResponseValue085', {
+ToolsCallResponseValue0100 = TypedDict('ToolsCallResponseValue0100', {
     'id': str,
     'edited_at': NotRequired[str],
     'name': str,
@@ -8238,12 +8747,12 @@ ToolsCallResponseValue085 = TypedDict('ToolsCallResponseValue085', {
     'data': str,
 })
 
-ToolsCallResponseValue086 = TypedDict('ToolsCallResponseValue086', {
+ToolsCallResponseValue0101 = TypedDict('ToolsCallResponseValue0101', {
     'ok': Literal[True],
     'archived': bool,
 })
 
-ToolsCallResponseValue087ItemsItem = TypedDict('ToolsCallResponseValue087ItemsItem', {
+ToolsCallResponseValue0102ItemsItem = TypedDict('ToolsCallResponseValue0102ItemsItem', {
     'kind': str,
     'id': str,
     'title': str,
@@ -8251,14 +8760,14 @@ ToolsCallResponseValue087ItemsItem = TypedDict('ToolsCallResponseValue087ItemsIt
     'source': NotRequired[str],
 })
 
-ToolsCallResponseValue087 = TypedDict('ToolsCallResponseValue087', {
-    'items': List[ToolsCallResponseValue087ItemsItem],
+ToolsCallResponseValue0102 = TypedDict('ToolsCallResponseValue0102', {
+    'items': List[ToolsCallResponseValue0102ItemsItem],
     'has_more': bool,
     'page': int,
     'environment': str,
 })
 
-ToolsCallResponseValue088 = TypedDict('ToolsCallResponseValue088', {
+ToolsCallResponseValue0103 = TypedDict('ToolsCallResponseValue0103', {
     'kind': str,
     'id': str,
     'title': str,
@@ -8269,14 +8778,14 @@ ToolsCallResponseValue088 = TypedDict('ToolsCallResponseValue088', {
     'retrieved_at': str,
 })
 
-ToolsCallResponseValue0890SourcesItem = TypedDict('ToolsCallResponseValue0890SourcesItem', {
+ToolsCallResponseValue01040SourcesItem = TypedDict('ToolsCallResponseValue01040SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue0890 = TypedDict('ToolsCallResponseValue0890', {
+ToolsCallResponseValue01040 = TypedDict('ToolsCallResponseValue01040', {
     'content': str,
-    'sources': List[ToolsCallResponseValue0890SourcesItem],
+    'sources': List[ToolsCallResponseValue01040SourcesItem],
     'next_offset': NotRequired[Optional[int]],
     'truncated': NotRequired[bool],
     'source': NotRequired[str],
@@ -8284,25 +8793,25 @@ ToolsCallResponseValue0890 = TypedDict('ToolsCallResponseValue0890', {
     'id': NotRequired[str],
 })
 
-ToolsCallResponseValue0891ItemsItem = TypedDict('ToolsCallResponseValue0891ItemsItem', {
+ToolsCallResponseValue01041ItemsItem = TypedDict('ToolsCallResponseValue01041ItemsItem', {
     'kind': str,
     'id': str,
     'title': str,
 })
 
-ToolsCallResponseValue0891SourcesItem = TypedDict('ToolsCallResponseValue0891SourcesItem', {
+ToolsCallResponseValue01041SourcesItem = TypedDict('ToolsCallResponseValue01041SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue0891 = TypedDict('ToolsCallResponseValue0891', {
-    'items': List[ToolsCallResponseValue0891ItemsItem],
+ToolsCallResponseValue01041 = TypedDict('ToolsCallResponseValue01041', {
+    'items': List[ToolsCallResponseValue01041ItemsItem],
     'page': int,
     'has_more': bool,
-    'sources': List[ToolsCallResponseValue0891SourcesItem],
+    'sources': List[ToolsCallResponseValue01041SourcesItem],
 })
 
-ToolsCallResponseValue0892RecordsItem = TypedDict('ToolsCallResponseValue0892RecordsItem', {
+ToolsCallResponseValue01042RecordsItem = TypedDict('ToolsCallResponseValue01042RecordsItem', {
     'provider': str,
     'source': str,
     'endpoint': str,
@@ -8310,42 +8819,42 @@ ToolsCallResponseValue0892RecordsItem = TypedDict('ToolsCallResponseValue0892Rec
     'data': Optional[Any],
 })
 
-ToolsCallResponseValue0892SourcesItem = TypedDict('ToolsCallResponseValue0892SourcesItem', {
+ToolsCallResponseValue01042SourcesItem = TypedDict('ToolsCallResponseValue01042SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue0892 = TypedDict('ToolsCallResponseValue0892', {
+ToolsCallResponseValue01042 = TypedDict('ToolsCallResponseValue01042', {
     'id': str,
-    'records': List[ToolsCallResponseValue0892RecordsItem],
-    'sources': List[ToolsCallResponseValue0892SourcesItem],
+    'records': List[ToolsCallResponseValue01042RecordsItem],
+    'sources': List[ToolsCallResponseValue01042SourcesItem],
 })
 
-ToolsCallResponseValue0893ItemsItem = TypedDict('ToolsCallResponseValue0893ItemsItem', {
+ToolsCallResponseValue01043ItemsItem = TypedDict('ToolsCallResponseValue01043ItemsItem', {
     'package': Dict[str, Any],
     'status': str,
     'advisories': NotRequired[List[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0893SourcesItem = TypedDict('ToolsCallResponseValue0893SourcesItem', {
+ToolsCallResponseValue01043SourcesItem = TypedDict('ToolsCallResponseValue01043SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue0893 = TypedDict('ToolsCallResponseValue0893', {
+ToolsCallResponseValue01043 = TypedDict('ToolsCallResponseValue01043', {
     'provider': str,
-    'items': List[ToolsCallResponseValue0893ItemsItem],
-    'sources': List[ToolsCallResponseValue0893SourcesItem],
+    'items': List[ToolsCallResponseValue01043ItemsItem],
+    'sources': List[ToolsCallResponseValue01043SourcesItem],
 })
 
-ToolsCallResponseValue090SourcesItem = TypedDict('ToolsCallResponseValue090SourcesItem', {
+ToolsCallResponseValue0105SourcesItem = TypedDict('ToolsCallResponseValue0105SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue090 = TypedDict('ToolsCallResponseValue090', {
+ToolsCallResponseValue0105 = TypedDict('ToolsCallResponseValue0105', {
     'content': str,
-    'sources': List[ToolsCallResponseValue090SourcesItem],
+    'sources': List[ToolsCallResponseValue0105SourcesItem],
     'next_offset': NotRequired[Optional[int]],
     'truncated': NotRequired[bool],
     'source': NotRequired[str],
@@ -8353,7 +8862,7 @@ ToolsCallResponseValue090 = TypedDict('ToolsCallResponseValue090', {
     'id': NotRequired[str],
 })
 
-ToolsCallResponseValue091OffersItemResources = TypedDict('ToolsCallResponseValue091OffersItemResources', {
+ToolsCallResponseValue0106OffersItemResources = TypedDict('ToolsCallResponseValue0106OffersItemResources', {
     'credits_per_minute': int,
     'available_slots': int,
     'total_slots': int,
@@ -8363,17 +8872,17 @@ ToolsCallResponseValue091OffersItemResources = TypedDict('ToolsCallResponseValue
     'daily_limit_reached': NotRequired[bool],
 })
 
-ToolsCallResponseValue091OffersItem = TypedDict('ToolsCallResponseValue091OffersItem', {
+ToolsCallResponseValue0106OffersItem = TypedDict('ToolsCallResponseValue0106OffersItem', {
     'id': Literal['website', 'reviews'],
     'status': Literal['available', 'busy', 'daily_limit', 'unavailable'],
     'workloads': List[str],
     'website_profiles': List[str],
-    'resources': NotRequired[ToolsCallResponseValue091OffersItemResources],
+    'resources': NotRequired[ToolsCallResponseValue0106OffersItemResources],
 })
 
-ToolsCallResponseValue091 = TypedDict('ToolsCallResponseValue091', {
+ToolsCallResponseValue0106 = TypedDict('ToolsCallResponseValue0106', {
     'available': bool,
-    'offers': List[ToolsCallResponseValue091OffersItem],
+    'offers': List[ToolsCallResponseValue0106OffersItem],
     'workloads': List[str],
     'website_profiles': List[str],
     'review_workers': bool,
@@ -8384,7 +8893,7 @@ ToolsCallResponseValue091 = TypedDict('ToolsCallResponseValue091', {
     'bounded_execution': Literal[True],
 })
 
-ToolsCallResponseValue092MarketsItem = TypedDict('ToolsCallResponseValue092MarketsItem', {
+ToolsCallResponseValue0107MarketsItem = TypedDict('ToolsCallResponseValue0107MarketsItem', {
     'id': str,
     'name': str,
     'tier': str,
@@ -8393,15 +8902,15 @@ ToolsCallResponseValue092MarketsItem = TypedDict('ToolsCallResponseValue092Marke
     'available_hosts': Optional[float],
 })
 
-ToolsCallResponseValue092 = TypedDict('ToolsCallResponseValue092', {
+ToolsCallResponseValue0107 = TypedDict('ToolsCallResponseValue0107', {
     'source': Literal['nosana'],
     'status': Literal['live', 'partial', 'unavailable'],
     'fetched_at': str,
     'rental_available': Literal[False],
-    'markets': List[ToolsCallResponseValue092MarketsItem],
+    'markets': List[ToolsCallResponseValue0107MarketsItem],
 })
 
-ToolsCallResponseValue093TargetsItem = TypedDict('ToolsCallResponseValue093TargetsItem', {
+ToolsCallResponseValue0108TargetsItem = TypedDict('ToolsCallResponseValue0108TargetsItem', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -8416,11 +8925,11 @@ ToolsCallResponseValue093TargetsItem = TypedDict('ToolsCallResponseValue093Targe
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue093 = TypedDict('ToolsCallResponseValue093', {
-    'targets': List[ToolsCallResponseValue093TargetsItem],
+ToolsCallResponseValue0108 = TypedDict('ToolsCallResponseValue0108', {
+    'targets': List[ToolsCallResponseValue0108TargetsItem],
 })
 
-ToolsCallResponseValue094Target = TypedDict('ToolsCallResponseValue094Target', {
+ToolsCallResponseValue0109Target = TypedDict('ToolsCallResponseValue0109Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -8435,12 +8944,12 @@ ToolsCallResponseValue094Target = TypedDict('ToolsCallResponseValue094Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue094 = TypedDict('ToolsCallResponseValue094', {
-    'target': ToolsCallResponseValue094Target,
+ToolsCallResponseValue0109 = TypedDict('ToolsCallResponseValue0109', {
+    'target': ToolsCallResponseValue0109Target,
     'reused': bool,
 })
 
-ToolsCallResponseValue095Target = TypedDict('ToolsCallResponseValue095Target', {
+ToolsCallResponseValue0110Target = TypedDict('ToolsCallResponseValue0110Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -8455,15 +8964,15 @@ ToolsCallResponseValue095Target = TypedDict('ToolsCallResponseValue095Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue095 = TypedDict('ToolsCallResponseValue095', {
-    'target': ToolsCallResponseValue095Target,
+ToolsCallResponseValue0110 = TypedDict('ToolsCallResponseValue0110', {
+    'target': ToolsCallResponseValue0110Target,
 })
 
-ToolsCallResponseValue096 = TypedDict('ToolsCallResponseValue096', {
+ToolsCallResponseValue0111 = TypedDict('ToolsCallResponseValue0111', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue097Target = TypedDict('ToolsCallResponseValue097Target', {
+ToolsCallResponseValue0112Target = TypedDict('ToolsCallResponseValue0112Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -8478,11 +8987,11 @@ ToolsCallResponseValue097Target = TypedDict('ToolsCallResponseValue097Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue097 = TypedDict('ToolsCallResponseValue097', {
-    'target': ToolsCallResponseValue097Target,
+ToolsCallResponseValue0112 = TypedDict('ToolsCallResponseValue0112', {
+    'target': ToolsCallResponseValue0112Target,
 })
 
-ToolsCallResponseValue098Target = TypedDict('ToolsCallResponseValue098Target', {
+ToolsCallResponseValue0113Target = TypedDict('ToolsCallResponseValue0113Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -8497,11 +9006,11 @@ ToolsCallResponseValue098Target = TypedDict('ToolsCallResponseValue098Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue098 = TypedDict('ToolsCallResponseValue098', {
-    'target': ToolsCallResponseValue098Target,
+ToolsCallResponseValue0113 = TypedDict('ToolsCallResponseValue0113', {
+    'target': ToolsCallResponseValue0113Target,
 })
 
-ToolsCallResponseValue099TargetsItem = TypedDict('ToolsCallResponseValue099TargetsItem', {
+ToolsCallResponseValue0114TargetsItem = TypedDict('ToolsCallResponseValue0114TargetsItem', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -8516,23 +9025,23 @@ ToolsCallResponseValue099TargetsItem = TypedDict('ToolsCallResponseValue099Targe
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue099 = TypedDict('ToolsCallResponseValue099', {
-    'targets': List[ToolsCallResponseValue099TargetsItem],
+ToolsCallResponseValue0114 = TypedDict('ToolsCallResponseValue0114', {
+    'targets': List[ToolsCallResponseValue0114TargetsItem],
     'total': int,
 })
 
-ToolsCallResponseValue0100DomainsItem = TypedDict('ToolsCallResponseValue0100DomainsItem', {
+ToolsCallResponseValue0115DomainsItem = TypedDict('ToolsCallResponseValue0115DomainsItem', {
     'domain': str,
     'hosts': int,
     'connections': int,
 })
 
-ToolsCallResponseValue0100 = TypedDict('ToolsCallResponseValue0100', {
-    'domains': List[ToolsCallResponseValue0100DomainsItem],
+ToolsCallResponseValue0115 = TypedDict('ToolsCallResponseValue0115', {
+    'domains': List[ToolsCallResponseValue0115DomainsItem],
     'total': int,
 })
 
-ToolsCallResponseValue0101RowsItem = TypedDict('ToolsCallResponseValue0101RowsItem', {
+ToolsCallResponseValue0116RowsItem = TypedDict('ToolsCallResponseValue0116RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -8549,29 +9058,29 @@ ToolsCallResponseValue0101RowsItem = TypedDict('ToolsCallResponseValue0101RowsIt
     'summary': Dict[str, Any],
 })
 
-ToolsCallResponseValue0101Target = TypedDict('ToolsCallResponseValue0101Target', {
+ToolsCallResponseValue0116Target = TypedDict('ToolsCallResponseValue0116Target', {
     'id': str,
     'kind': str,
     'name': str,
     'location': str,
 })
 
-ToolsCallResponseValue0101Findings = TypedDict('ToolsCallResponseValue0101Findings', {
+ToolsCallResponseValue0116Findings = TypedDict('ToolsCallResponseValue0116Findings', {
     'open': int,
     'resolved': int,
     'accepted': int,
     'false_positive': int,
 })
 
-ToolsCallResponseValue0101 = TypedDict('ToolsCallResponseValue0101', {
-    'rows': List[ToolsCallResponseValue0101RowsItem],
+ToolsCallResponseValue0116 = TypedDict('ToolsCallResponseValue0116', {
+    'rows': List[ToolsCallResponseValue0116RowsItem],
     'total': int,
     'next': Optional[int],
-    'target': Optional[ToolsCallResponseValue0101Target],
-    'findings': Optional[ToolsCallResponseValue0101Findings],
+    'target': Optional[ToolsCallResponseValue0116Target],
+    'findings': Optional[ToolsCallResponseValue0116Findings],
 })
 
-ToolsCallResponseValue0102RowsItem = TypedDict('ToolsCallResponseValue0102RowsItem', {
+ToolsCallResponseValue0117RowsItem = TypedDict('ToolsCallResponseValue0117RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -8584,18 +9093,18 @@ ToolsCallResponseValue0102RowsItem = TypedDict('ToolsCallResponseValue0102RowsIt
     'budget': NotRequired[Optional[float]],
 })
 
-ToolsCallResponseValue0102Next = TypedDict('ToolsCallResponseValue0102Next', {
+ToolsCallResponseValue0117Next = TypedDict('ToolsCallResponseValue0117Next', {
     'website': int,
     'protocol': int,
 })
 
-ToolsCallResponseValue0102 = TypedDict('ToolsCallResponseValue0102', {
-    'rows': List[ToolsCallResponseValue0102RowsItem],
+ToolsCallResponseValue0117 = TypedDict('ToolsCallResponseValue0117', {
+    'rows': List[ToolsCallResponseValue0117RowsItem],
     'total': int,
-    'next': Optional[ToolsCallResponseValue0102Next],
+    'next': Optional[ToolsCallResponseValue0117Next],
 })
 
-ToolsCallResponseValue0103RowsItem = TypedDict('ToolsCallResponseValue0103RowsItem', {
+ToolsCallResponseValue0118RowsItem = TypedDict('ToolsCallResponseValue0118RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -8608,18 +9117,18 @@ ToolsCallResponseValue0103RowsItem = TypedDict('ToolsCallResponseValue0103RowsIt
     'budget': NotRequired[Optional[float]],
 })
 
-ToolsCallResponseValue0103Next = TypedDict('ToolsCallResponseValue0103Next', {
+ToolsCallResponseValue0118Next = TypedDict('ToolsCallResponseValue0118Next', {
     'website': int,
     'protocol': int,
 })
 
-ToolsCallResponseValue0103 = TypedDict('ToolsCallResponseValue0103', {
-    'rows': List[ToolsCallResponseValue0103RowsItem],
+ToolsCallResponseValue0118 = TypedDict('ToolsCallResponseValue0118', {
+    'rows': List[ToolsCallResponseValue0118RowsItem],
     'total': int,
-    'next': Optional[ToolsCallResponseValue0103Next],
+    'next': Optional[ToolsCallResponseValue0118Next],
 })
 
-ToolsCallResponseValue0104Rental = TypedDict('ToolsCallResponseValue0104Rental', {
+ToolsCallResponseValue0119Rental = TypedDict('ToolsCallResponseValue0119Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8638,12 +9147,12 @@ ToolsCallResponseValue0104Rental = TypedDict('ToolsCallResponseValue0104Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0104 = TypedDict('ToolsCallResponseValue0104', {
-    'rental': ToolsCallResponseValue0104Rental,
+ToolsCallResponseValue0119 = TypedDict('ToolsCallResponseValue0119', {
+    'rental': ToolsCallResponseValue0119Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0105Rental = TypedDict('ToolsCallResponseValue0105Rental', {
+ToolsCallResponseValue0120Rental = TypedDict('ToolsCallResponseValue0120Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8662,12 +9171,12 @@ ToolsCallResponseValue0105Rental = TypedDict('ToolsCallResponseValue0105Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0105 = TypedDict('ToolsCallResponseValue0105', {
-    'rental': ToolsCallResponseValue0105Rental,
+ToolsCallResponseValue0120 = TypedDict('ToolsCallResponseValue0120', {
+    'rental': ToolsCallResponseValue0120Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0106Rental = TypedDict('ToolsCallResponseValue0106Rental', {
+ToolsCallResponseValue0121Rental = TypedDict('ToolsCallResponseValue0121Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8686,12 +9195,12 @@ ToolsCallResponseValue0106Rental = TypedDict('ToolsCallResponseValue0106Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0106 = TypedDict('ToolsCallResponseValue0106', {
-    'rental': ToolsCallResponseValue0106Rental,
+ToolsCallResponseValue0121 = TypedDict('ToolsCallResponseValue0121', {
+    'rental': ToolsCallResponseValue0121Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0107Rental = TypedDict('ToolsCallResponseValue0107Rental', {
+ToolsCallResponseValue0122Rental = TypedDict('ToolsCallResponseValue0122Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8710,12 +9219,12 @@ ToolsCallResponseValue0107Rental = TypedDict('ToolsCallResponseValue0107Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0107 = TypedDict('ToolsCallResponseValue0107', {
-    'rental': ToolsCallResponseValue0107Rental,
+ToolsCallResponseValue0122 = TypedDict('ToolsCallResponseValue0122', {
+    'rental': ToolsCallResponseValue0122Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0108Rental = TypedDict('ToolsCallResponseValue0108Rental', {
+ToolsCallResponseValue0123Rental = TypedDict('ToolsCallResponseValue0123Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8734,12 +9243,12 @@ ToolsCallResponseValue0108Rental = TypedDict('ToolsCallResponseValue0108Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0108 = TypedDict('ToolsCallResponseValue0108', {
-    'rental': ToolsCallResponseValue0108Rental,
+ToolsCallResponseValue0123 = TypedDict('ToolsCallResponseValue0123', {
+    'rental': ToolsCallResponseValue0123Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0109RentalsItem = TypedDict('ToolsCallResponseValue0109RentalsItem', {
+ToolsCallResponseValue0124RentalsItem = TypedDict('ToolsCallResponseValue0124RentalsItem', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8758,19 +9267,19 @@ ToolsCallResponseValue0109RentalsItem = TypedDict('ToolsCallResponseValue0109Ren
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0109Pagination = TypedDict('ToolsCallResponseValue0109Pagination', {
+ToolsCallResponseValue0124Pagination = TypedDict('ToolsCallResponseValue0124Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue0109 = TypedDict('ToolsCallResponseValue0109', {
-    'rentals': List[ToolsCallResponseValue0109RentalsItem],
-    'pagination': ToolsCallResponseValue0109Pagination,
+ToolsCallResponseValue0124 = TypedDict('ToolsCallResponseValue0124', {
+    'rentals': List[ToolsCallResponseValue0124RentalsItem],
+    'pagination': ToolsCallResponseValue0124Pagination,
 })
 
-ToolsCallResponseValue0110RentalsItem = TypedDict('ToolsCallResponseValue0110RentalsItem', {
+ToolsCallResponseValue0125RentalsItem = TypedDict('ToolsCallResponseValue0125RentalsItem', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8789,54 +9298,54 @@ ToolsCallResponseValue0110RentalsItem = TypedDict('ToolsCallResponseValue0110Ren
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue0110 = TypedDict('ToolsCallResponseValue0110', {
-    'rentals': List[ToolsCallResponseValue0110RentalsItem],
+ToolsCallResponseValue0125 = TypedDict('ToolsCallResponseValue0125', {
+    'rentals': List[ToolsCallResponseValue0125RentalsItem],
     'refresh_pending': List[str],
 })
 
-ToolsCallResponseValue0111 = TypedDict('ToolsCallResponseValue0111', {
+ToolsCallResponseValue0126 = TypedDict('ToolsCallResponseValue0126', {
     'state': str,
     'report': Any,
 })
 
-ToolsCallResponseValue0112PlanTasksItem = TypedDict('ToolsCallResponseValue0112PlanTasksItem', {
+ToolsCallResponseValue0127PlanTasksItem = TypedDict('ToolsCallResponseValue0127PlanTasksItem', {
     'id': str,
     'title': str,
     'severity': str,
 })
 
-ToolsCallResponseValue0112PlanCoverageItem = TypedDict('ToolsCallResponseValue0112PlanCoverageItem', {
+ToolsCallResponseValue0127PlanCoverageItem = TypedDict('ToolsCallResponseValue0127PlanCoverageItem', {
     'stage': str,
     'status': str,
 })
 
-ToolsCallResponseValue0112PlanSourceReportsItem = TypedDict('ToolsCallResponseValue0112PlanSourceReportsItem', {
+ToolsCallResponseValue0127PlanSourceReportsItem = TypedDict('ToolsCallResponseValue0127PlanSourceReportsItem', {
     'id': str,
     'revision': str,
     'importedAt': str,
     'tools': List[str],
 })
 
-ToolsCallResponseValue0112Plan = TypedDict('ToolsCallResponseValue0112Plan', {
+ToolsCallResponseValue0127Plan = TypedDict('ToolsCallResponseValue0127Plan', {
     'version': int,
     'scanId': str,
     'scanDate': Optional[str],
     'filename': str,
     'target': str,
     'status': str,
-    'tasks': List[ToolsCallResponseValue0112PlanTasksItem],
-    'coverage': List[ToolsCallResponseValue0112PlanCoverageItem],
+    'tasks': List[ToolsCallResponseValue0127PlanTasksItem],
+    'coverage': List[ToolsCallResponseValue0127PlanCoverageItem],
     'gaps': List[Any],
     'limitations': List[str],
     'cases': List[Dict[str, Any]],
-    'sourceReports': List[ToolsCallResponseValue0112PlanSourceReportsItem],
+    'sourceReports': List[ToolsCallResponseValue0127PlanSourceReportsItem],
 })
 
-ToolsCallResponseValue0112 = TypedDict('ToolsCallResponseValue0112', {
-    'plan': ToolsCallResponseValue0112Plan,
+ToolsCallResponseValue0127 = TypedDict('ToolsCallResponseValue0127', {
+    'plan': ToolsCallResponseValue0127Plan,
 })
 
-ToolsCallResponseValue0113FindingsItem = TypedDict('ToolsCallResponseValue0113FindingsItem', {
+ToolsCallResponseValue0128FindingsItem = TypedDict('ToolsCallResponseValue0128FindingsItem', {
     'id': str,
     'target_id': str,
     'title': str,
@@ -8848,20 +9357,20 @@ ToolsCallResponseValue0113FindingsItem = TypedDict('ToolsCallResponseValue0113Fi
     'evidence': NotRequired[Any],
 })
 
-ToolsCallResponseValue0113 = TypedDict('ToolsCallResponseValue0113', {
-    'findings': List[ToolsCallResponseValue0113FindingsItem],
+ToolsCallResponseValue0128 = TypedDict('ToolsCallResponseValue0128', {
+    'findings': List[ToolsCallResponseValue0128FindingsItem],
 })
 
-ToolsCallResponseValue0114Finding = TypedDict('ToolsCallResponseValue0114Finding', {
+ToolsCallResponseValue0129Finding = TypedDict('ToolsCallResponseValue0129Finding', {
     'id': str,
     'status': Literal['open', 'accepted', 'false_positive', 'resolved'],
 })
 
-ToolsCallResponseValue0114 = TypedDict('ToolsCallResponseValue0114', {
-    'finding': ToolsCallResponseValue0114Finding,
+ToolsCallResponseValue0129 = TypedDict('ToolsCallResponseValue0129', {
+    'finding': ToolsCallResponseValue0129Finding,
 })
 
-ToolsCallResponseValue0115IdentitiesItem = TypedDict('ToolsCallResponseValue0115IdentitiesItem', {
+ToolsCallResponseValue0130IdentitiesItem = TypedDict('ToolsCallResponseValue0130IdentitiesItem', {
     'id': str,
     'target_id': str,
     'name': str,
@@ -8870,11 +9379,11 @@ ToolsCallResponseValue0115IdentitiesItem = TypedDict('ToolsCallResponseValue0115
     'created_at': str,
 })
 
-ToolsCallResponseValue0115 = TypedDict('ToolsCallResponseValue0115', {
-    'identities': List[ToolsCallResponseValue0115IdentitiesItem],
+ToolsCallResponseValue0130 = TypedDict('ToolsCallResponseValue0130', {
+    'identities': List[ToolsCallResponseValue0130IdentitiesItem],
 })
 
-ToolsCallResponseValue0116Identity = TypedDict('ToolsCallResponseValue0116Identity', {
+ToolsCallResponseValue0131Identity = TypedDict('ToolsCallResponseValue0131Identity', {
     'id': str,
     'target_id': str,
     'name': str,
@@ -8883,15 +9392,15 @@ ToolsCallResponseValue0116Identity = TypedDict('ToolsCallResponseValue0116Identi
     'created_at': str,
 })
 
-ToolsCallResponseValue0116 = TypedDict('ToolsCallResponseValue0116', {
-    'identity': ToolsCallResponseValue0116Identity,
+ToolsCallResponseValue0131 = TypedDict('ToolsCallResponseValue0131', {
+    'identity': ToolsCallResponseValue0131Identity,
 })
 
-ToolsCallResponseValue0117 = TypedDict('ToolsCallResponseValue0117', {
+ToolsCallResponseValue0132 = TypedDict('ToolsCallResponseValue0132', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue0118AssessmentsItem = TypedDict('ToolsCallResponseValue0118AssessmentsItem', {
+ToolsCallResponseValue0133AssessmentsItem = TypedDict('ToolsCallResponseValue0133AssessmentsItem', {
     'id': str,
     'product': str,
     'status': str,
@@ -8901,12 +9410,12 @@ ToolsCallResponseValue0118AssessmentsItem = TypedDict('ToolsCallResponseValue011
     'max_credits': float,
 })
 
-ToolsCallResponseValue0118 = TypedDict('ToolsCallResponseValue0118', {
-    'assessments': List[ToolsCallResponseValue0118AssessmentsItem],
+ToolsCallResponseValue0133 = TypedDict('ToolsCallResponseValue0133', {
+    'assessments': List[ToolsCallResponseValue0133AssessmentsItem],
     'next_offset': Optional[int],
 })
 
-ToolsCallResponseValue01190Assessment = TypedDict('ToolsCallResponseValue01190Assessment', {
+ToolsCallResponseValue01340Assessment = TypedDict('ToolsCallResponseValue01340Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -8916,7 +9425,7 @@ ToolsCallResponseValue01190Assessment = TypedDict('ToolsCallResponseValue01190As
     'max_credits': float,
 })
 
-ToolsCallResponseValue01190StepsItem = TypedDict('ToolsCallResponseValue01190StepsItem', {
+ToolsCallResponseValue01340StepsItem = TypedDict('ToolsCallResponseValue01340StepsItem', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -8926,25 +9435,25 @@ ToolsCallResponseValue01190StepsItem = TypedDict('ToolsCallResponseValue01190Ste
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue01190RetestsItem = TypedDict('ToolsCallResponseValue01190RetestsItem', {
+ToolsCallResponseValue01340RetestsItem = TypedDict('ToolsCallResponseValue01340RetestsItem', {
     'step_id': str,
     'outcome': str,
 })
 
-ToolsCallResponseValue01190Remaining = TypedDict('ToolsCallResponseValue01190Remaining', {
+ToolsCallResponseValue01340Remaining = TypedDict('ToolsCallResponseValue01340Remaining', {
     'steps': int,
     'requests': int,
     'credits': float,
 })
 
-ToolsCallResponseValue01190 = TypedDict('ToolsCallResponseValue01190', {
-    'assessment': ToolsCallResponseValue01190Assessment,
-    'steps': List[ToolsCallResponseValue01190StepsItem],
-    'retests': List[ToolsCallResponseValue01190RetestsItem],
-    'remaining': ToolsCallResponseValue01190Remaining,
+ToolsCallResponseValue01340 = TypedDict('ToolsCallResponseValue01340', {
+    'assessment': ToolsCallResponseValue01340Assessment,
+    'steps': List[ToolsCallResponseValue01340StepsItem],
+    'retests': List[ToolsCallResponseValue01340RetestsItem],
+    'remaining': ToolsCallResponseValue01340Remaining,
 })
 
-ToolsCallResponseValue01191Assessment = TypedDict('ToolsCallResponseValue01191Assessment', {
+ToolsCallResponseValue01341Assessment = TypedDict('ToolsCallResponseValue01341Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -8954,7 +9463,7 @@ ToolsCallResponseValue01191Assessment = TypedDict('ToolsCallResponseValue01191As
     'max_credits': float,
 })
 
-ToolsCallResponseValue01191InitialRental = TypedDict('ToolsCallResponseValue01191InitialRental', {
+ToolsCallResponseValue01341InitialRental = TypedDict('ToolsCallResponseValue01341InitialRental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -8973,18 +9482,18 @@ ToolsCallResponseValue01191InitialRental = TypedDict('ToolsCallResponseValue0119
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue01191Initial = TypedDict('ToolsCallResponseValue01191Initial', {
+ToolsCallResponseValue01341Initial = TypedDict('ToolsCallResponseValue01341Initial', {
     'step_id': str,
-    'rental': ToolsCallResponseValue01191InitialRental,
+    'rental': ToolsCallResponseValue01341InitialRental,
     'source': str,
 })
 
-ToolsCallResponseValue01191 = TypedDict('ToolsCallResponseValue01191', {
-    'assessment': ToolsCallResponseValue01191Assessment,
-    'initial': NotRequired[ToolsCallResponseValue01191Initial],
+ToolsCallResponseValue01341 = TypedDict('ToolsCallResponseValue01341', {
+    'assessment': ToolsCallResponseValue01341Assessment,
+    'initial': NotRequired[ToolsCallResponseValue01341Initial],
 })
 
-ToolsCallResponseValue01192Rental = TypedDict('ToolsCallResponseValue01192Rental', {
+ToolsCallResponseValue01342Rental = TypedDict('ToolsCallResponseValue01342Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -9003,13 +9512,13 @@ ToolsCallResponseValue01192Rental = TypedDict('ToolsCallResponseValue01192Rental
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue01192 = TypedDict('ToolsCallResponseValue01192', {
+ToolsCallResponseValue01342 = TypedDict('ToolsCallResponseValue01342', {
     'step_id': str,
-    'rental': ToolsCallResponseValue01192Rental,
+    'rental': ToolsCallResponseValue01342Rental,
     'source': str,
 })
 
-ToolsCallResponseValue0120Assessment = TypedDict('ToolsCallResponseValue0120Assessment', {
+ToolsCallResponseValue0135Assessment = TypedDict('ToolsCallResponseValue0135Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -9019,7 +9528,7 @@ ToolsCallResponseValue0120Assessment = TypedDict('ToolsCallResponseValue0120Asse
     'max_credits': float,
 })
 
-ToolsCallResponseValue0120StepsItem = TypedDict('ToolsCallResponseValue0120StepsItem', {
+ToolsCallResponseValue0135StepsItem = TypedDict('ToolsCallResponseValue0135StepsItem', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -9029,25 +9538,25 @@ ToolsCallResponseValue0120StepsItem = TypedDict('ToolsCallResponseValue0120Steps
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue0120RetestsItem = TypedDict('ToolsCallResponseValue0120RetestsItem', {
+ToolsCallResponseValue0135RetestsItem = TypedDict('ToolsCallResponseValue0135RetestsItem', {
     'step_id': str,
     'outcome': str,
 })
 
-ToolsCallResponseValue0120Remaining = TypedDict('ToolsCallResponseValue0120Remaining', {
+ToolsCallResponseValue0135Remaining = TypedDict('ToolsCallResponseValue0135Remaining', {
     'steps': int,
     'requests': int,
     'credits': float,
 })
 
-ToolsCallResponseValue0120 = TypedDict('ToolsCallResponseValue0120', {
-    'assessment': ToolsCallResponseValue0120Assessment,
-    'steps': List[ToolsCallResponseValue0120StepsItem],
-    'retests': List[ToolsCallResponseValue0120RetestsItem],
-    'remaining': ToolsCallResponseValue0120Remaining,
+ToolsCallResponseValue0135 = TypedDict('ToolsCallResponseValue0135', {
+    'assessment': ToolsCallResponseValue0135Assessment,
+    'steps': List[ToolsCallResponseValue0135StepsItem],
+    'retests': List[ToolsCallResponseValue0135RetestsItem],
+    'remaining': ToolsCallResponseValue0135Remaining,
 })
 
-ToolsCallResponseValue0121 = TypedDict('ToolsCallResponseValue0121', {
+ToolsCallResponseValue0136 = TypedDict('ToolsCallResponseValue0136', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -9057,19 +9566,19 @@ ToolsCallResponseValue0121 = TypedDict('ToolsCallResponseValue0121', {
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue0122 = TypedDict('ToolsCallResponseValue0122', {
+ToolsCallResponseValue0137 = TypedDict('ToolsCallResponseValue0137', {
     'id': str,
     'findings': int,
     'tools': List[str],
 })
 
-ToolsCallResponseValue0123TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue0123TemplatesItemDefinition0RequestProtection', {
+ToolsCallResponseValue0138TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue0138TemplatesItemDefinition0RequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallResponseValue0123TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue0123TemplatesItemDefinition0Request', {
+ToolsCallResponseValue0138TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue0138TemplatesItemDefinition0Request', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -9078,18 +9587,18 @@ ToolsCallResponseValue0123TemplatesItemDefinition0Request = TypedDict('ToolsCall
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallResponseValue0123TemplatesItemDefinition0RequestProtection],
+    'protection': NotRequired[ToolsCallResponseValue0138TemplatesItemDefinition0RequestProtection],
 })
 
-ToolsCallResponseValue0123TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue0123TemplatesItemDefinition0', {
+ToolsCallResponseValue0138TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue0138TemplatesItemDefinition0', {
     'kind': Literal['review'],
-    'request': ToolsCallResponseValue0123TemplatesItemDefinition0Request,
+    'request': ToolsCallResponseValue0138TemplatesItemDefinition0Request,
     'rate': NotRequired[int],
     'duration': NotRequired[int],
     'concurrency': NotRequired[int],
 })
 
-ToolsCallResponseValue0123TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue0123TemplatesItemDefinition1', {
+ToolsCallResponseValue0138TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue0138TemplatesItemDefinition1', {
     'kind': Literal['website'],
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load'],
     'duration': int,
@@ -9099,26 +9608,26 @@ ToolsCallResponseValue0123TemplatesItemDefinition1 = TypedDict('ToolsCallRespons
     'include_browser': bool,
 })
 
-ToolsCallResponseValue0123TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue0123TemplatesItemDefinition2ParametersItem', {
+ToolsCallResponseValue0138TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue0138TemplatesItemDefinition2ParametersItem', {
     'name': str,
     'in': Literal['path', 'query', 'header', 'cookie'],
     'required': bool,
     'value': str,
 })
 
-ToolsCallResponseValue0123TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue0123TemplatesItemDefinition2', {
+ToolsCallResponseValue0138TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue0138TemplatesItemDefinition2', {
     'kind': Literal['api_request'],
     'method': str,
     'path': str,
     'base_url': str,
-    'parameters': List[ToolsCallResponseValue0123TemplatesItemDefinition2ParametersItem],
+    'parameters': List[ToolsCallResponseValue0138TemplatesItemDefinition2ParametersItem],
     'body': NotRequired[Any],
     'content_type': NotRequired[str],
     'requires_auth': bool,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue0123TemplatesItem = TypedDict('ToolsCallResponseValue0123TemplatesItem', {
+ToolsCallResponseValue0138TemplatesItem = TypedDict('ToolsCallResponseValue0138TemplatesItem', {
     'id': str,
     'slug': str,
     'name': str,
@@ -9126,21 +9635,21 @@ ToolsCallResponseValue0123TemplatesItem = TypedDict('ToolsCallResponseValue0123T
     'category': str,
     'workloads': List[Literal['pentest', 'load_test']],
     'tags': List[str],
-    'definition': Union[ToolsCallResponseValue0123TemplatesItemDefinition0, ToolsCallResponseValue0123TemplatesItemDefinition1, ToolsCallResponseValue0123TemplatesItemDefinition2],
+    'definition': Union[ToolsCallResponseValue0138TemplatesItemDefinition0, ToolsCallResponseValue0138TemplatesItemDefinition1, ToolsCallResponseValue0138TemplatesItemDefinition2],
     'organization_id': Optional[str],
 })
 
-ToolsCallResponseValue0123 = TypedDict('ToolsCallResponseValue0123', {
-    'templates': List[ToolsCallResponseValue0123TemplatesItem],
+ToolsCallResponseValue0138 = TypedDict('ToolsCallResponseValue0138', {
+    'templates': List[ToolsCallResponseValue0138TemplatesItem],
 })
 
-ToolsCallResponseValue01240TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue01240TemplatesItemDefinition0RequestProtection', {
+ToolsCallResponseValue01390TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue01390TemplatesItemDefinition0RequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallResponseValue01240TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue01240TemplatesItemDefinition0Request', {
+ToolsCallResponseValue01390TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue01390TemplatesItemDefinition0Request', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -9149,18 +9658,18 @@ ToolsCallResponseValue01240TemplatesItemDefinition0Request = TypedDict('ToolsCal
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallResponseValue01240TemplatesItemDefinition0RequestProtection],
+    'protection': NotRequired[ToolsCallResponseValue01390TemplatesItemDefinition0RequestProtection],
 })
 
-ToolsCallResponseValue01240TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue01240TemplatesItemDefinition0', {
+ToolsCallResponseValue01390TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue01390TemplatesItemDefinition0', {
     'kind': Literal['review'],
-    'request': ToolsCallResponseValue01240TemplatesItemDefinition0Request,
+    'request': ToolsCallResponseValue01390TemplatesItemDefinition0Request,
     'rate': NotRequired[int],
     'duration': NotRequired[int],
     'concurrency': NotRequired[int],
 })
 
-ToolsCallResponseValue01240TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue01240TemplatesItemDefinition1', {
+ToolsCallResponseValue01390TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue01390TemplatesItemDefinition1', {
     'kind': Literal['website'],
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load'],
     'duration': int,
@@ -9170,87 +9679,87 @@ ToolsCallResponseValue01240TemplatesItemDefinition1 = TypedDict('ToolsCallRespon
     'include_browser': bool,
 })
 
-ToolsCallResponseValue01240TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue01240TemplatesItemDefinition2ParametersItem', {
+ToolsCallResponseValue01390TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue01390TemplatesItemDefinition2ParametersItem', {
     'name': str,
     'in': Literal['path', 'query', 'header', 'cookie'],
     'required': bool,
     'value': str,
 })
 
-ToolsCallResponseValue01240TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue01240TemplatesItemDefinition2', {
+ToolsCallResponseValue01390TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue01390TemplatesItemDefinition2', {
     'kind': Literal['api_request'],
     'method': str,
     'path': str,
     'base_url': str,
-    'parameters': List[ToolsCallResponseValue01240TemplatesItemDefinition2ParametersItem],
+    'parameters': List[ToolsCallResponseValue01390TemplatesItemDefinition2ParametersItem],
     'body': NotRequired[Any],
     'content_type': NotRequired[str],
     'requires_auth': bool,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue01240TemplatesItem = TypedDict('ToolsCallResponseValue01240TemplatesItem', {
+ToolsCallResponseValue01390TemplatesItem = TypedDict('ToolsCallResponseValue01390TemplatesItem', {
     'slug': str,
     'name': str,
     'description': str,
     'category': str,
     'workloads': List[Literal['pentest', 'load_test']],
     'tags': List[str],
-    'definition': Union[ToolsCallResponseValue01240TemplatesItemDefinition0, ToolsCallResponseValue01240TemplatesItemDefinition1, ToolsCallResponseValue01240TemplatesItemDefinition2],
+    'definition': Union[ToolsCallResponseValue01390TemplatesItemDefinition0, ToolsCallResponseValue01390TemplatesItemDefinition1, ToolsCallResponseValue01390TemplatesItemDefinition2],
 })
 
-ToolsCallResponseValue01240 = TypedDict('ToolsCallResponseValue01240', {
-    'templates': List[ToolsCallResponseValue01240TemplatesItem],
+ToolsCallResponseValue01390 = TypedDict('ToolsCallResponseValue01390', {
+    'templates': List[ToolsCallResponseValue01390TemplatesItem],
     'warnings': List[str],
 })
 
-ToolsCallResponseValue01241 = TypedDict('ToolsCallResponseValue01241', {
+ToolsCallResponseValue01391 = TypedDict('ToolsCallResponseValue01391', {
     'imported': Any,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue0125 = TypedDict('ToolsCallResponseValue0125', {
+ToolsCallResponseValue0140 = TypedDict('ToolsCallResponseValue0140', {
     'removed': bool,
 })
 
-ToolsCallResponseValue0126ChainsItemSimulation = TypedDict('ToolsCallResponseValue0126ChainsItemSimulation', {
+ToolsCallResponseValue0141ChainsItemSimulation = TypedDict('ToolsCallResponseValue0141ChainsItemSimulation', {
     'supported': bool,
     'ready': bool,
 })
 
-ToolsCallResponseValue0126ChainsItem = TypedDict('ToolsCallResponseValue0126ChainsItem', {
+ToolsCallResponseValue0141ChainsItem = TypedDict('ToolsCallResponseValue0141ChainsItem', {
     'key': str,
     'name': str,
     'family': str,
     'configured': bool,
-    'simulation': ToolsCallResponseValue0126ChainsItemSimulation,
+    'simulation': ToolsCallResponseValue0141ChainsItemSimulation,
 })
 
-ToolsCallResponseValue0126 = TypedDict('ToolsCallResponseValue0126', {
-    'chains': List[ToolsCallResponseValue0126ChainsItem],
+ToolsCallResponseValue0141 = TypedDict('ToolsCallResponseValue0141', {
+    'chains': List[ToolsCallResponseValue0141ChainsItem],
 })
 
-ToolsCallResponseValue0127ProtocolsItemDeploymentsItem = TypedDict('ToolsCallResponseValue0127ProtocolsItemDeploymentsItem', {
+ToolsCallResponseValue0142ProtocolsItemDeploymentsItem = TypedDict('ToolsCallResponseValue0142ProtocolsItemDeploymentsItem', {
     'chain': str,
     'address': str,
     'label': str,
     'source': str,
 })
 
-ToolsCallResponseValue0127ProtocolsItem = TypedDict('ToolsCallResponseValue0127ProtocolsItem', {
+ToolsCallResponseValue0142ProtocolsItem = TypedDict('ToolsCallResponseValue0142ProtocolsItem', {
     'slug': str,
     'name': str,
     'category': str,
     'chains': List[str],
-    'deployments': List[ToolsCallResponseValue0127ProtocolsItemDeploymentsItem],
+    'deployments': List[ToolsCallResponseValue0142ProtocolsItemDeploymentsItem],
 })
 
-ToolsCallResponseValue0127 = TypedDict('ToolsCallResponseValue0127', {
-    'protocols': List[ToolsCallResponseValue0127ProtocolsItem],
+ToolsCallResponseValue0142 = TypedDict('ToolsCallResponseValue0142', {
+    'protocols': List[ToolsCallResponseValue0142ProtocolsItem],
     'unavailable': bool,
 })
 
-ToolsCallResponseValue0128TargetsItem = TypedDict('ToolsCallResponseValue0128TargetsItem', {
+ToolsCallResponseValue0143TargetsItem = TypedDict('ToolsCallResponseValue0143TargetsItem', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9259,12 +9768,12 @@ ToolsCallResponseValue0128TargetsItem = TypedDict('ToolsCallResponseValue0128Tar
     'created_at': str,
 })
 
-ToolsCallResponseValue0128 = TypedDict('ToolsCallResponseValue0128', {
-    'targets': List[ToolsCallResponseValue0128TargetsItem],
+ToolsCallResponseValue0143 = TypedDict('ToolsCallResponseValue0143', {
+    'targets': List[ToolsCallResponseValue0143TargetsItem],
     'total': int,
 })
 
-ToolsCallResponseValue0129Target = TypedDict('ToolsCallResponseValue0129Target', {
+ToolsCallResponseValue0144Target = TypedDict('ToolsCallResponseValue0144Target', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9273,12 +9782,12 @@ ToolsCallResponseValue0129Target = TypedDict('ToolsCallResponseValue0129Target',
     'created_at': str,
 })
 
-ToolsCallResponseValue0129 = TypedDict('ToolsCallResponseValue0129', {
-    'target': ToolsCallResponseValue0129Target,
+ToolsCallResponseValue0144 = TypedDict('ToolsCallResponseValue0144', {
+    'target': ToolsCallResponseValue0144Target,
     'reused': bool,
 })
 
-ToolsCallResponseValue0130Target = TypedDict('ToolsCallResponseValue0130Target', {
+ToolsCallResponseValue0145Target = TypedDict('ToolsCallResponseValue0145Target', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9287,11 +9796,11 @@ ToolsCallResponseValue0130Target = TypedDict('ToolsCallResponseValue0130Target',
     'created_at': str,
 })
 
-ToolsCallResponseValue0130 = TypedDict('ToolsCallResponseValue0130', {
-    'target': ToolsCallResponseValue0130Target,
+ToolsCallResponseValue0145 = TypedDict('ToolsCallResponseValue0145', {
+    'target': ToolsCallResponseValue0145Target,
 })
 
-ToolsCallResponseValue0131RunTarget = TypedDict('ToolsCallResponseValue0131RunTarget', {
+ToolsCallResponseValue0146RunTarget = TypedDict('ToolsCallResponseValue0146RunTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9300,7 +9809,7 @@ ToolsCallResponseValue0131RunTarget = TypedDict('ToolsCallResponseValue0131RunTa
     'created_at': str,
 })
 
-ToolsCallResponseValue0131Run = TypedDict('ToolsCallResponseValue0131Run', {
+ToolsCallResponseValue0146Run = TypedDict('ToolsCallResponseValue0146Run', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9310,14 +9819,14 @@ ToolsCallResponseValue0131Run = TypedDict('ToolsCallResponseValue0131Run', {
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0131RunTarget],
+    'target': NotRequired[ToolsCallResponseValue0146RunTarget],
 })
 
-ToolsCallResponseValue0131 = TypedDict('ToolsCallResponseValue0131', {
-    'run': ToolsCallResponseValue0131Run,
+ToolsCallResponseValue0146 = TypedDict('ToolsCallResponseValue0146', {
+    'run': ToolsCallResponseValue0146Run,
 })
 
-ToolsCallResponseValue0132RunsItemTarget = TypedDict('ToolsCallResponseValue0132RunsItemTarget', {
+ToolsCallResponseValue0147RunsItemTarget = TypedDict('ToolsCallResponseValue0147RunsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9326,7 +9835,7 @@ ToolsCallResponseValue0132RunsItemTarget = TypedDict('ToolsCallResponseValue0132
     'created_at': str,
 })
 
-ToolsCallResponseValue0132RunsItem = TypedDict('ToolsCallResponseValue0132RunsItem', {
+ToolsCallResponseValue0147RunsItem = TypedDict('ToolsCallResponseValue0147RunsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9336,15 +9845,15 @@ ToolsCallResponseValue0132RunsItem = TypedDict('ToolsCallResponseValue0132RunsIt
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0132RunsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue0147RunsItemTarget],
 })
 
-ToolsCallResponseValue0132 = TypedDict('ToolsCallResponseValue0132', {
-    'runs': List[ToolsCallResponseValue0132RunsItem],
+ToolsCallResponseValue0147 = TypedDict('ToolsCallResponseValue0147', {
+    'runs': List[ToolsCallResponseValue0147RunsItem],
     'total': int,
 })
 
-ToolsCallResponseValue0133RunTarget = TypedDict('ToolsCallResponseValue0133RunTarget', {
+ToolsCallResponseValue0148RunTarget = TypedDict('ToolsCallResponseValue0148RunTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9353,7 +9862,7 @@ ToolsCallResponseValue0133RunTarget = TypedDict('ToolsCallResponseValue0133RunTa
     'created_at': str,
 })
 
-ToolsCallResponseValue0133Run = TypedDict('ToolsCallResponseValue0133Run', {
+ToolsCallResponseValue0148Run = TypedDict('ToolsCallResponseValue0148Run', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9363,14 +9872,14 @@ ToolsCallResponseValue0133Run = TypedDict('ToolsCallResponseValue0133Run', {
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0133RunTarget],
+    'target': NotRequired[ToolsCallResponseValue0148RunTarget],
 })
 
-ToolsCallResponseValue0133 = TypedDict('ToolsCallResponseValue0133', {
-    'run': ToolsCallResponseValue0133Run,
+ToolsCallResponseValue0148 = TypedDict('ToolsCallResponseValue0148', {
+    'run': ToolsCallResponseValue0148Run,
 })
 
-ToolsCallResponseValue0134Job = TypedDict('ToolsCallResponseValue0134Job', {
+ToolsCallResponseValue0149Job = TypedDict('ToolsCallResponseValue0149Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -9379,24 +9888,24 @@ ToolsCallResponseValue0134Job = TypedDict('ToolsCallResponseValue0134Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue0134 = TypedDict('ToolsCallResponseValue0134', {
-    'job': ToolsCallResponseValue0134Job,
+ToolsCallResponseValue0149 = TypedDict('ToolsCallResponseValue0149', {
+    'job': ToolsCallResponseValue0149Job,
 })
 
-ToolsCallResponseValue0135ChunksItem = TypedDict('ToolsCallResponseValue0135ChunksItem', {
+ToolsCallResponseValue0150ChunksItem = TypedDict('ToolsCallResponseValue0150ChunksItem', {
     'id': str,
     'item_id': str,
     'part': int,
     'content': str,
 })
 
-ToolsCallResponseValue0135 = TypedDict('ToolsCallResponseValue0135', {
-    'chunks': List[ToolsCallResponseValue0135ChunksItem],
+ToolsCallResponseValue0150 = TypedDict('ToolsCallResponseValue0150', {
+    'chunks': List[ToolsCallResponseValue0150ChunksItem],
     'next': Optional[str],
     'revision': int,
 })
 
-ToolsCallResponseValue0136Job = TypedDict('ToolsCallResponseValue0136Job', {
+ToolsCallResponseValue0151Job = TypedDict('ToolsCallResponseValue0151Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -9405,11 +9914,11 @@ ToolsCallResponseValue0136Job = TypedDict('ToolsCallResponseValue0136Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue0136 = TypedDict('ToolsCallResponseValue0136', {
-    'job': ToolsCallResponseValue0136Job,
+ToolsCallResponseValue0151 = TypedDict('ToolsCallResponseValue0151', {
+    'job': ToolsCallResponseValue0151Job,
 })
 
-ToolsCallResponseValue0137Job = TypedDict('ToolsCallResponseValue0137Job', {
+ToolsCallResponseValue0152Job = TypedDict('ToolsCallResponseValue0152Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -9418,11 +9927,11 @@ ToolsCallResponseValue0137Job = TypedDict('ToolsCallResponseValue0137Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue0137 = TypedDict('ToolsCallResponseValue0137', {
-    'job': ToolsCallResponseValue0137Job,
+ToolsCallResponseValue0152 = TypedDict('ToolsCallResponseValue0152', {
+    'job': ToolsCallResponseValue0152Job,
 })
 
-ToolsCallResponseValue0138SimulationTarget = TypedDict('ToolsCallResponseValue0138SimulationTarget', {
+ToolsCallResponseValue0153SimulationTarget = TypedDict('ToolsCallResponseValue0153SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9431,7 +9940,7 @@ ToolsCallResponseValue0138SimulationTarget = TypedDict('ToolsCallResponseValue01
     'created_at': str,
 })
 
-ToolsCallResponseValue0138Simulation = TypedDict('ToolsCallResponseValue0138Simulation', {
+ToolsCallResponseValue0153Simulation = TypedDict('ToolsCallResponseValue0153Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9441,14 +9950,14 @@ ToolsCallResponseValue0138Simulation = TypedDict('ToolsCallResponseValue0138Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0138SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue0153SimulationTarget],
 })
 
-ToolsCallResponseValue0138 = TypedDict('ToolsCallResponseValue0138', {
-    'simulation': ToolsCallResponseValue0138Simulation,
+ToolsCallResponseValue0153 = TypedDict('ToolsCallResponseValue0153', {
+    'simulation': ToolsCallResponseValue0153Simulation,
 })
 
-ToolsCallResponseValue0139SimulationsItemTarget = TypedDict('ToolsCallResponseValue0139SimulationsItemTarget', {
+ToolsCallResponseValue0154SimulationsItemTarget = TypedDict('ToolsCallResponseValue0154SimulationsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9457,7 +9966,7 @@ ToolsCallResponseValue0139SimulationsItemTarget = TypedDict('ToolsCallResponseVa
     'created_at': str,
 })
 
-ToolsCallResponseValue0139SimulationsItem = TypedDict('ToolsCallResponseValue0139SimulationsItem', {
+ToolsCallResponseValue0154SimulationsItem = TypedDict('ToolsCallResponseValue0154SimulationsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9467,15 +9976,15 @@ ToolsCallResponseValue0139SimulationsItem = TypedDict('ToolsCallResponseValue013
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0139SimulationsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue0154SimulationsItemTarget],
 })
 
-ToolsCallResponseValue0139 = TypedDict('ToolsCallResponseValue0139', {
-    'simulations': List[ToolsCallResponseValue0139SimulationsItem],
+ToolsCallResponseValue0154 = TypedDict('ToolsCallResponseValue0154', {
+    'simulations': List[ToolsCallResponseValue0154SimulationsItem],
     'total': int,
 })
 
-ToolsCallResponseValue0140SimulationTarget = TypedDict('ToolsCallResponseValue0140SimulationTarget', {
+ToolsCallResponseValue0155SimulationTarget = TypedDict('ToolsCallResponseValue0155SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9484,7 +9993,7 @@ ToolsCallResponseValue0140SimulationTarget = TypedDict('ToolsCallResponseValue01
     'created_at': str,
 })
 
-ToolsCallResponseValue0140Simulation = TypedDict('ToolsCallResponseValue0140Simulation', {
+ToolsCallResponseValue0155Simulation = TypedDict('ToolsCallResponseValue0155Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9494,14 +10003,14 @@ ToolsCallResponseValue0140Simulation = TypedDict('ToolsCallResponseValue0140Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0140SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue0155SimulationTarget],
 })
 
-ToolsCallResponseValue0140 = TypedDict('ToolsCallResponseValue0140', {
-    'simulation': ToolsCallResponseValue0140Simulation,
+ToolsCallResponseValue0155 = TypedDict('ToolsCallResponseValue0155', {
+    'simulation': ToolsCallResponseValue0155Simulation,
 })
 
-ToolsCallResponseValue0141SimulationTarget = TypedDict('ToolsCallResponseValue0141SimulationTarget', {
+ToolsCallResponseValue0156SimulationTarget = TypedDict('ToolsCallResponseValue0156SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9510,7 +10019,7 @@ ToolsCallResponseValue0141SimulationTarget = TypedDict('ToolsCallResponseValue01
     'created_at': str,
 })
 
-ToolsCallResponseValue0141Simulation = TypedDict('ToolsCallResponseValue0141Simulation', {
+ToolsCallResponseValue0156Simulation = TypedDict('ToolsCallResponseValue0156Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9520,14 +10029,14 @@ ToolsCallResponseValue0141Simulation = TypedDict('ToolsCallResponseValue0141Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0141SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue0156SimulationTarget],
 })
 
-ToolsCallResponseValue0141 = TypedDict('ToolsCallResponseValue0141', {
-    'simulation': ToolsCallResponseValue0141Simulation,
+ToolsCallResponseValue0156 = TypedDict('ToolsCallResponseValue0156', {
+    'simulation': ToolsCallResponseValue0156Simulation,
 })
 
-ToolsCallResponseValue0142VerificationTarget = TypedDict('ToolsCallResponseValue0142VerificationTarget', {
+ToolsCallResponseValue0157VerificationTarget = TypedDict('ToolsCallResponseValue0157VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9536,7 +10045,7 @@ ToolsCallResponseValue0142VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue0142Verification = TypedDict('ToolsCallResponseValue0142Verification', {
+ToolsCallResponseValue0157Verification = TypedDict('ToolsCallResponseValue0157Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9546,14 +10055,14 @@ ToolsCallResponseValue0142Verification = TypedDict('ToolsCallResponseValue0142Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0142VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue0157VerificationTarget],
 })
 
-ToolsCallResponseValue0142 = TypedDict('ToolsCallResponseValue0142', {
-    'verification': ToolsCallResponseValue0142Verification,
+ToolsCallResponseValue0157 = TypedDict('ToolsCallResponseValue0157', {
+    'verification': ToolsCallResponseValue0157Verification,
 })
 
-ToolsCallResponseValue0143VerificationsItemTarget = TypedDict('ToolsCallResponseValue0143VerificationsItemTarget', {
+ToolsCallResponseValue0158VerificationsItemTarget = TypedDict('ToolsCallResponseValue0158VerificationsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9562,7 +10071,7 @@ ToolsCallResponseValue0143VerificationsItemTarget = TypedDict('ToolsCallResponse
     'created_at': str,
 })
 
-ToolsCallResponseValue0143VerificationsItem = TypedDict('ToolsCallResponseValue0143VerificationsItem', {
+ToolsCallResponseValue0158VerificationsItem = TypedDict('ToolsCallResponseValue0158VerificationsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9572,15 +10081,15 @@ ToolsCallResponseValue0143VerificationsItem = TypedDict('ToolsCallResponseValue0
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0143VerificationsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue0158VerificationsItemTarget],
 })
 
-ToolsCallResponseValue0143 = TypedDict('ToolsCallResponseValue0143', {
-    'verifications': List[ToolsCallResponseValue0143VerificationsItem],
+ToolsCallResponseValue0158 = TypedDict('ToolsCallResponseValue0158', {
+    'verifications': List[ToolsCallResponseValue0158VerificationsItem],
     'total': int,
 })
 
-ToolsCallResponseValue0144VerificationTarget = TypedDict('ToolsCallResponseValue0144VerificationTarget', {
+ToolsCallResponseValue0159VerificationTarget = TypedDict('ToolsCallResponseValue0159VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9589,7 +10098,7 @@ ToolsCallResponseValue0144VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue0144Verification = TypedDict('ToolsCallResponseValue0144Verification', {
+ToolsCallResponseValue0159Verification = TypedDict('ToolsCallResponseValue0159Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9599,14 +10108,14 @@ ToolsCallResponseValue0144Verification = TypedDict('ToolsCallResponseValue0144Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0144VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue0159VerificationTarget],
 })
 
-ToolsCallResponseValue0144 = TypedDict('ToolsCallResponseValue0144', {
-    'verification': ToolsCallResponseValue0144Verification,
+ToolsCallResponseValue0159 = TypedDict('ToolsCallResponseValue0159', {
+    'verification': ToolsCallResponseValue0159Verification,
 })
 
-ToolsCallResponseValue0145VerificationTarget = TypedDict('ToolsCallResponseValue0145VerificationTarget', {
+ToolsCallResponseValue0160VerificationTarget = TypedDict('ToolsCallResponseValue0160VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9615,7 +10124,7 @@ ToolsCallResponseValue0145VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue0145Verification = TypedDict('ToolsCallResponseValue0145Verification', {
+ToolsCallResponseValue0160Verification = TypedDict('ToolsCallResponseValue0160Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9625,14 +10134,14 @@ ToolsCallResponseValue0145Verification = TypedDict('ToolsCallResponseValue0145Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0145VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue0160VerificationTarget],
 })
 
-ToolsCallResponseValue0145 = TypedDict('ToolsCallResponseValue0145', {
-    'verification': ToolsCallResponseValue0145Verification,
+ToolsCallResponseValue0160 = TypedDict('ToolsCallResponseValue0160', {
+    'verification': ToolsCallResponseValue0160Verification,
 })
 
-ToolsCallResponseValue0146VerificationTarget = TypedDict('ToolsCallResponseValue0146VerificationTarget', {
+ToolsCallResponseValue0161VerificationTarget = TypedDict('ToolsCallResponseValue0161VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9641,7 +10150,7 @@ ToolsCallResponseValue0146VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue0146Verification = TypedDict('ToolsCallResponseValue0146Verification', {
+ToolsCallResponseValue0161Verification = TypedDict('ToolsCallResponseValue0161Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9651,14 +10160,14 @@ ToolsCallResponseValue0146Verification = TypedDict('ToolsCallResponseValue0146Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0146VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue0161VerificationTarget],
 })
 
-ToolsCallResponseValue0146 = TypedDict('ToolsCallResponseValue0146', {
-    'verification': ToolsCallResponseValue0146Verification,
+ToolsCallResponseValue0161 = TypedDict('ToolsCallResponseValue0161', {
+    'verification': ToolsCallResponseValue0161Verification,
 })
 
-ToolsCallResponseValue0147VerificationTarget = TypedDict('ToolsCallResponseValue0147VerificationTarget', {
+ToolsCallResponseValue0162VerificationTarget = TypedDict('ToolsCallResponseValue0162VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -9667,7 +10176,7 @@ ToolsCallResponseValue0147VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue0147Verification = TypedDict('ToolsCallResponseValue0147Verification', {
+ToolsCallResponseValue0162Verification = TypedDict('ToolsCallResponseValue0162Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -9677,14 +10186,14 @@ ToolsCallResponseValue0147Verification = TypedDict('ToolsCallResponseValue0147Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue0147VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue0162VerificationTarget],
 })
 
-ToolsCallResponseValue0147 = TypedDict('ToolsCallResponseValue0147', {
-    'verification': ToolsCallResponseValue0147Verification,
+ToolsCallResponseValue0162 = TypedDict('ToolsCallResponseValue0162', {
+    'verification': ToolsCallResponseValue0162Verification,
 })
 
-ToolsCallResponseValue0148RowsItem = TypedDict('ToolsCallResponseValue0148RowsItem', {
+ToolsCallResponseValue0163RowsItem = TypedDict('ToolsCallResponseValue0163RowsItem', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -9699,7 +10208,7 @@ ToolsCallResponseValue0148RowsItem = TypedDict('ToolsCallResponseValue0148RowsIt
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue0148EventsItem = TypedDict('ToolsCallResponseValue0148EventsItem', {
+ToolsCallResponseValue0163EventsItem = TypedDict('ToolsCallResponseValue0163EventsItem', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -9713,7 +10222,7 @@ ToolsCallResponseValue0148EventsItem = TypedDict('ToolsCallResponseValue0148Even
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0148RecentItem = TypedDict('ToolsCallResponseValue0148RecentItem', {
+ToolsCallResponseValue0163RecentItem = TypedDict('ToolsCallResponseValue0163RecentItem', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -9727,14 +10236,14 @@ ToolsCallResponseValue0148RecentItem = TypedDict('ToolsCallResponseValue0148Rece
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0148Points = TypedDict('ToolsCallResponseValue0148Points', {
+ToolsCallResponseValue0163Points = TypedDict('ToolsCallResponseValue0163Points', {
     'total_points': float,
     'new_scan_count': int,
     'rescan_count': int,
     'last_awarded_at': Optional[str],
 })
 
-ToolsCallResponseValue0148Stats = TypedDict('ToolsCallResponseValue0148Stats', {
+ToolsCallResponseValue0163Stats = TypedDict('ToolsCallResponseValue0163Stats', {
     'total_resources': int,
     'safe_count': int,
     'review_count': int,
@@ -9742,33 +10251,33 @@ ToolsCallResponseValue0148Stats = TypedDict('ToolsCallResponseValue0148Stats', {
     'published_count': int,
 })
 
-ToolsCallResponseValue0148Pagination = TypedDict('ToolsCallResponseValue0148Pagination', {
+ToolsCallResponseValue0163Pagination = TypedDict('ToolsCallResponseValue0163Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue0148EventsPagination = TypedDict('ToolsCallResponseValue0148EventsPagination', {
+ToolsCallResponseValue0163EventsPagination = TypedDict('ToolsCallResponseValue0163EventsPagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue0148 = TypedDict('ToolsCallResponseValue0148', {
-    'rows': List[ToolsCallResponseValue0148RowsItem],
-    'events': List[ToolsCallResponseValue0148EventsItem],
-    'recent': List[ToolsCallResponseValue0148RecentItem],
+ToolsCallResponseValue0163 = TypedDict('ToolsCallResponseValue0163', {
+    'rows': List[ToolsCallResponseValue0163RowsItem],
+    'events': List[ToolsCallResponseValue0163EventsItem],
+    'recent': List[ToolsCallResponseValue0163RecentItem],
     'runningCount': int,
-    'points': ToolsCallResponseValue0148Points,
-    'stats': ToolsCallResponseValue0148Stats,
-    'pagination': ToolsCallResponseValue0148Pagination,
-    'eventsPagination': ToolsCallResponseValue0148EventsPagination,
+    'points': ToolsCallResponseValue0163Points,
+    'stats': ToolsCallResponseValue0163Stats,
+    'pagination': ToolsCallResponseValue0163Pagination,
+    'eventsPagination': ToolsCallResponseValue0163EventsPagination,
     'syncError': Optional[str],
 })
 
-ToolsCallResponseValue0149Event = TypedDict('ToolsCallResponseValue0149Event', {
+ToolsCallResponseValue0164Event = TypedDict('ToolsCallResponseValue0164Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -9782,7 +10291,7 @@ ToolsCallResponseValue0149Event = TypedDict('ToolsCallResponseValue0149Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0149Resource = TypedDict('ToolsCallResponseValue0149Resource', {
+ToolsCallResponseValue0164Resource = TypedDict('ToolsCallResponseValue0164Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -9797,15 +10306,15 @@ ToolsCallResponseValue0149Resource = TypedDict('ToolsCallResponseValue0149Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue0149 = TypedDict('ToolsCallResponseValue0149', {
+ToolsCallResponseValue0164 = TypedDict('ToolsCallResponseValue0164', {
     'action': str,
-    'event': NotRequired[Optional[ToolsCallResponseValue0149Event]],
-    'resource': NotRequired[Optional[ToolsCallResponseValue0149Resource]],
+    'event': NotRequired[Optional[ToolsCallResponseValue0164Event]],
+    'resource': NotRequired[Optional[ToolsCallResponseValue0164Resource]],
     'cooldown': NotRequired[bool],
     'pointsAwarded': NotRequired[float],
 })
 
-ToolsCallResponseValue0150Event = TypedDict('ToolsCallResponseValue0150Event', {
+ToolsCallResponseValue0165Event = TypedDict('ToolsCallResponseValue0165Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -9819,12 +10328,12 @@ ToolsCallResponseValue0150Event = TypedDict('ToolsCallResponseValue0150Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0150 = TypedDict('ToolsCallResponseValue0150', {
+ToolsCallResponseValue0165 = TypedDict('ToolsCallResponseValue0165', {
     'accepted': Literal[True],
-    'event': Optional[ToolsCallResponseValue0150Event],
+    'event': Optional[ToolsCallResponseValue0165Event],
 })
 
-ToolsCallResponseValue0151Event = TypedDict('ToolsCallResponseValue0151Event', {
+ToolsCallResponseValue0166Event = TypedDict('ToolsCallResponseValue0166Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -9838,7 +10347,7 @@ ToolsCallResponseValue0151Event = TypedDict('ToolsCallResponseValue0151Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0151Resource = TypedDict('ToolsCallResponseValue0151Resource', {
+ToolsCallResponseValue0166Resource = TypedDict('ToolsCallResponseValue0166Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -9853,12 +10362,12 @@ ToolsCallResponseValue0151Resource = TypedDict('ToolsCallResponseValue0151Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue0151 = TypedDict('ToolsCallResponseValue0151', {
-    'event': ToolsCallResponseValue0151Event,
-    'resource': Optional[ToolsCallResponseValue0151Resource],
+ToolsCallResponseValue0166 = TypedDict('ToolsCallResponseValue0166', {
+    'event': ToolsCallResponseValue0166Event,
+    'resource': Optional[ToolsCallResponseValue0166Resource],
 })
 
-ToolsCallResponseValue0152Event = TypedDict('ToolsCallResponseValue0152Event', {
+ToolsCallResponseValue0167Event = TypedDict('ToolsCallResponseValue0167Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -9872,7 +10381,7 @@ ToolsCallResponseValue0152Event = TypedDict('ToolsCallResponseValue0152Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0152Resource = TypedDict('ToolsCallResponseValue0152Resource', {
+ToolsCallResponseValue0167Resource = TypedDict('ToolsCallResponseValue0167Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -9887,12 +10396,12 @@ ToolsCallResponseValue0152Resource = TypedDict('ToolsCallResponseValue0152Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue0152 = TypedDict('ToolsCallResponseValue0152', {
-    'event': ToolsCallResponseValue0152Event,
-    'resource': Optional[ToolsCallResponseValue0152Resource],
+ToolsCallResponseValue0167 = TypedDict('ToolsCallResponseValue0167', {
+    'event': ToolsCallResponseValue0167Event,
+    'resource': Optional[ToolsCallResponseValue0167Resource],
 })
 
-ToolsCallResponseValue0153Event = TypedDict('ToolsCallResponseValue0153Event', {
+ToolsCallResponseValue0168Event = TypedDict('ToolsCallResponseValue0168Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -9906,7 +10415,7 @@ ToolsCallResponseValue0153Event = TypedDict('ToolsCallResponseValue0153Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0153Resource = TypedDict('ToolsCallResponseValue0153Resource', {
+ToolsCallResponseValue0168Resource = TypedDict('ToolsCallResponseValue0168Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -9921,49 +10430,49 @@ ToolsCallResponseValue0153Resource = TypedDict('ToolsCallResponseValue0153Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue0153 = TypedDict('ToolsCallResponseValue0153', {
-    'event': ToolsCallResponseValue0153Event,
-    'resource': Optional[ToolsCallResponseValue0153Resource],
+ToolsCallResponseValue0168 = TypedDict('ToolsCallResponseValue0168', {
+    'event': ToolsCallResponseValue0168Event,
+    'resource': Optional[ToolsCallResponseValue0168Resource],
 })
 
-ToolsCallResponseValue01540 = TypedDict('ToolsCallResponseValue01540', {
+ToolsCallResponseValue01690 = TypedDict('ToolsCallResponseValue01690', {
     'report': Dict[str, Any],
     'next': Optional[int],
     'batch': NotRequired[int],
 })
 
-ToolsCallResponseValue01541SummaryRequestsItem = TypedDict('ToolsCallResponseValue01541SummaryRequestsItem', {
+ToolsCallResponseValue01691SummaryRequestsItem = TypedDict('ToolsCallResponseValue01691SummaryRequestsItem', {
     'path': str,
     'method': str,
     'status': Optional[float],
     'duration_ms': float,
 })
 
-ToolsCallResponseValue01541Summary = TypedDict('ToolsCallResponseValue01541Summary', {
-    'requests': List[ToolsCallResponseValue01541SummaryRequestsItem],
+ToolsCallResponseValue01691Summary = TypedDict('ToolsCallResponseValue01691Summary', {
+    'requests': List[ToolsCallResponseValue01691SummaryRequestsItem],
     'findings': List[Dict[str, Any]],
     'coverage': Dict[str, Any],
 })
 
-ToolsCallResponseValue01541 = TypedDict('ToolsCallResponseValue01541', {
-    'summary': ToolsCallResponseValue01541Summary,
+ToolsCallResponseValue01691 = TypedDict('ToolsCallResponseValue01691', {
+    'summary': ToolsCallResponseValue01691Summary,
     'batch': int,
 })
 
-ToolsCallResponseValue0155HistoryItem = TypedDict('ToolsCallResponseValue0155HistoryItem', {
+ToolsCallResponseValue0170HistoryItem = TypedDict('ToolsCallResponseValue0170HistoryItem', {
     'scan_id': str,
     'status': Optional[str],
     'captured_at': str,
 })
 
-ToolsCallResponseValue0155Pagination = TypedDict('ToolsCallResponseValue0155Pagination', {
+ToolsCallResponseValue0170Pagination = TypedDict('ToolsCallResponseValue0170Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue0155Scan = TypedDict('ToolsCallResponseValue0155Scan', {
+ToolsCallResponseValue0170Scan = TypedDict('ToolsCallResponseValue0170Scan', {
     'scan_id': str,
     'resource_id': str,
     'evidence_hash': str,
@@ -9979,7 +10488,7 @@ ToolsCallResponseValue0155Scan = TypedDict('ToolsCallResponseValue0155Scan', {
     'onchain': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0155Verdict = TypedDict('ToolsCallResponseValue0155Verdict', {
+ToolsCallResponseValue0170Verdict = TypedDict('ToolsCallResponseValue0170Verdict', {
     'schema_version': str,
     'resource_id': str,
     'evidence_hash': str,
@@ -9988,38 +10497,38 @@ ToolsCallResponseValue0155Verdict = TypedDict('ToolsCallResponseValue0155Verdict
     'created_at': str,
 })
 
-ToolsCallResponseValue0155 = TypedDict('ToolsCallResponseValue0155', {
-    'history': List[ToolsCallResponseValue0155HistoryItem],
-    'pagination': ToolsCallResponseValue0155Pagination,
-    'scan': ToolsCallResponseValue0155Scan,
-    'verdict': Optional[ToolsCallResponseValue0155Verdict],
+ToolsCallResponseValue0170 = TypedDict('ToolsCallResponseValue0170', {
+    'history': List[ToolsCallResponseValue0170HistoryItem],
+    'pagination': ToolsCallResponseValue0170Pagination,
+    'scan': ToolsCallResponseValue0170Scan,
+    'verdict': Optional[ToolsCallResponseValue0170Verdict],
 })
 
-ToolsCallResponseValue0156HistoryItem = TypedDict('ToolsCallResponseValue0156HistoryItem', {
+ToolsCallResponseValue0171HistoryItem = TypedDict('ToolsCallResponseValue0171HistoryItem', {
     'scan_id': str,
     'status': Optional[str],
     'captured_at': str,
 })
 
-ToolsCallResponseValue0156Pagination = TypedDict('ToolsCallResponseValue0156Pagination', {
+ToolsCallResponseValue0171Pagination = TypedDict('ToolsCallResponseValue0171Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue0156 = TypedDict('ToolsCallResponseValue0156', {
-    'history': List[ToolsCallResponseValue0156HistoryItem],
-    'pagination': ToolsCallResponseValue0156Pagination,
+ToolsCallResponseValue0171 = TypedDict('ToolsCallResponseValue0171', {
+    'history': List[ToolsCallResponseValue0171HistoryItem],
+    'pagination': ToolsCallResponseValue0171Pagination,
 })
 
-ToolsCallResponseValue0157 = TypedDict('ToolsCallResponseValue0157', {
+ToolsCallResponseValue0172 = TypedDict('ToolsCallResponseValue0172', {
     'report': Dict[str, Any],
     'next': Optional[int],
     'batch': NotRequired[int],
 })
 
-ToolsCallResponseValue0158RunsItem = TypedDict('ToolsCallResponseValue0158RunsItem', {
+ToolsCallResponseValue0173RunsItem = TypedDict('ToolsCallResponseValue0173RunsItem', {
     'id': str,
     'scan_id': str,
     'check_key': str,
@@ -10034,35 +10543,35 @@ ToolsCallResponseValue0158RunsItem = TypedDict('ToolsCallResponseValue0158RunsIt
     'attempts': int,
 })
 
-ToolsCallResponseValue0158 = TypedDict('ToolsCallResponseValue0158', {
-    'runs': List[ToolsCallResponseValue0158RunsItem],
+ToolsCallResponseValue0173 = TypedDict('ToolsCallResponseValue0173', {
+    'runs': List[ToolsCallResponseValue0173RunsItem],
 })
 
-ToolsCallResponseValue0159 = TypedDict('ToolsCallResponseValue0159', {
+ToolsCallResponseValue0174 = TypedDict('ToolsCallResponseValue0174', {
     'id': str,
 })
 
-ToolsCallResponseValue0160 = TypedDict('ToolsCallResponseValue0160', {
+ToolsCallResponseValue0175 = TypedDict('ToolsCallResponseValue0175', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue01610WebsitesItem = TypedDict('ToolsCallResponseValue01610WebsitesItem', {
+ToolsCallResponseValue01760WebsitesItem = TypedDict('ToolsCallResponseValue01760WebsitesItem', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue01610 = TypedDict('ToolsCallResponseValue01610', {
-    'websites': List[ToolsCallResponseValue01610WebsitesItem],
+ToolsCallResponseValue01760 = TypedDict('ToolsCallResponseValue01760', {
+    'websites': List[ToolsCallResponseValue01760WebsitesItem],
 })
 
-ToolsCallResponseValue01611Website = TypedDict('ToolsCallResponseValue01611Website', {
+ToolsCallResponseValue01761Website = TypedDict('ToolsCallResponseValue01761Website', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue01611ResourcesItem = TypedDict('ToolsCallResponseValue01611ResourcesItem', {
+ToolsCallResponseValue01761ResourcesItem = TypedDict('ToolsCallResponseValue01761ResourcesItem', {
     'resource_id': str,
     'display': str,
     'latest_status': str,
@@ -10070,40 +10579,40 @@ ToolsCallResponseValue01611ResourcesItem = TypedDict('ToolsCallResponseValue0161
     'latest_scan_id': Optional[str],
 })
 
-ToolsCallResponseValue01611EvidenceItem = TypedDict('ToolsCallResponseValue01611EvidenceItem', {
+ToolsCallResponseValue01761EvidenceItem = TypedDict('ToolsCallResponseValue01761EvidenceItem', {
     'resource_id': str,
     'scan_id': str,
     'status': str,
     'is_safe': Optional[bool],
 })
 
-ToolsCallResponseValue01611StatementsItem = TypedDict('ToolsCallResponseValue01611StatementsItem', {
+ToolsCallResponseValue01761StatementsItem = TypedDict('ToolsCallResponseValue01761StatementsItem', {
     'id': str,
     'subject_id': str,
     'kind': str,
 })
 
-ToolsCallResponseValue01611RelatedSitesItem = TypedDict('ToolsCallResponseValue01611RelatedSitesItem', {
+ToolsCallResponseValue01761RelatedSitesItem = TypedDict('ToolsCallResponseValue01761RelatedSitesItem', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue01611 = TypedDict('ToolsCallResponseValue01611', {
-    'website': ToolsCallResponseValue01611Website,
-    'resources': List[ToolsCallResponseValue01611ResourcesItem],
+ToolsCallResponseValue01761 = TypedDict('ToolsCallResponseValue01761', {
+    'website': ToolsCallResponseValue01761Website,
+    'resources': List[ToolsCallResponseValue01761ResourcesItem],
     'resources_total': int,
-    'evidence': List[ToolsCallResponseValue01611EvidenceItem],
-    'statements': List[ToolsCallResponseValue01611StatementsItem],
-    'related_sites': List[ToolsCallResponseValue01611RelatedSitesItem],
+    'evidence': List[ToolsCallResponseValue01761EvidenceItem],
+    'statements': List[ToolsCallResponseValue01761StatementsItem],
+    'related_sites': List[ToolsCallResponseValue01761RelatedSitesItem],
     'next': Optional[str],
 })
 
-ToolsCallResponseValue0162 = TypedDict('ToolsCallResponseValue0162', {
+ToolsCallResponseValue0177 = TypedDict('ToolsCallResponseValue0177', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue0163 = TypedDict('ToolsCallResponseValue0163', {
+ToolsCallResponseValue0178 = TypedDict('ToolsCallResponseValue0178', {
     'ok': Literal[True],
     'execution_id': str,
     'request_id': str,
@@ -10116,64 +10625,64 @@ ToolsCallResponseValue0163 = TypedDict('ToolsCallResponseValue0163', {
     'report': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue0164 = TypedDict('ToolsCallResponseValue0164', {
+ToolsCallResponseValue0179 = TypedDict('ToolsCallResponseValue0179', {
     'ok': Literal[True],
     'execution_id': str,
     'status': Literal['submitted', 'failed', 'unknown'],
     'settlement_status': Literal['unverified'],
 })
 
-ToolsCallResponseValue0165NetworksItem = TypedDict('ToolsCallResponseValue0165NetworksItem', {
+ToolsCallResponseValue0180NetworksItem = TypedDict('ToolsCallResponseValue0180NetworksItem', {
     'network': str,
     'decoded': List[str],
     'unsupported': List[str],
 })
 
-ToolsCallResponseValue0165BehaviorModels = TypedDict('ToolsCallResponseValue0165BehaviorModels', {
+ToolsCallResponseValue0180BehaviorModels = TypedDict('ToolsCallResponseValue0180BehaviorModels', {
     'configured': bool,
     'profiles': List[Dict[str, Any]],
 })
 
-ToolsCallResponseValue0165Execution = TypedDict('ToolsCallResponseValue0165Execution', {
+ToolsCallResponseValue0180Execution = TypedDict('ToolsCallResponseValue0180Execution', {
     'required_checks': List[str],
     'max_age_seconds': int,
     'one_time_claim_required': Literal[True],
 })
 
-ToolsCallResponseValue0165 = TypedDict('ToolsCallResponseValue0165', {
+ToolsCallResponseValue0180 = TypedDict('ToolsCallResponseValue0180', {
     'ok': Literal[True],
     'schema': Literal['proximus-security-capabilities-v1'],
     'engine_version': str,
     'catalog_count': int,
-    'networks': List[ToolsCallResponseValue0165NetworksItem],
-    'behavior_models': ToolsCallResponseValue0165BehaviorModels,
-    'execution': ToolsCallResponseValue0165Execution,
+    'networks': List[ToolsCallResponseValue0180NetworksItem],
+    'behavior_models': ToolsCallResponseValue0180BehaviorModels,
+    'execution': ToolsCallResponseValue0180Execution,
     'limitations': List[str],
 })
 
-ToolsCallResponseValue0166RailsItemNetworksItem = TypedDict('ToolsCallResponseValue0166RailsItemNetworksItem', {
+ToolsCallResponseValue0181RailsItemNetworksItem = TypedDict('ToolsCallResponseValue0181RailsItemNetworksItem', {
     'chain': str,
     'available': bool,
     'reason': Optional[str],
 })
 
-ToolsCallResponseValue0166RailsItem = TypedDict('ToolsCallResponseValue0166RailsItem', {
+ToolsCallResponseValue0181RailsItem = TypedDict('ToolsCallResponseValue0181RailsItem', {
     'rail': Literal['near', 'solana', 'evm', 'bitcoin'],
     'available': bool,
     'chain': Optional[str],
     'reason': Optional[str],
     'assets': List[str],
-    'networks': NotRequired[List[ToolsCallResponseValue0166RailsItemNetworksItem]],
+    'networks': NotRequired[List[ToolsCallResponseValue0181RailsItemNetworksItem]],
 })
 
-ToolsCallResponseValue0166 = TypedDict('ToolsCallResponseValue0166', {
+ToolsCallResponseValue0181 = TypedDict('ToolsCallResponseValue0181', {
     'ok': Literal[True],
     'review_billing': Literal['workspace_credits'],
     'fee_collection': Literal['explicit_transfer'],
-    'rails': List[ToolsCallResponseValue0166RailsItem],
+    'rails': List[ToolsCallResponseValue0181RailsItem],
 })
 
-ToolsCallResponseValue0167 = TypedDict('ToolsCallResponseValue0167', {
+ToolsCallResponseValue0182 = TypedDict('ToolsCallResponseValue0182', {
     'ok': Literal[True],
     'quote_id': str,
     'review_request_id': str,
@@ -10192,7 +10701,7 @@ ToolsCallResponseValue0167 = TypedDict('ToolsCallResponseValue0167', {
     'collection_status': Literal['unpaid', 'confirmed'],
 })
 
-ToolsCallResponseValue0168Settlement = TypedDict('ToolsCallResponseValue0168Settlement', {
+ToolsCallResponseValue0183Settlement = TypedDict('ToolsCallResponseValue0183Settlement', {
     'status': Literal['confirmed'],
     'transaction_reference': str,
     'block_reference': str,
@@ -10204,83 +10713,83 @@ ToolsCallResponseValue0168Settlement = TypedDict('ToolsCallResponseValue0168Sett
     'source': Literal['configured_chain_rpc'],
 })
 
-ToolsCallResponseValue0168 = TypedDict('ToolsCallResponseValue0168', {
+ToolsCallResponseValue0183 = TypedDict('ToolsCallResponseValue0183', {
     'ok': Literal[True],
     'quote_id': str,
     'replayed': bool,
-    'settlement': ToolsCallResponseValue0168Settlement,
+    'settlement': ToolsCallResponseValue0183Settlement,
 })
 
-ToolsCallResponseValue0169PolicyActionsItem = TypedDict('ToolsCallResponseValue0169PolicyActionsItem', {
+ToolsCallResponseValue0184PolicyActionsItem = TypedDict('ToolsCallResponseValue0184PolicyActionsItem', {
     'model_id': str,
     'action': Literal['observe', 'challenge', 'block'],
 })
 
-ToolsCallResponseValue0169Policy = TypedDict('ToolsCallResponseValue0169Policy', {
+ToolsCallResponseValue0184Policy = TypedDict('ToolsCallResponseValue0184Policy', {
     'mode': NotRequired[Literal['observe', 'enforce']],
     'create_cases': NotRequired[bool],
-    'actions': NotRequired[List[ToolsCallResponseValue0169PolicyActionsItem]],
+    'actions': NotRequired[List[ToolsCallResponseValue0184PolicyActionsItem]],
     'request_limit_per_minute': NotRequired[int],
     'authentication_failures_per_five_minutes': NotRequired[int],
     'probing_failures_per_five_minutes': NotRequired[int],
 })
 
-ToolsCallResponseValue0169Access = TypedDict('ToolsCallResponseValue0169Access', {
+ToolsCallResponseValue0184Access = TypedDict('ToolsCallResponseValue0184Access', {
     'period_id': str,
     'starts_at': str,
     'ends_at': str,
     'request_limit': int,
-    'plan': Literal['trial', 'monthly', 'daily'],
+    'plan': Literal['trial', 'monthly', 'daily', 'subscription'],
 })
 
-ToolsCallResponseValue0169CapabilitiesLimits = TypedDict('ToolsCallResponseValue0169CapabilitiesLimits', {
+ToolsCallResponseValue0184CapabilitiesLimits = TypedDict('ToolsCallResponseValue0184CapabilitiesLimits', {
     'events_per_batch': int,
     'body_bytes': int,
     'event_age_hours': int,
     'raw_log_retention_days': int,
 })
 
-ToolsCallResponseValue0169CapabilitiesBehaviorModels = TypedDict('ToolsCallResponseValue0169CapabilitiesBehaviorModels', {
+ToolsCallResponseValue0184CapabilitiesBehaviorModels = TypedDict('ToolsCallResponseValue0184CapabilitiesBehaviorModels', {
     'status': Literal['not_evaluated'],
     'active': List[str],
 })
 
-ToolsCallResponseValue0169CapabilitiesEnforcement = TypedDict('ToolsCallResponseValue0169CapabilitiesEnforcement', {
+ToolsCallResponseValue0184CapabilitiesEnforcement = TypedDict('ToolsCallResponseValue0184CapabilitiesEnforcement', {
     'owner': Literal['application'],
     'default_mode': Literal['observe'],
     'actions': List[Literal['observe', 'challenge', 'block']],
 })
 
-ToolsCallResponseValue0169Capabilities = TypedDict('ToolsCallResponseValue0169Capabilities', {
+ToolsCallResponseValue0184Capabilities = TypedDict('ToolsCallResponseValue0184Capabilities', {
     'version': str,
     'catalog_version': str,
     'detector_version': str,
     'model_ids': List[str],
-    'limits': ToolsCallResponseValue0169CapabilitiesLimits,
+    'limits': ToolsCallResponseValue0184CapabilitiesLimits,
     'inspection': List[str],
-    'behavior_models': ToolsCallResponseValue0169CapabilitiesBehaviorModels,
-    'enforcement': ToolsCallResponseValue0169CapabilitiesEnforcement,
+    'behavior_models': ToolsCallResponseValue0184CapabilitiesBehaviorModels,
+    'enforcement': ToolsCallResponseValue0184CapabilitiesEnforcement,
     'processing': NotRequired[str],
     'key_revocation_cache_seconds': NotRequired[int],
 })
 
-ToolsCallResponseValue0169 = TypedDict('ToolsCallResponseValue0169', {
+ToolsCallResponseValue0184 = TypedDict('ToolsCallResponseValue0184', {
     'ok': Literal[True],
     'integration_id': str,
     'environment': Literal['sandbox', 'production'],
     'revision': int,
-    'policy': ToolsCallResponseValue0169Policy,
-    'access': Optional[ToolsCallResponseValue0169Access],
-    'capabilities': ToolsCallResponseValue0169Capabilities,
+    'policy': ToolsCallResponseValue0184Policy,
+    'access': Optional[ToolsCallResponseValue0184Access],
+    'capabilities': ToolsCallResponseValue0184Capabilities,
 })
 
-ToolsCallResponseValue0170DetectionsItemEvidence = TypedDict('ToolsCallResponseValue0170DetectionsItemEvidence', {
+ToolsCallResponseValue0185DetectionsItemEvidence = TypedDict('ToolsCallResponseValue0185DetectionsItemEvidence', {
     'field': NotRequired[str],
     'signal': NotRequired[str],
     'count': NotRequired[int],
 })
 
-ToolsCallResponseValue0170DetectionsItemExplanation = TypedDict('ToolsCallResponseValue0170DetectionsItemExplanation', {
+ToolsCallResponseValue0185DetectionsItemExplanation = TypedDict('ToolsCallResponseValue0185DetectionsItemExplanation', {
     'title': str,
     'summary': str,
     'evidence': str,
@@ -10291,25 +10800,25 @@ ToolsCallResponseValue0170DetectionsItemExplanation = TypedDict('ToolsCallRespon
     'limitation': str,
 })
 
-ToolsCallResponseValue0170DetectionsItem = TypedDict('ToolsCallResponseValue0170DetectionsItem', {
+ToolsCallResponseValue0185DetectionsItem = TypedDict('ToolsCallResponseValue0185DetectionsItem', {
     'model_id': str,
     'detector_id': str,
     'detector_version': int,
     'severity': Literal['medium', 'high', 'critical'],
     'confidence': Literal['medium', 'high'],
-    'evidence': ToolsCallResponseValue0170DetectionsItemEvidence,
+    'evidence': ToolsCallResponseValue0185DetectionsItemEvidence,
     'stage': Literal['attempt', 'reported_control', 'pattern'],
-    'explanation': ToolsCallResponseValue0170DetectionsItemExplanation,
+    'explanation': ToolsCallResponseValue0185DetectionsItemExplanation,
 })
 
-ToolsCallResponseValue0170Coverage = TypedDict('ToolsCallResponseValue0170Coverage', {
+ToolsCallResponseValue0185Coverage = TypedDict('ToolsCallResponseValue0185Coverage', {
     'inspection': Literal['complete', 'metadata_only', 'truncated', 'unsupported'],
     'window_evaluated': bool,
     'window_complete': bool,
     'behavior_models': Literal['not_evaluated'],
 })
 
-ToolsCallResponseValue0170 = TypedDict('ToolsCallResponseValue0170', {
+ToolsCallResponseValue0185 = TypedDict('ToolsCallResponseValue0185', {
     'ok': Literal[True],
     'status': Literal[200],
     'id': str,
@@ -10318,22 +10827,22 @@ ToolsCallResponseValue0170 = TypedDict('ToolsCallResponseValue0170', {
     'environment': Literal['sandbox', 'production'],
     'action': Literal['observe', 'challenge', 'block'],
     'mode': Literal['observe', 'enforce'],
-    'detections': List[ToolsCallResponseValue0170DetectionsItem],
+    'detections': List[ToolsCallResponseValue0185DetectionsItem],
     'catalog_version': str,
     'detector_version': str,
     'policy_revision': int,
     'received_at': str,
     'replayed': bool,
-    'coverage': ToolsCallResponseValue0170Coverage,
+    'coverage': ToolsCallResponseValue0185Coverage,
 })
 
-ToolsCallResponseValue0171ReceiptsItem0DetectionsItemEvidence = TypedDict('ToolsCallResponseValue0171ReceiptsItem0DetectionsItemEvidence', {
+ToolsCallResponseValue0186ReceiptsItem0DetectionsItemEvidence = TypedDict('ToolsCallResponseValue0186ReceiptsItem0DetectionsItemEvidence', {
     'field': NotRequired[str],
     'signal': NotRequired[str],
     'count': NotRequired[int],
 })
 
-ToolsCallResponseValue0171ReceiptsItem0DetectionsItemExplanation = TypedDict('ToolsCallResponseValue0171ReceiptsItem0DetectionsItemExplanation', {
+ToolsCallResponseValue0186ReceiptsItem0DetectionsItemExplanation = TypedDict('ToolsCallResponseValue0186ReceiptsItem0DetectionsItemExplanation', {
     'title': str,
     'summary': str,
     'evidence': str,
@@ -10344,25 +10853,25 @@ ToolsCallResponseValue0171ReceiptsItem0DetectionsItemExplanation = TypedDict('To
     'limitation': str,
 })
 
-ToolsCallResponseValue0171ReceiptsItem0DetectionsItem = TypedDict('ToolsCallResponseValue0171ReceiptsItem0DetectionsItem', {
+ToolsCallResponseValue0186ReceiptsItem0DetectionsItem = TypedDict('ToolsCallResponseValue0186ReceiptsItem0DetectionsItem', {
     'model_id': str,
     'detector_id': str,
     'detector_version': int,
     'severity': Literal['medium', 'high', 'critical'],
     'confidence': Literal['medium', 'high'],
-    'evidence': ToolsCallResponseValue0171ReceiptsItem0DetectionsItemEvidence,
+    'evidence': ToolsCallResponseValue0186ReceiptsItem0DetectionsItemEvidence,
     'stage': Literal['attempt', 'reported_control', 'pattern'],
-    'explanation': ToolsCallResponseValue0171ReceiptsItem0DetectionsItemExplanation,
+    'explanation': ToolsCallResponseValue0186ReceiptsItem0DetectionsItemExplanation,
 })
 
-ToolsCallResponseValue0171ReceiptsItem0Coverage = TypedDict('ToolsCallResponseValue0171ReceiptsItem0Coverage', {
+ToolsCallResponseValue0186ReceiptsItem0Coverage = TypedDict('ToolsCallResponseValue0186ReceiptsItem0Coverage', {
     'inspection': Literal['complete', 'metadata_only', 'truncated', 'unsupported'],
     'window_evaluated': bool,
     'window_complete': bool,
     'behavior_models': Literal['not_evaluated'],
 })
 
-ToolsCallResponseValue0171ReceiptsItem0 = TypedDict('ToolsCallResponseValue0171ReceiptsItem0', {
+ToolsCallResponseValue0186ReceiptsItem0 = TypedDict('ToolsCallResponseValue0186ReceiptsItem0', {
     'ok': Literal[True],
     'status': Literal[200],
     'id': str,
@@ -10371,25 +10880,25 @@ ToolsCallResponseValue0171ReceiptsItem0 = TypedDict('ToolsCallResponseValue0171R
     'environment': Literal['sandbox', 'production'],
     'action': Literal['observe', 'challenge', 'block'],
     'mode': Literal['observe', 'enforce'],
-    'detections': List[ToolsCallResponseValue0171ReceiptsItem0DetectionsItem],
+    'detections': List[ToolsCallResponseValue0186ReceiptsItem0DetectionsItem],
     'catalog_version': str,
     'detector_version': str,
     'policy_revision': int,
     'received_at': str,
     'replayed': bool,
-    'coverage': ToolsCallResponseValue0171ReceiptsItem0Coverage,
+    'coverage': ToolsCallResponseValue0186ReceiptsItem0Coverage,
 })
 
-ToolsCallResponseValue0171ReceiptsItem1 = TypedDict('ToolsCallResponseValue0171ReceiptsItem1', {
+ToolsCallResponseValue0186ReceiptsItem1 = TypedDict('ToolsCallResponseValue0186ReceiptsItem1', {
     'ok': Literal[False],
     'event_id': str,
     'status': int,
     'error': str,
 })
 
-ToolsCallResponseValue0171 = TypedDict('ToolsCallResponseValue0171', {
+ToolsCallResponseValue0186 = TypedDict('ToolsCallResponseValue0186', {
     'ok': bool,
-    'receipts': List[Union[ToolsCallResponseValue0171ReceiptsItem0, ToolsCallResponseValue0171ReceiptsItem1]],
+    'receipts': List[Union[ToolsCallResponseValue0186ReceiptsItem0, ToolsCallResponseValue0186ReceiptsItem1]],
 })
 
 ToolsCallResponseValue10Metadata = TypedDict('ToolsCallResponseValue10Metadata', {
@@ -11037,73 +11546,163 @@ ToolsCallResponseValue173 = TypedDict('ToolsCallResponseValue173', {
     'data': Dict[str, Any],
 })
 
-ToolsCallResponseValue174Usage = TypedDict('ToolsCallResponseValue174Usage', {
-    'prompt_tokens': NotRequired[int],
-    'completion_tokens': NotRequired[int],
-    'total_tokens': NotRequired[int],
-})
-
-ToolsCallResponseValue174ChoicesItemMessage = TypedDict('ToolsCallResponseValue174ChoicesItemMessage', {
-    'role': NotRequired[Literal['assistant']],
-    'content': NotRequired[Optional[str]],
-    'tool_calls': NotRequired[List[Dict[str, Any]]],
-})
-
-ToolsCallResponseValue174ChoicesItem = TypedDict('ToolsCallResponseValue174ChoicesItem', {
-    'index': Literal[0],
-    'message': ToolsCallResponseValue174ChoicesItemMessage,
-    'finish_reason': Literal['stop', 'length', 'tool_calls'],
-})
-
 ToolsCallResponseValue174 = TypedDict('ToolsCallResponseValue174', {
-    'id': str,
-    'object': Literal['chat.completion'],
-    'created': int,
-    'model': Literal['proxy-1'],
-    'usage': ToolsCallResponseValue174Usage,
-    'choices': List[ToolsCallResponseValue174ChoicesItem],
-})
-
-ToolsCallResponseValue175Usage = TypedDict('ToolsCallResponseValue175Usage', {
-    'prompt_tokens': NotRequired[int],
-    'completion_tokens': NotRequired[int],
-    'total_tokens': NotRequired[int],
-})
-
-ToolsCallResponseValue175ChoicesItemMessage = TypedDict('ToolsCallResponseValue175ChoicesItemMessage', {
-    'role': NotRequired[Literal['assistant']],
-    'content': NotRequired[Optional[str]],
-    'tool_calls': NotRequired[List[Dict[str, Any]]],
-})
-
-ToolsCallResponseValue175ChoicesItem = TypedDict('ToolsCallResponseValue175ChoicesItem', {
-    'index': Literal[0],
-    'message': ToolsCallResponseValue175ChoicesItemMessage,
-    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+    'ok': Literal[True],
+    'data': Dict[str, Any],
 })
 
 ToolsCallResponseValue175 = TypedDict('ToolsCallResponseValue175', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue176 = TypedDict('ToolsCallResponseValue176', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue177 = TypedDict('ToolsCallResponseValue177', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue178 = TypedDict('ToolsCallResponseValue178', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue179 = TypedDict('ToolsCallResponseValue179', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue180 = TypedDict('ToolsCallResponseValue180', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue181 = TypedDict('ToolsCallResponseValue181', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue182 = TypedDict('ToolsCallResponseValue182', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue183 = TypedDict('ToolsCallResponseValue183', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue184 = TypedDict('ToolsCallResponseValue184', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue185 = TypedDict('ToolsCallResponseValue185', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue186 = TypedDict('ToolsCallResponseValue186', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue187Context = TypedDict('ToolsCallResponseValue187Context', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
+})
+
+ToolsCallResponseValue187Usage = TypedDict('ToolsCallResponseValue187Usage', {
+    'prompt_tokens': NotRequired[int],
+    'completion_tokens': NotRequired[int],
+    'total_tokens': NotRequired[int],
+})
+
+ToolsCallResponseValue187ChoicesItemMessage = TypedDict('ToolsCallResponseValue187ChoicesItemMessage', {
+    'role': NotRequired[Literal['assistant']],
+    'content': NotRequired[Optional[str]],
+    'tool_calls': NotRequired[List[Dict[str, Any]]],
+})
+
+ToolsCallResponseValue187ChoicesItem = TypedDict('ToolsCallResponseValue187ChoicesItem', {
+    'index': Literal[0],
+    'message': ToolsCallResponseValue187ChoicesItemMessage,
+    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+})
+
+ToolsCallResponseValue187 = TypedDict('ToolsCallResponseValue187', {
+    'context': NotRequired[ToolsCallResponseValue187Context],
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
     'model': Literal['proxy-1'],
-    'usage': ToolsCallResponseValue175Usage,
-    'choices': List[ToolsCallResponseValue175ChoicesItem],
+    'usage': ToolsCallResponseValue187Usage,
+    'choices': List[ToolsCallResponseValue187ChoicesItem],
 })
 
-ToolsCallResponseValue176DataItem = TypedDict('ToolsCallResponseValue176DataItem', {
+ToolsCallResponseValue188 = TypedDict('ToolsCallResponseValue188', {
+    'message': int,
+    'offset': int,
+    'content': str,
+    'total_characters': int,
+    'next_offset': Optional[int],
+    'format': NotRequired[str],
+})
+
+ToolsCallResponseValue189Context = TypedDict('ToolsCallResponseValue189Context', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
+})
+
+ToolsCallResponseValue189Usage = TypedDict('ToolsCallResponseValue189Usage', {
+    'prompt_tokens': NotRequired[int],
+    'completion_tokens': NotRequired[int],
+    'total_tokens': NotRequired[int],
+})
+
+ToolsCallResponseValue189ChoicesItemMessage = TypedDict('ToolsCallResponseValue189ChoicesItemMessage', {
+    'role': NotRequired[Literal['assistant']],
+    'content': NotRequired[Optional[str]],
+    'tool_calls': NotRequired[List[Dict[str, Any]]],
+})
+
+ToolsCallResponseValue189ChoicesItem = TypedDict('ToolsCallResponseValue189ChoicesItem', {
+    'index': Literal[0],
+    'message': ToolsCallResponseValue189ChoicesItemMessage,
+    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+})
+
+ToolsCallResponseValue189 = TypedDict('ToolsCallResponseValue189', {
+    'context': NotRequired[ToolsCallResponseValue189Context],
+    'id': str,
+    'object': Literal['chat.completion'],
+    'created': int,
+    'model': Literal['proxy-1'],
+    'usage': ToolsCallResponseValue189Usage,
+    'choices': List[ToolsCallResponseValue189ChoicesItem],
+})
+
+ToolsCallResponseValue190DataItem = TypedDict('ToolsCallResponseValue190DataItem', {
     'id': Literal['proxy-1'],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
 })
 
-ToolsCallResponseValue176 = TypedDict('ToolsCallResponseValue176', {
+ToolsCallResponseValue190 = TypedDict('ToolsCallResponseValue190', {
     'object': NotRequired[Literal['list']],
-    'data': NotRequired[List[ToolsCallResponseValue176DataItem]],
+    'data': NotRequired[List[ToolsCallResponseValue190DataItem]],
 })
 
-ToolsCallResponseValue177Capabilities = TypedDict('ToolsCallResponseValue177Capabilities', {
+ToolsCallResponseValue191Capabilities = TypedDict('ToolsCallResponseValue191Capabilities', {
     'images': bool,
     'server_images': bool,
     'events': int,
@@ -11118,14 +11717,14 @@ ToolsCallResponseValue177Capabilities = TypedDict('ToolsCallResponseValue177Capa
     'workspace_policy': Literal['allow_all', 'standard'],
 })
 
-ToolsCallResponseValue177BillingTrial = TypedDict('ToolsCallResponseValue177BillingTrial', {
+ToolsCallResponseValue191BillingTrial = TypedDict('ToolsCallResponseValue191BillingTrial', {
     'minutes': int,
     'starts_on': Literal['first_message'],
     'allow_all_expires_with_trial': bool,
     'automatic_renewal': bool,
 })
 
-ToolsCallResponseValue177BillingActivation = TypedDict('ToolsCallResponseValue177BillingActivation', {
+ToolsCallResponseValue191BillingActivation = TypedDict('ToolsCallResponseValue191BillingActivation', {
     'scope': str,
     'path': str,
     'tool': str,
@@ -11135,7 +11734,7 @@ ToolsCallResponseValue177BillingActivation = TypedDict('ToolsCallResponseValue17
     'metered_api_key_cap': bool,
 })
 
-ToolsCallResponseValue177Billing = TypedDict('ToolsCallResponseValue177Billing', {
+ToolsCallResponseValue191Billing = TypedDict('ToolsCallResponseValue191Billing', {
     'mode': Literal['access_pass'],
     'credits_per_day': NotRequired[float],
     'credits_per_hour': float,
@@ -11143,17 +11742,17 @@ ToolsCallResponseValue177Billing = TypedDict('ToolsCallResponseValue177Billing',
     'max_hours': int,
     'usd_per_credit': float,
     'additional_message_credits': float,
-    'trial': ToolsCallResponseValue177BillingTrial,
-    'activation': ToolsCallResponseValue177BillingActivation,
+    'trial': ToolsCallResponseValue191BillingTrial,
+    'activation': ToolsCallResponseValue191BillingActivation,
 })
 
-ToolsCallResponseValue177Limits = TypedDict('ToolsCallResponseValue177Limits', {
+ToolsCallResponseValue191Limits = TypedDict('ToolsCallResponseValue191Limits', {
     'input_bytes': int,
     'output_tokens': int,
     'messages_per_minute': int,
 })
 
-ToolsCallResponseValue177 = TypedDict('ToolsCallResponseValue177', {
+ToolsCallResponseValue191 = TypedDict('ToolsCallResponseValue191', {
     'model': str,
     'environment': Literal['sandbox', 'production'],
     'protocol': Literal[2],
@@ -11173,22 +11772,35 @@ ToolsCallResponseValue177 = TypedDict('ToolsCallResponseValue177', {
     'trial_expires_at': NotRequired[Optional[str]],
     'trial_message_limit': NotRequired[int],
     'trial_token_limit': NotRequired[int],
-    'capabilities': ToolsCallResponseValue177Capabilities,
-    'billing': ToolsCallResponseValue177Billing,
-    'limits': ToolsCallResponseValue177Limits,
+    'capabilities': ToolsCallResponseValue191Capabilities,
+    'billing': ToolsCallResponseValue191Billing,
+    'limits': ToolsCallResponseValue191Limits,
     'manage_url': str,
 })
 
-ToolsCallResponseValue178 = TypedDict('ToolsCallResponseValue178', {
+ToolsCallResponseValue192 = TypedDict('ToolsCallResponseValue192', {
     'id': str,
     'replay': bool,
 })
 
-ToolsCallResponseValue179 = TypedDict('ToolsCallResponseValue179', {
+ToolsCallResponseValue193 = TypedDict('ToolsCallResponseValue193', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue180Outcome = TypedDict('ToolsCallResponseValue180Outcome', {
+ToolsCallResponseValue194ErrorReport = TypedDict('ToolsCallResponseValue194ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue194Outcome = TypedDict('ToolsCallResponseValue194Outcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
     'reason': NotRequired[Optional[str]],
@@ -11196,21 +11808,22 @@ ToolsCallResponseValue180Outcome = TypedDict('ToolsCallResponseValue180Outcome',
     'evidence': List[str],
 })
 
-ToolsCallResponseValue180InputRequest = TypedDict('ToolsCallResponseValue180InputRequest', {
+ToolsCallResponseValue194InputRequest = TypedDict('ToolsCallResponseValue194InputRequest', {
     'id': NotRequired[str],
     'question': NotRequired[str],
     'options': NotRequired[List[str]],
 })
 
-ToolsCallResponseValue180 = TypedDict('ToolsCallResponseValue180', {
+ToolsCallResponseValue194 = TypedDict('ToolsCallResponseValue194', {
+    'error_report': NotRequired[ToolsCallResponseValue194ErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
-    'outcome': NotRequired[ToolsCallResponseValue180Outcome],
+    'outcome': NotRequired[ToolsCallResponseValue194Outcome],
     'runtime': NotRequired[str],
     'output': str,
     'error': NotRequired[Optional[str]],
-    'input_request': NotRequired[ToolsCallResponseValue180InputRequest],
+    'input_request': NotRequired[ToolsCallResponseValue194InputRequest],
     'waiting_for_resources': NotRequired[bool],
     'plan': NotRequired[Any],
     'resources': NotRequired[List[Dict[str, Any]]],
@@ -11219,7 +11832,20 @@ ToolsCallResponseValue180 = TypedDict('ToolsCallResponseValue180', {
     'usage': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallResponseValue181Outcome = TypedDict('ToolsCallResponseValue181Outcome', {
+ToolsCallResponseValue195ErrorReport = TypedDict('ToolsCallResponseValue195ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue195Outcome = TypedDict('ToolsCallResponseValue195Outcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
     'reason': NotRequired[Optional[str]],
@@ -11227,21 +11853,22 @@ ToolsCallResponseValue181Outcome = TypedDict('ToolsCallResponseValue181Outcome',
     'evidence': List[str],
 })
 
-ToolsCallResponseValue181InputRequest = TypedDict('ToolsCallResponseValue181InputRequest', {
+ToolsCallResponseValue195InputRequest = TypedDict('ToolsCallResponseValue195InputRequest', {
     'id': NotRequired[str],
     'question': NotRequired[str],
     'options': NotRequired[List[str]],
 })
 
-ToolsCallResponseValue181 = TypedDict('ToolsCallResponseValue181', {
+ToolsCallResponseValue195 = TypedDict('ToolsCallResponseValue195', {
+    'error_report': NotRequired[ToolsCallResponseValue195ErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
-    'outcome': NotRequired[ToolsCallResponseValue181Outcome],
+    'outcome': NotRequired[ToolsCallResponseValue195Outcome],
     'runtime': NotRequired[str],
     'output': str,
     'error': NotRequired[Optional[str]],
-    'input_request': NotRequired[ToolsCallResponseValue181InputRequest],
+    'input_request': NotRequired[ToolsCallResponseValue195InputRequest],
     'waiting_for_resources': NotRequired[bool],
     'plan': NotRequired[Any],
     'resources': NotRequired[List[Dict[str, Any]]],
@@ -11250,15 +11877,60 @@ ToolsCallResponseValue181 = TypedDict('ToolsCallResponseValue181', {
     'usage': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallResponseValue182 = TypedDict('ToolsCallResponseValue182', {
+ToolsCallResponseValue196ErrorReport = TypedDict('ToolsCallResponseValue196ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue196Outcome = TypedDict('ToolsCallResponseValue196Outcome', {
+    'version': Literal[1],
+    'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
+    'reason': NotRequired[Optional[str]],
+    'remaining': List[str],
+    'evidence': List[str],
+})
+
+ToolsCallResponseValue196InputRequest = TypedDict('ToolsCallResponseValue196InputRequest', {
+    'id': NotRequired[str],
+    'question': NotRequired[str],
+    'options': NotRequired[List[str]],
+})
+
+ToolsCallResponseValue196 = TypedDict('ToolsCallResponseValue196', {
+    'error_report': NotRequired[ToolsCallResponseValue196ErrorReport],
+    'id': str,
+    'state': str,
+    'settled': bool,
+    'outcome': NotRequired[ToolsCallResponseValue196Outcome],
+    'runtime': NotRequired[str],
+    'output': str,
+    'error': NotRequired[Optional[str]],
+    'input_request': NotRequired[ToolsCallResponseValue196InputRequest],
+    'waiting_for_resources': NotRequired[bool],
+    'plan': NotRequired[Any],
+    'resources': NotRequired[List[Dict[str, Any]]],
+    'execution': NotRequired[Any],
+    'next_actions': NotRequired[List[Any]],
+    'usage': NotRequired[Dict[str, Any]],
+})
+
+ToolsCallResponseValue197 = TypedDict('ToolsCallResponseValue197', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue183 = TypedDict('ToolsCallResponseValue183', {
+ToolsCallResponseValue198 = TypedDict('ToolsCallResponseValue198', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue184RecordsItem = TypedDict('ToolsCallResponseValue184RecordsItem', {
+ToolsCallResponseValue199RecordsItem = TypedDict('ToolsCallResponseValue199RecordsItem', {
     'id': str,
     'kind': str,
     'name': str,
@@ -11271,8 +11943,8 @@ ToolsCallResponseValue184RecordsItem = TypedDict('ToolsCallResponseValue184Recor
     'unavailable': NotRequired[bool],
 })
 
-ToolsCallResponseValue184 = TypedDict('ToolsCallResponseValue184', {
-    'records': List[ToolsCallResponseValue184RecordsItem],
+ToolsCallResponseValue199 = TypedDict('ToolsCallResponseValue199', {
+    'records': List[ToolsCallResponseValue199RecordsItem],
     'page': int,
     'total': int,
     'has_more': bool,
@@ -11280,7 +11952,7 @@ ToolsCallResponseValue184 = TypedDict('ToolsCallResponseValue184', {
     'state': str,
 })
 
-ToolsCallResponseValue185 = TypedDict('ToolsCallResponseValue185', {
+ToolsCallResponseValue1100 = TypedDict('ToolsCallResponseValue1100', {
     'id': str,
     'edited_at': NotRequired[str],
     'name': str,
@@ -11290,12 +11962,12 @@ ToolsCallResponseValue185 = TypedDict('ToolsCallResponseValue185', {
     'data': str,
 })
 
-ToolsCallResponseValue186 = TypedDict('ToolsCallResponseValue186', {
+ToolsCallResponseValue1101 = TypedDict('ToolsCallResponseValue1101', {
     'ok': Literal[True],
     'archived': bool,
 })
 
-ToolsCallResponseValue187ItemsItem = TypedDict('ToolsCallResponseValue187ItemsItem', {
+ToolsCallResponseValue1102ItemsItem = TypedDict('ToolsCallResponseValue1102ItemsItem', {
     'kind': str,
     'id': str,
     'title': str,
@@ -11303,14 +11975,14 @@ ToolsCallResponseValue187ItemsItem = TypedDict('ToolsCallResponseValue187ItemsIt
     'source': NotRequired[str],
 })
 
-ToolsCallResponseValue187 = TypedDict('ToolsCallResponseValue187', {
-    'items': List[ToolsCallResponseValue187ItemsItem],
+ToolsCallResponseValue1102 = TypedDict('ToolsCallResponseValue1102', {
+    'items': List[ToolsCallResponseValue1102ItemsItem],
     'has_more': bool,
     'page': int,
     'environment': str,
 })
 
-ToolsCallResponseValue188 = TypedDict('ToolsCallResponseValue188', {
+ToolsCallResponseValue1103 = TypedDict('ToolsCallResponseValue1103', {
     'kind': str,
     'id': str,
     'title': str,
@@ -11321,14 +11993,14 @@ ToolsCallResponseValue188 = TypedDict('ToolsCallResponseValue188', {
     'retrieved_at': str,
 })
 
-ToolsCallResponseValue1890SourcesItem = TypedDict('ToolsCallResponseValue1890SourcesItem', {
+ToolsCallResponseValue11040SourcesItem = TypedDict('ToolsCallResponseValue11040SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue1890 = TypedDict('ToolsCallResponseValue1890', {
+ToolsCallResponseValue11040 = TypedDict('ToolsCallResponseValue11040', {
     'content': str,
-    'sources': List[ToolsCallResponseValue1890SourcesItem],
+    'sources': List[ToolsCallResponseValue11040SourcesItem],
     'next_offset': NotRequired[Optional[int]],
     'truncated': NotRequired[bool],
     'source': NotRequired[str],
@@ -11336,25 +12008,25 @@ ToolsCallResponseValue1890 = TypedDict('ToolsCallResponseValue1890', {
     'id': NotRequired[str],
 })
 
-ToolsCallResponseValue1891ItemsItem = TypedDict('ToolsCallResponseValue1891ItemsItem', {
+ToolsCallResponseValue11041ItemsItem = TypedDict('ToolsCallResponseValue11041ItemsItem', {
     'kind': str,
     'id': str,
     'title': str,
 })
 
-ToolsCallResponseValue1891SourcesItem = TypedDict('ToolsCallResponseValue1891SourcesItem', {
+ToolsCallResponseValue11041SourcesItem = TypedDict('ToolsCallResponseValue11041SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue1891 = TypedDict('ToolsCallResponseValue1891', {
-    'items': List[ToolsCallResponseValue1891ItemsItem],
+ToolsCallResponseValue11041 = TypedDict('ToolsCallResponseValue11041', {
+    'items': List[ToolsCallResponseValue11041ItemsItem],
     'page': int,
     'has_more': bool,
-    'sources': List[ToolsCallResponseValue1891SourcesItem],
+    'sources': List[ToolsCallResponseValue11041SourcesItem],
 })
 
-ToolsCallResponseValue1892RecordsItem = TypedDict('ToolsCallResponseValue1892RecordsItem', {
+ToolsCallResponseValue11042RecordsItem = TypedDict('ToolsCallResponseValue11042RecordsItem', {
     'provider': str,
     'source': str,
     'endpoint': str,
@@ -11362,42 +12034,42 @@ ToolsCallResponseValue1892RecordsItem = TypedDict('ToolsCallResponseValue1892Rec
     'data': Optional[Any],
 })
 
-ToolsCallResponseValue1892SourcesItem = TypedDict('ToolsCallResponseValue1892SourcesItem', {
+ToolsCallResponseValue11042SourcesItem = TypedDict('ToolsCallResponseValue11042SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue1892 = TypedDict('ToolsCallResponseValue1892', {
+ToolsCallResponseValue11042 = TypedDict('ToolsCallResponseValue11042', {
     'id': str,
-    'records': List[ToolsCallResponseValue1892RecordsItem],
-    'sources': List[ToolsCallResponseValue1892SourcesItem],
+    'records': List[ToolsCallResponseValue11042RecordsItem],
+    'sources': List[ToolsCallResponseValue11042SourcesItem],
 })
 
-ToolsCallResponseValue1893ItemsItem = TypedDict('ToolsCallResponseValue1893ItemsItem', {
+ToolsCallResponseValue11043ItemsItem = TypedDict('ToolsCallResponseValue11043ItemsItem', {
     'package': Dict[str, Any],
     'status': str,
     'advisories': NotRequired[List[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1893SourcesItem = TypedDict('ToolsCallResponseValue1893SourcesItem', {
+ToolsCallResponseValue11043SourcesItem = TypedDict('ToolsCallResponseValue11043SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue1893 = TypedDict('ToolsCallResponseValue1893', {
+ToolsCallResponseValue11043 = TypedDict('ToolsCallResponseValue11043', {
     'provider': str,
-    'items': List[ToolsCallResponseValue1893ItemsItem],
-    'sources': List[ToolsCallResponseValue1893SourcesItem],
+    'items': List[ToolsCallResponseValue11043ItemsItem],
+    'sources': List[ToolsCallResponseValue11043SourcesItem],
 })
 
-ToolsCallResponseValue190SourcesItem = TypedDict('ToolsCallResponseValue190SourcesItem', {
+ToolsCallResponseValue1105SourcesItem = TypedDict('ToolsCallResponseValue1105SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue190 = TypedDict('ToolsCallResponseValue190', {
+ToolsCallResponseValue1105 = TypedDict('ToolsCallResponseValue1105', {
     'content': str,
-    'sources': List[ToolsCallResponseValue190SourcesItem],
+    'sources': List[ToolsCallResponseValue1105SourcesItem],
     'next_offset': NotRequired[Optional[int]],
     'truncated': NotRequired[bool],
     'source': NotRequired[str],
@@ -11405,7 +12077,7 @@ ToolsCallResponseValue190 = TypedDict('ToolsCallResponseValue190', {
     'id': NotRequired[str],
 })
 
-ToolsCallResponseValue191OffersItemResources = TypedDict('ToolsCallResponseValue191OffersItemResources', {
+ToolsCallResponseValue1106OffersItemResources = TypedDict('ToolsCallResponseValue1106OffersItemResources', {
     'credits_per_minute': int,
     'available_slots': int,
     'total_slots': int,
@@ -11415,17 +12087,17 @@ ToolsCallResponseValue191OffersItemResources = TypedDict('ToolsCallResponseValue
     'daily_limit_reached': NotRequired[bool],
 })
 
-ToolsCallResponseValue191OffersItem = TypedDict('ToolsCallResponseValue191OffersItem', {
+ToolsCallResponseValue1106OffersItem = TypedDict('ToolsCallResponseValue1106OffersItem', {
     'id': Literal['website', 'reviews'],
     'status': Literal['available', 'busy', 'daily_limit', 'unavailable'],
     'workloads': List[str],
     'website_profiles': List[str],
-    'resources': NotRequired[ToolsCallResponseValue191OffersItemResources],
+    'resources': NotRequired[ToolsCallResponseValue1106OffersItemResources],
 })
 
-ToolsCallResponseValue191 = TypedDict('ToolsCallResponseValue191', {
+ToolsCallResponseValue1106 = TypedDict('ToolsCallResponseValue1106', {
     'available': bool,
-    'offers': List[ToolsCallResponseValue191OffersItem],
+    'offers': List[ToolsCallResponseValue1106OffersItem],
     'workloads': List[str],
     'website_profiles': List[str],
     'review_workers': bool,
@@ -11436,7 +12108,7 @@ ToolsCallResponseValue191 = TypedDict('ToolsCallResponseValue191', {
     'bounded_execution': Literal[True],
 })
 
-ToolsCallResponseValue192MarketsItem = TypedDict('ToolsCallResponseValue192MarketsItem', {
+ToolsCallResponseValue1107MarketsItem = TypedDict('ToolsCallResponseValue1107MarketsItem', {
     'id': str,
     'name': str,
     'tier': str,
@@ -11445,15 +12117,15 @@ ToolsCallResponseValue192MarketsItem = TypedDict('ToolsCallResponseValue192Marke
     'available_hosts': Optional[float],
 })
 
-ToolsCallResponseValue192 = TypedDict('ToolsCallResponseValue192', {
+ToolsCallResponseValue1107 = TypedDict('ToolsCallResponseValue1107', {
     'source': Literal['nosana'],
     'status': Literal['live', 'partial', 'unavailable'],
     'fetched_at': str,
     'rental_available': Literal[False],
-    'markets': List[ToolsCallResponseValue192MarketsItem],
+    'markets': List[ToolsCallResponseValue1107MarketsItem],
 })
 
-ToolsCallResponseValue193TargetsItem = TypedDict('ToolsCallResponseValue193TargetsItem', {
+ToolsCallResponseValue1108TargetsItem = TypedDict('ToolsCallResponseValue1108TargetsItem', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -11468,11 +12140,11 @@ ToolsCallResponseValue193TargetsItem = TypedDict('ToolsCallResponseValue193Targe
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue193 = TypedDict('ToolsCallResponseValue193', {
-    'targets': List[ToolsCallResponseValue193TargetsItem],
+ToolsCallResponseValue1108 = TypedDict('ToolsCallResponseValue1108', {
+    'targets': List[ToolsCallResponseValue1108TargetsItem],
 })
 
-ToolsCallResponseValue194Target = TypedDict('ToolsCallResponseValue194Target', {
+ToolsCallResponseValue1109Target = TypedDict('ToolsCallResponseValue1109Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -11487,12 +12159,12 @@ ToolsCallResponseValue194Target = TypedDict('ToolsCallResponseValue194Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue194 = TypedDict('ToolsCallResponseValue194', {
-    'target': ToolsCallResponseValue194Target,
+ToolsCallResponseValue1109 = TypedDict('ToolsCallResponseValue1109', {
+    'target': ToolsCallResponseValue1109Target,
     'reused': bool,
 })
 
-ToolsCallResponseValue195Target = TypedDict('ToolsCallResponseValue195Target', {
+ToolsCallResponseValue1110Target = TypedDict('ToolsCallResponseValue1110Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -11507,15 +12179,15 @@ ToolsCallResponseValue195Target = TypedDict('ToolsCallResponseValue195Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue195 = TypedDict('ToolsCallResponseValue195', {
-    'target': ToolsCallResponseValue195Target,
+ToolsCallResponseValue1110 = TypedDict('ToolsCallResponseValue1110', {
+    'target': ToolsCallResponseValue1110Target,
 })
 
-ToolsCallResponseValue196 = TypedDict('ToolsCallResponseValue196', {
+ToolsCallResponseValue1111 = TypedDict('ToolsCallResponseValue1111', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue197Target = TypedDict('ToolsCallResponseValue197Target', {
+ToolsCallResponseValue1112Target = TypedDict('ToolsCallResponseValue1112Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -11530,11 +12202,11 @@ ToolsCallResponseValue197Target = TypedDict('ToolsCallResponseValue197Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue197 = TypedDict('ToolsCallResponseValue197', {
-    'target': ToolsCallResponseValue197Target,
+ToolsCallResponseValue1112 = TypedDict('ToolsCallResponseValue1112', {
+    'target': ToolsCallResponseValue1112Target,
 })
 
-ToolsCallResponseValue198Target = TypedDict('ToolsCallResponseValue198Target', {
+ToolsCallResponseValue1113Target = TypedDict('ToolsCallResponseValue1113Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -11549,11 +12221,11 @@ ToolsCallResponseValue198Target = TypedDict('ToolsCallResponseValue198Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue198 = TypedDict('ToolsCallResponseValue198', {
-    'target': ToolsCallResponseValue198Target,
+ToolsCallResponseValue1113 = TypedDict('ToolsCallResponseValue1113', {
+    'target': ToolsCallResponseValue1113Target,
 })
 
-ToolsCallResponseValue199TargetsItem = TypedDict('ToolsCallResponseValue199TargetsItem', {
+ToolsCallResponseValue1114TargetsItem = TypedDict('ToolsCallResponseValue1114TargetsItem', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -11568,23 +12240,23 @@ ToolsCallResponseValue199TargetsItem = TypedDict('ToolsCallResponseValue199Targe
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue199 = TypedDict('ToolsCallResponseValue199', {
-    'targets': List[ToolsCallResponseValue199TargetsItem],
+ToolsCallResponseValue1114 = TypedDict('ToolsCallResponseValue1114', {
+    'targets': List[ToolsCallResponseValue1114TargetsItem],
     'total': int,
 })
 
-ToolsCallResponseValue1100DomainsItem = TypedDict('ToolsCallResponseValue1100DomainsItem', {
+ToolsCallResponseValue1115DomainsItem = TypedDict('ToolsCallResponseValue1115DomainsItem', {
     'domain': str,
     'hosts': int,
     'connections': int,
 })
 
-ToolsCallResponseValue1100 = TypedDict('ToolsCallResponseValue1100', {
-    'domains': List[ToolsCallResponseValue1100DomainsItem],
+ToolsCallResponseValue1115 = TypedDict('ToolsCallResponseValue1115', {
+    'domains': List[ToolsCallResponseValue1115DomainsItem],
     'total': int,
 })
 
-ToolsCallResponseValue1101RowsItem = TypedDict('ToolsCallResponseValue1101RowsItem', {
+ToolsCallResponseValue1116RowsItem = TypedDict('ToolsCallResponseValue1116RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -11601,29 +12273,29 @@ ToolsCallResponseValue1101RowsItem = TypedDict('ToolsCallResponseValue1101RowsIt
     'summary': Dict[str, Any],
 })
 
-ToolsCallResponseValue1101Target = TypedDict('ToolsCallResponseValue1101Target', {
+ToolsCallResponseValue1116Target = TypedDict('ToolsCallResponseValue1116Target', {
     'id': str,
     'kind': str,
     'name': str,
     'location': str,
 })
 
-ToolsCallResponseValue1101Findings = TypedDict('ToolsCallResponseValue1101Findings', {
+ToolsCallResponseValue1116Findings = TypedDict('ToolsCallResponseValue1116Findings', {
     'open': int,
     'resolved': int,
     'accepted': int,
     'false_positive': int,
 })
 
-ToolsCallResponseValue1101 = TypedDict('ToolsCallResponseValue1101', {
-    'rows': List[ToolsCallResponseValue1101RowsItem],
+ToolsCallResponseValue1116 = TypedDict('ToolsCallResponseValue1116', {
+    'rows': List[ToolsCallResponseValue1116RowsItem],
     'total': int,
     'next': Optional[int],
-    'target': Optional[ToolsCallResponseValue1101Target],
-    'findings': Optional[ToolsCallResponseValue1101Findings],
+    'target': Optional[ToolsCallResponseValue1116Target],
+    'findings': Optional[ToolsCallResponseValue1116Findings],
 })
 
-ToolsCallResponseValue1102RowsItem = TypedDict('ToolsCallResponseValue1102RowsItem', {
+ToolsCallResponseValue1117RowsItem = TypedDict('ToolsCallResponseValue1117RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -11636,18 +12308,18 @@ ToolsCallResponseValue1102RowsItem = TypedDict('ToolsCallResponseValue1102RowsIt
     'budget': NotRequired[Optional[float]],
 })
 
-ToolsCallResponseValue1102Next = TypedDict('ToolsCallResponseValue1102Next', {
+ToolsCallResponseValue1117Next = TypedDict('ToolsCallResponseValue1117Next', {
     'website': int,
     'protocol': int,
 })
 
-ToolsCallResponseValue1102 = TypedDict('ToolsCallResponseValue1102', {
-    'rows': List[ToolsCallResponseValue1102RowsItem],
+ToolsCallResponseValue1117 = TypedDict('ToolsCallResponseValue1117', {
+    'rows': List[ToolsCallResponseValue1117RowsItem],
     'total': int,
-    'next': Optional[ToolsCallResponseValue1102Next],
+    'next': Optional[ToolsCallResponseValue1117Next],
 })
 
-ToolsCallResponseValue1103RowsItem = TypedDict('ToolsCallResponseValue1103RowsItem', {
+ToolsCallResponseValue1118RowsItem = TypedDict('ToolsCallResponseValue1118RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -11660,18 +12332,18 @@ ToolsCallResponseValue1103RowsItem = TypedDict('ToolsCallResponseValue1103RowsIt
     'budget': NotRequired[Optional[float]],
 })
 
-ToolsCallResponseValue1103Next = TypedDict('ToolsCallResponseValue1103Next', {
+ToolsCallResponseValue1118Next = TypedDict('ToolsCallResponseValue1118Next', {
     'website': int,
     'protocol': int,
 })
 
-ToolsCallResponseValue1103 = TypedDict('ToolsCallResponseValue1103', {
-    'rows': List[ToolsCallResponseValue1103RowsItem],
+ToolsCallResponseValue1118 = TypedDict('ToolsCallResponseValue1118', {
+    'rows': List[ToolsCallResponseValue1118RowsItem],
     'total': int,
-    'next': Optional[ToolsCallResponseValue1103Next],
+    'next': Optional[ToolsCallResponseValue1118Next],
 })
 
-ToolsCallResponseValue1104Rental = TypedDict('ToolsCallResponseValue1104Rental', {
+ToolsCallResponseValue1119Rental = TypedDict('ToolsCallResponseValue1119Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -11690,12 +12362,12 @@ ToolsCallResponseValue1104Rental = TypedDict('ToolsCallResponseValue1104Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1104 = TypedDict('ToolsCallResponseValue1104', {
-    'rental': ToolsCallResponseValue1104Rental,
+ToolsCallResponseValue1119 = TypedDict('ToolsCallResponseValue1119', {
+    'rental': ToolsCallResponseValue1119Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1105Rental = TypedDict('ToolsCallResponseValue1105Rental', {
+ToolsCallResponseValue1120Rental = TypedDict('ToolsCallResponseValue1120Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -11714,12 +12386,12 @@ ToolsCallResponseValue1105Rental = TypedDict('ToolsCallResponseValue1105Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1105 = TypedDict('ToolsCallResponseValue1105', {
-    'rental': ToolsCallResponseValue1105Rental,
+ToolsCallResponseValue1120 = TypedDict('ToolsCallResponseValue1120', {
+    'rental': ToolsCallResponseValue1120Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1106Rental = TypedDict('ToolsCallResponseValue1106Rental', {
+ToolsCallResponseValue1121Rental = TypedDict('ToolsCallResponseValue1121Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -11738,12 +12410,12 @@ ToolsCallResponseValue1106Rental = TypedDict('ToolsCallResponseValue1106Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1106 = TypedDict('ToolsCallResponseValue1106', {
-    'rental': ToolsCallResponseValue1106Rental,
+ToolsCallResponseValue1121 = TypedDict('ToolsCallResponseValue1121', {
+    'rental': ToolsCallResponseValue1121Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1107Rental = TypedDict('ToolsCallResponseValue1107Rental', {
+ToolsCallResponseValue1122Rental = TypedDict('ToolsCallResponseValue1122Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -11762,12 +12434,12 @@ ToolsCallResponseValue1107Rental = TypedDict('ToolsCallResponseValue1107Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1107 = TypedDict('ToolsCallResponseValue1107', {
-    'rental': ToolsCallResponseValue1107Rental,
+ToolsCallResponseValue1122 = TypedDict('ToolsCallResponseValue1122', {
+    'rental': ToolsCallResponseValue1122Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1108Rental = TypedDict('ToolsCallResponseValue1108Rental', {
+ToolsCallResponseValue1123Rental = TypedDict('ToolsCallResponseValue1123Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -11786,12 +12458,12 @@ ToolsCallResponseValue1108Rental = TypedDict('ToolsCallResponseValue1108Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1108 = TypedDict('ToolsCallResponseValue1108', {
-    'rental': ToolsCallResponseValue1108Rental,
+ToolsCallResponseValue1123 = TypedDict('ToolsCallResponseValue1123', {
+    'rental': ToolsCallResponseValue1123Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1109RentalsItem = TypedDict('ToolsCallResponseValue1109RentalsItem', {
+ToolsCallResponseValue1124RentalsItem = TypedDict('ToolsCallResponseValue1124RentalsItem', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -11810,19 +12482,19 @@ ToolsCallResponseValue1109RentalsItem = TypedDict('ToolsCallResponseValue1109Ren
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1109Pagination = TypedDict('ToolsCallResponseValue1109Pagination', {
+ToolsCallResponseValue1124Pagination = TypedDict('ToolsCallResponseValue1124Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue1109 = TypedDict('ToolsCallResponseValue1109', {
-    'rentals': List[ToolsCallResponseValue1109RentalsItem],
-    'pagination': ToolsCallResponseValue1109Pagination,
+ToolsCallResponseValue1124 = TypedDict('ToolsCallResponseValue1124', {
+    'rentals': List[ToolsCallResponseValue1124RentalsItem],
+    'pagination': ToolsCallResponseValue1124Pagination,
 })
 
-ToolsCallResponseValue1110RentalsItem = TypedDict('ToolsCallResponseValue1110RentalsItem', {
+ToolsCallResponseValue1125RentalsItem = TypedDict('ToolsCallResponseValue1125RentalsItem', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -11841,54 +12513,54 @@ ToolsCallResponseValue1110RentalsItem = TypedDict('ToolsCallResponseValue1110Ren
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue1110 = TypedDict('ToolsCallResponseValue1110', {
-    'rentals': List[ToolsCallResponseValue1110RentalsItem],
+ToolsCallResponseValue1125 = TypedDict('ToolsCallResponseValue1125', {
+    'rentals': List[ToolsCallResponseValue1125RentalsItem],
     'refresh_pending': List[str],
 })
 
-ToolsCallResponseValue1111 = TypedDict('ToolsCallResponseValue1111', {
+ToolsCallResponseValue1126 = TypedDict('ToolsCallResponseValue1126', {
     'state': str,
     'report': Any,
 })
 
-ToolsCallResponseValue1112PlanTasksItem = TypedDict('ToolsCallResponseValue1112PlanTasksItem', {
+ToolsCallResponseValue1127PlanTasksItem = TypedDict('ToolsCallResponseValue1127PlanTasksItem', {
     'id': str,
     'title': str,
     'severity': str,
 })
 
-ToolsCallResponseValue1112PlanCoverageItem = TypedDict('ToolsCallResponseValue1112PlanCoverageItem', {
+ToolsCallResponseValue1127PlanCoverageItem = TypedDict('ToolsCallResponseValue1127PlanCoverageItem', {
     'stage': str,
     'status': str,
 })
 
-ToolsCallResponseValue1112PlanSourceReportsItem = TypedDict('ToolsCallResponseValue1112PlanSourceReportsItem', {
+ToolsCallResponseValue1127PlanSourceReportsItem = TypedDict('ToolsCallResponseValue1127PlanSourceReportsItem', {
     'id': str,
     'revision': str,
     'importedAt': str,
     'tools': List[str],
 })
 
-ToolsCallResponseValue1112Plan = TypedDict('ToolsCallResponseValue1112Plan', {
+ToolsCallResponseValue1127Plan = TypedDict('ToolsCallResponseValue1127Plan', {
     'version': int,
     'scanId': str,
     'scanDate': Optional[str],
     'filename': str,
     'target': str,
     'status': str,
-    'tasks': List[ToolsCallResponseValue1112PlanTasksItem],
-    'coverage': List[ToolsCallResponseValue1112PlanCoverageItem],
+    'tasks': List[ToolsCallResponseValue1127PlanTasksItem],
+    'coverage': List[ToolsCallResponseValue1127PlanCoverageItem],
     'gaps': List[Any],
     'limitations': List[str],
     'cases': List[Dict[str, Any]],
-    'sourceReports': List[ToolsCallResponseValue1112PlanSourceReportsItem],
+    'sourceReports': List[ToolsCallResponseValue1127PlanSourceReportsItem],
 })
 
-ToolsCallResponseValue1112 = TypedDict('ToolsCallResponseValue1112', {
-    'plan': ToolsCallResponseValue1112Plan,
+ToolsCallResponseValue1127 = TypedDict('ToolsCallResponseValue1127', {
+    'plan': ToolsCallResponseValue1127Plan,
 })
 
-ToolsCallResponseValue1113FindingsItem = TypedDict('ToolsCallResponseValue1113FindingsItem', {
+ToolsCallResponseValue1128FindingsItem = TypedDict('ToolsCallResponseValue1128FindingsItem', {
     'id': str,
     'target_id': str,
     'title': str,
@@ -11900,20 +12572,20 @@ ToolsCallResponseValue1113FindingsItem = TypedDict('ToolsCallResponseValue1113Fi
     'evidence': NotRequired[Any],
 })
 
-ToolsCallResponseValue1113 = TypedDict('ToolsCallResponseValue1113', {
-    'findings': List[ToolsCallResponseValue1113FindingsItem],
+ToolsCallResponseValue1128 = TypedDict('ToolsCallResponseValue1128', {
+    'findings': List[ToolsCallResponseValue1128FindingsItem],
 })
 
-ToolsCallResponseValue1114Finding = TypedDict('ToolsCallResponseValue1114Finding', {
+ToolsCallResponseValue1129Finding = TypedDict('ToolsCallResponseValue1129Finding', {
     'id': str,
     'status': Literal['open', 'accepted', 'false_positive', 'resolved'],
 })
 
-ToolsCallResponseValue1114 = TypedDict('ToolsCallResponseValue1114', {
-    'finding': ToolsCallResponseValue1114Finding,
+ToolsCallResponseValue1129 = TypedDict('ToolsCallResponseValue1129', {
+    'finding': ToolsCallResponseValue1129Finding,
 })
 
-ToolsCallResponseValue1115IdentitiesItem = TypedDict('ToolsCallResponseValue1115IdentitiesItem', {
+ToolsCallResponseValue1130IdentitiesItem = TypedDict('ToolsCallResponseValue1130IdentitiesItem', {
     'id': str,
     'target_id': str,
     'name': str,
@@ -11922,11 +12594,11 @@ ToolsCallResponseValue1115IdentitiesItem = TypedDict('ToolsCallResponseValue1115
     'created_at': str,
 })
 
-ToolsCallResponseValue1115 = TypedDict('ToolsCallResponseValue1115', {
-    'identities': List[ToolsCallResponseValue1115IdentitiesItem],
+ToolsCallResponseValue1130 = TypedDict('ToolsCallResponseValue1130', {
+    'identities': List[ToolsCallResponseValue1130IdentitiesItem],
 })
 
-ToolsCallResponseValue1116Identity = TypedDict('ToolsCallResponseValue1116Identity', {
+ToolsCallResponseValue1131Identity = TypedDict('ToolsCallResponseValue1131Identity', {
     'id': str,
     'target_id': str,
     'name': str,
@@ -11935,15 +12607,15 @@ ToolsCallResponseValue1116Identity = TypedDict('ToolsCallResponseValue1116Identi
     'created_at': str,
 })
 
-ToolsCallResponseValue1116 = TypedDict('ToolsCallResponseValue1116', {
-    'identity': ToolsCallResponseValue1116Identity,
+ToolsCallResponseValue1131 = TypedDict('ToolsCallResponseValue1131', {
+    'identity': ToolsCallResponseValue1131Identity,
 })
 
-ToolsCallResponseValue1117 = TypedDict('ToolsCallResponseValue1117', {
+ToolsCallResponseValue1132 = TypedDict('ToolsCallResponseValue1132', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue1118AssessmentsItem = TypedDict('ToolsCallResponseValue1118AssessmentsItem', {
+ToolsCallResponseValue1133AssessmentsItem = TypedDict('ToolsCallResponseValue1133AssessmentsItem', {
     'id': str,
     'product': str,
     'status': str,
@@ -11953,12 +12625,12 @@ ToolsCallResponseValue1118AssessmentsItem = TypedDict('ToolsCallResponseValue111
     'max_credits': float,
 })
 
-ToolsCallResponseValue1118 = TypedDict('ToolsCallResponseValue1118', {
-    'assessments': List[ToolsCallResponseValue1118AssessmentsItem],
+ToolsCallResponseValue1133 = TypedDict('ToolsCallResponseValue1133', {
+    'assessments': List[ToolsCallResponseValue1133AssessmentsItem],
     'next_offset': Optional[int],
 })
 
-ToolsCallResponseValue11190Assessment = TypedDict('ToolsCallResponseValue11190Assessment', {
+ToolsCallResponseValue11340Assessment = TypedDict('ToolsCallResponseValue11340Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -11968,7 +12640,7 @@ ToolsCallResponseValue11190Assessment = TypedDict('ToolsCallResponseValue11190As
     'max_credits': float,
 })
 
-ToolsCallResponseValue11190StepsItem = TypedDict('ToolsCallResponseValue11190StepsItem', {
+ToolsCallResponseValue11340StepsItem = TypedDict('ToolsCallResponseValue11340StepsItem', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -11978,25 +12650,25 @@ ToolsCallResponseValue11190StepsItem = TypedDict('ToolsCallResponseValue11190Ste
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue11190RetestsItem = TypedDict('ToolsCallResponseValue11190RetestsItem', {
+ToolsCallResponseValue11340RetestsItem = TypedDict('ToolsCallResponseValue11340RetestsItem', {
     'step_id': str,
     'outcome': str,
 })
 
-ToolsCallResponseValue11190Remaining = TypedDict('ToolsCallResponseValue11190Remaining', {
+ToolsCallResponseValue11340Remaining = TypedDict('ToolsCallResponseValue11340Remaining', {
     'steps': int,
     'requests': int,
     'credits': float,
 })
 
-ToolsCallResponseValue11190 = TypedDict('ToolsCallResponseValue11190', {
-    'assessment': ToolsCallResponseValue11190Assessment,
-    'steps': List[ToolsCallResponseValue11190StepsItem],
-    'retests': List[ToolsCallResponseValue11190RetestsItem],
-    'remaining': ToolsCallResponseValue11190Remaining,
+ToolsCallResponseValue11340 = TypedDict('ToolsCallResponseValue11340', {
+    'assessment': ToolsCallResponseValue11340Assessment,
+    'steps': List[ToolsCallResponseValue11340StepsItem],
+    'retests': List[ToolsCallResponseValue11340RetestsItem],
+    'remaining': ToolsCallResponseValue11340Remaining,
 })
 
-ToolsCallResponseValue11191Assessment = TypedDict('ToolsCallResponseValue11191Assessment', {
+ToolsCallResponseValue11341Assessment = TypedDict('ToolsCallResponseValue11341Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -12006,7 +12678,7 @@ ToolsCallResponseValue11191Assessment = TypedDict('ToolsCallResponseValue11191As
     'max_credits': float,
 })
 
-ToolsCallResponseValue11191InitialRental = TypedDict('ToolsCallResponseValue11191InitialRental', {
+ToolsCallResponseValue11341InitialRental = TypedDict('ToolsCallResponseValue11341InitialRental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -12025,18 +12697,18 @@ ToolsCallResponseValue11191InitialRental = TypedDict('ToolsCallResponseValue1119
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue11191Initial = TypedDict('ToolsCallResponseValue11191Initial', {
+ToolsCallResponseValue11341Initial = TypedDict('ToolsCallResponseValue11341Initial', {
     'step_id': str,
-    'rental': ToolsCallResponseValue11191InitialRental,
+    'rental': ToolsCallResponseValue11341InitialRental,
     'source': str,
 })
 
-ToolsCallResponseValue11191 = TypedDict('ToolsCallResponseValue11191', {
-    'assessment': ToolsCallResponseValue11191Assessment,
-    'initial': NotRequired[ToolsCallResponseValue11191Initial],
+ToolsCallResponseValue11341 = TypedDict('ToolsCallResponseValue11341', {
+    'assessment': ToolsCallResponseValue11341Assessment,
+    'initial': NotRequired[ToolsCallResponseValue11341Initial],
 })
 
-ToolsCallResponseValue11192Rental = TypedDict('ToolsCallResponseValue11192Rental', {
+ToolsCallResponseValue11342Rental = TypedDict('ToolsCallResponseValue11342Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -12055,13 +12727,13 @@ ToolsCallResponseValue11192Rental = TypedDict('ToolsCallResponseValue11192Rental
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue11192 = TypedDict('ToolsCallResponseValue11192', {
+ToolsCallResponseValue11342 = TypedDict('ToolsCallResponseValue11342', {
     'step_id': str,
-    'rental': ToolsCallResponseValue11192Rental,
+    'rental': ToolsCallResponseValue11342Rental,
     'source': str,
 })
 
-ToolsCallResponseValue1120Assessment = TypedDict('ToolsCallResponseValue1120Assessment', {
+ToolsCallResponseValue1135Assessment = TypedDict('ToolsCallResponseValue1135Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -12071,7 +12743,7 @@ ToolsCallResponseValue1120Assessment = TypedDict('ToolsCallResponseValue1120Asse
     'max_credits': float,
 })
 
-ToolsCallResponseValue1120StepsItem = TypedDict('ToolsCallResponseValue1120StepsItem', {
+ToolsCallResponseValue1135StepsItem = TypedDict('ToolsCallResponseValue1135StepsItem', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -12081,25 +12753,25 @@ ToolsCallResponseValue1120StepsItem = TypedDict('ToolsCallResponseValue1120Steps
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue1120RetestsItem = TypedDict('ToolsCallResponseValue1120RetestsItem', {
+ToolsCallResponseValue1135RetestsItem = TypedDict('ToolsCallResponseValue1135RetestsItem', {
     'step_id': str,
     'outcome': str,
 })
 
-ToolsCallResponseValue1120Remaining = TypedDict('ToolsCallResponseValue1120Remaining', {
+ToolsCallResponseValue1135Remaining = TypedDict('ToolsCallResponseValue1135Remaining', {
     'steps': int,
     'requests': int,
     'credits': float,
 })
 
-ToolsCallResponseValue1120 = TypedDict('ToolsCallResponseValue1120', {
-    'assessment': ToolsCallResponseValue1120Assessment,
-    'steps': List[ToolsCallResponseValue1120StepsItem],
-    'retests': List[ToolsCallResponseValue1120RetestsItem],
-    'remaining': ToolsCallResponseValue1120Remaining,
+ToolsCallResponseValue1135 = TypedDict('ToolsCallResponseValue1135', {
+    'assessment': ToolsCallResponseValue1135Assessment,
+    'steps': List[ToolsCallResponseValue1135StepsItem],
+    'retests': List[ToolsCallResponseValue1135RetestsItem],
+    'remaining': ToolsCallResponseValue1135Remaining,
 })
 
-ToolsCallResponseValue1121 = TypedDict('ToolsCallResponseValue1121', {
+ToolsCallResponseValue1136 = TypedDict('ToolsCallResponseValue1136', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -12109,19 +12781,19 @@ ToolsCallResponseValue1121 = TypedDict('ToolsCallResponseValue1121', {
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue1122 = TypedDict('ToolsCallResponseValue1122', {
+ToolsCallResponseValue1137 = TypedDict('ToolsCallResponseValue1137', {
     'id': str,
     'findings': int,
     'tools': List[str],
 })
 
-ToolsCallResponseValue1123TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue1123TemplatesItemDefinition0RequestProtection', {
+ToolsCallResponseValue1138TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue1138TemplatesItemDefinition0RequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallResponseValue1123TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue1123TemplatesItemDefinition0Request', {
+ToolsCallResponseValue1138TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue1138TemplatesItemDefinition0Request', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -12130,18 +12802,18 @@ ToolsCallResponseValue1123TemplatesItemDefinition0Request = TypedDict('ToolsCall
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallResponseValue1123TemplatesItemDefinition0RequestProtection],
+    'protection': NotRequired[ToolsCallResponseValue1138TemplatesItemDefinition0RequestProtection],
 })
 
-ToolsCallResponseValue1123TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue1123TemplatesItemDefinition0', {
+ToolsCallResponseValue1138TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue1138TemplatesItemDefinition0', {
     'kind': Literal['review'],
-    'request': ToolsCallResponseValue1123TemplatesItemDefinition0Request,
+    'request': ToolsCallResponseValue1138TemplatesItemDefinition0Request,
     'rate': NotRequired[int],
     'duration': NotRequired[int],
     'concurrency': NotRequired[int],
 })
 
-ToolsCallResponseValue1123TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue1123TemplatesItemDefinition1', {
+ToolsCallResponseValue1138TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue1138TemplatesItemDefinition1', {
     'kind': Literal['website'],
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load'],
     'duration': int,
@@ -12151,26 +12823,26 @@ ToolsCallResponseValue1123TemplatesItemDefinition1 = TypedDict('ToolsCallRespons
     'include_browser': bool,
 })
 
-ToolsCallResponseValue1123TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue1123TemplatesItemDefinition2ParametersItem', {
+ToolsCallResponseValue1138TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue1138TemplatesItemDefinition2ParametersItem', {
     'name': str,
     'in': Literal['path', 'query', 'header', 'cookie'],
     'required': bool,
     'value': str,
 })
 
-ToolsCallResponseValue1123TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue1123TemplatesItemDefinition2', {
+ToolsCallResponseValue1138TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue1138TemplatesItemDefinition2', {
     'kind': Literal['api_request'],
     'method': str,
     'path': str,
     'base_url': str,
-    'parameters': List[ToolsCallResponseValue1123TemplatesItemDefinition2ParametersItem],
+    'parameters': List[ToolsCallResponseValue1138TemplatesItemDefinition2ParametersItem],
     'body': NotRequired[Any],
     'content_type': NotRequired[str],
     'requires_auth': bool,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue1123TemplatesItem = TypedDict('ToolsCallResponseValue1123TemplatesItem', {
+ToolsCallResponseValue1138TemplatesItem = TypedDict('ToolsCallResponseValue1138TemplatesItem', {
     'id': str,
     'slug': str,
     'name': str,
@@ -12178,21 +12850,21 @@ ToolsCallResponseValue1123TemplatesItem = TypedDict('ToolsCallResponseValue1123T
     'category': str,
     'workloads': List[Literal['pentest', 'load_test']],
     'tags': List[str],
-    'definition': Union[ToolsCallResponseValue1123TemplatesItemDefinition0, ToolsCallResponseValue1123TemplatesItemDefinition1, ToolsCallResponseValue1123TemplatesItemDefinition2],
+    'definition': Union[ToolsCallResponseValue1138TemplatesItemDefinition0, ToolsCallResponseValue1138TemplatesItemDefinition1, ToolsCallResponseValue1138TemplatesItemDefinition2],
     'organization_id': Optional[str],
 })
 
-ToolsCallResponseValue1123 = TypedDict('ToolsCallResponseValue1123', {
-    'templates': List[ToolsCallResponseValue1123TemplatesItem],
+ToolsCallResponseValue1138 = TypedDict('ToolsCallResponseValue1138', {
+    'templates': List[ToolsCallResponseValue1138TemplatesItem],
 })
 
-ToolsCallResponseValue11240TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue11240TemplatesItemDefinition0RequestProtection', {
+ToolsCallResponseValue11390TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue11390TemplatesItemDefinition0RequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallResponseValue11240TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue11240TemplatesItemDefinition0Request', {
+ToolsCallResponseValue11390TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue11390TemplatesItemDefinition0Request', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -12201,18 +12873,18 @@ ToolsCallResponseValue11240TemplatesItemDefinition0Request = TypedDict('ToolsCal
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallResponseValue11240TemplatesItemDefinition0RequestProtection],
+    'protection': NotRequired[ToolsCallResponseValue11390TemplatesItemDefinition0RequestProtection],
 })
 
-ToolsCallResponseValue11240TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue11240TemplatesItemDefinition0', {
+ToolsCallResponseValue11390TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue11390TemplatesItemDefinition0', {
     'kind': Literal['review'],
-    'request': ToolsCallResponseValue11240TemplatesItemDefinition0Request,
+    'request': ToolsCallResponseValue11390TemplatesItemDefinition0Request,
     'rate': NotRequired[int],
     'duration': NotRequired[int],
     'concurrency': NotRequired[int],
 })
 
-ToolsCallResponseValue11240TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue11240TemplatesItemDefinition1', {
+ToolsCallResponseValue11390TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue11390TemplatesItemDefinition1', {
     'kind': Literal['website'],
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load'],
     'duration': int,
@@ -12222,87 +12894,87 @@ ToolsCallResponseValue11240TemplatesItemDefinition1 = TypedDict('ToolsCallRespon
     'include_browser': bool,
 })
 
-ToolsCallResponseValue11240TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue11240TemplatesItemDefinition2ParametersItem', {
+ToolsCallResponseValue11390TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue11390TemplatesItemDefinition2ParametersItem', {
     'name': str,
     'in': Literal['path', 'query', 'header', 'cookie'],
     'required': bool,
     'value': str,
 })
 
-ToolsCallResponseValue11240TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue11240TemplatesItemDefinition2', {
+ToolsCallResponseValue11390TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue11390TemplatesItemDefinition2', {
     'kind': Literal['api_request'],
     'method': str,
     'path': str,
     'base_url': str,
-    'parameters': List[ToolsCallResponseValue11240TemplatesItemDefinition2ParametersItem],
+    'parameters': List[ToolsCallResponseValue11390TemplatesItemDefinition2ParametersItem],
     'body': NotRequired[Any],
     'content_type': NotRequired[str],
     'requires_auth': bool,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue11240TemplatesItem = TypedDict('ToolsCallResponseValue11240TemplatesItem', {
+ToolsCallResponseValue11390TemplatesItem = TypedDict('ToolsCallResponseValue11390TemplatesItem', {
     'slug': str,
     'name': str,
     'description': str,
     'category': str,
     'workloads': List[Literal['pentest', 'load_test']],
     'tags': List[str],
-    'definition': Union[ToolsCallResponseValue11240TemplatesItemDefinition0, ToolsCallResponseValue11240TemplatesItemDefinition1, ToolsCallResponseValue11240TemplatesItemDefinition2],
+    'definition': Union[ToolsCallResponseValue11390TemplatesItemDefinition0, ToolsCallResponseValue11390TemplatesItemDefinition1, ToolsCallResponseValue11390TemplatesItemDefinition2],
 })
 
-ToolsCallResponseValue11240 = TypedDict('ToolsCallResponseValue11240', {
-    'templates': List[ToolsCallResponseValue11240TemplatesItem],
+ToolsCallResponseValue11390 = TypedDict('ToolsCallResponseValue11390', {
+    'templates': List[ToolsCallResponseValue11390TemplatesItem],
     'warnings': List[str],
 })
 
-ToolsCallResponseValue11241 = TypedDict('ToolsCallResponseValue11241', {
+ToolsCallResponseValue11391 = TypedDict('ToolsCallResponseValue11391', {
     'imported': Any,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue1125 = TypedDict('ToolsCallResponseValue1125', {
+ToolsCallResponseValue1140 = TypedDict('ToolsCallResponseValue1140', {
     'removed': bool,
 })
 
-ToolsCallResponseValue1126ChainsItemSimulation = TypedDict('ToolsCallResponseValue1126ChainsItemSimulation', {
+ToolsCallResponseValue1141ChainsItemSimulation = TypedDict('ToolsCallResponseValue1141ChainsItemSimulation', {
     'supported': bool,
     'ready': bool,
 })
 
-ToolsCallResponseValue1126ChainsItem = TypedDict('ToolsCallResponseValue1126ChainsItem', {
+ToolsCallResponseValue1141ChainsItem = TypedDict('ToolsCallResponseValue1141ChainsItem', {
     'key': str,
     'name': str,
     'family': str,
     'configured': bool,
-    'simulation': ToolsCallResponseValue1126ChainsItemSimulation,
+    'simulation': ToolsCallResponseValue1141ChainsItemSimulation,
 })
 
-ToolsCallResponseValue1126 = TypedDict('ToolsCallResponseValue1126', {
-    'chains': List[ToolsCallResponseValue1126ChainsItem],
+ToolsCallResponseValue1141 = TypedDict('ToolsCallResponseValue1141', {
+    'chains': List[ToolsCallResponseValue1141ChainsItem],
 })
 
-ToolsCallResponseValue1127ProtocolsItemDeploymentsItem = TypedDict('ToolsCallResponseValue1127ProtocolsItemDeploymentsItem', {
+ToolsCallResponseValue1142ProtocolsItemDeploymentsItem = TypedDict('ToolsCallResponseValue1142ProtocolsItemDeploymentsItem', {
     'chain': str,
     'address': str,
     'label': str,
     'source': str,
 })
 
-ToolsCallResponseValue1127ProtocolsItem = TypedDict('ToolsCallResponseValue1127ProtocolsItem', {
+ToolsCallResponseValue1142ProtocolsItem = TypedDict('ToolsCallResponseValue1142ProtocolsItem', {
     'slug': str,
     'name': str,
     'category': str,
     'chains': List[str],
-    'deployments': List[ToolsCallResponseValue1127ProtocolsItemDeploymentsItem],
+    'deployments': List[ToolsCallResponseValue1142ProtocolsItemDeploymentsItem],
 })
 
-ToolsCallResponseValue1127 = TypedDict('ToolsCallResponseValue1127', {
-    'protocols': List[ToolsCallResponseValue1127ProtocolsItem],
+ToolsCallResponseValue1142 = TypedDict('ToolsCallResponseValue1142', {
+    'protocols': List[ToolsCallResponseValue1142ProtocolsItem],
     'unavailable': bool,
 })
 
-ToolsCallResponseValue1128TargetsItem = TypedDict('ToolsCallResponseValue1128TargetsItem', {
+ToolsCallResponseValue1143TargetsItem = TypedDict('ToolsCallResponseValue1143TargetsItem', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12311,12 +12983,12 @@ ToolsCallResponseValue1128TargetsItem = TypedDict('ToolsCallResponseValue1128Tar
     'created_at': str,
 })
 
-ToolsCallResponseValue1128 = TypedDict('ToolsCallResponseValue1128', {
-    'targets': List[ToolsCallResponseValue1128TargetsItem],
+ToolsCallResponseValue1143 = TypedDict('ToolsCallResponseValue1143', {
+    'targets': List[ToolsCallResponseValue1143TargetsItem],
     'total': int,
 })
 
-ToolsCallResponseValue1129Target = TypedDict('ToolsCallResponseValue1129Target', {
+ToolsCallResponseValue1144Target = TypedDict('ToolsCallResponseValue1144Target', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12325,12 +12997,12 @@ ToolsCallResponseValue1129Target = TypedDict('ToolsCallResponseValue1129Target',
     'created_at': str,
 })
 
-ToolsCallResponseValue1129 = TypedDict('ToolsCallResponseValue1129', {
-    'target': ToolsCallResponseValue1129Target,
+ToolsCallResponseValue1144 = TypedDict('ToolsCallResponseValue1144', {
+    'target': ToolsCallResponseValue1144Target,
     'reused': bool,
 })
 
-ToolsCallResponseValue1130Target = TypedDict('ToolsCallResponseValue1130Target', {
+ToolsCallResponseValue1145Target = TypedDict('ToolsCallResponseValue1145Target', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12339,11 +13011,11 @@ ToolsCallResponseValue1130Target = TypedDict('ToolsCallResponseValue1130Target',
     'created_at': str,
 })
 
-ToolsCallResponseValue1130 = TypedDict('ToolsCallResponseValue1130', {
-    'target': ToolsCallResponseValue1130Target,
+ToolsCallResponseValue1145 = TypedDict('ToolsCallResponseValue1145', {
+    'target': ToolsCallResponseValue1145Target,
 })
 
-ToolsCallResponseValue1131RunTarget = TypedDict('ToolsCallResponseValue1131RunTarget', {
+ToolsCallResponseValue1146RunTarget = TypedDict('ToolsCallResponseValue1146RunTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12352,7 +13024,7 @@ ToolsCallResponseValue1131RunTarget = TypedDict('ToolsCallResponseValue1131RunTa
     'created_at': str,
 })
 
-ToolsCallResponseValue1131Run = TypedDict('ToolsCallResponseValue1131Run', {
+ToolsCallResponseValue1146Run = TypedDict('ToolsCallResponseValue1146Run', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12362,14 +13034,14 @@ ToolsCallResponseValue1131Run = TypedDict('ToolsCallResponseValue1131Run', {
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1131RunTarget],
+    'target': NotRequired[ToolsCallResponseValue1146RunTarget],
 })
 
-ToolsCallResponseValue1131 = TypedDict('ToolsCallResponseValue1131', {
-    'run': ToolsCallResponseValue1131Run,
+ToolsCallResponseValue1146 = TypedDict('ToolsCallResponseValue1146', {
+    'run': ToolsCallResponseValue1146Run,
 })
 
-ToolsCallResponseValue1132RunsItemTarget = TypedDict('ToolsCallResponseValue1132RunsItemTarget', {
+ToolsCallResponseValue1147RunsItemTarget = TypedDict('ToolsCallResponseValue1147RunsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12378,7 +13050,7 @@ ToolsCallResponseValue1132RunsItemTarget = TypedDict('ToolsCallResponseValue1132
     'created_at': str,
 })
 
-ToolsCallResponseValue1132RunsItem = TypedDict('ToolsCallResponseValue1132RunsItem', {
+ToolsCallResponseValue1147RunsItem = TypedDict('ToolsCallResponseValue1147RunsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12388,15 +13060,15 @@ ToolsCallResponseValue1132RunsItem = TypedDict('ToolsCallResponseValue1132RunsIt
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1132RunsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue1147RunsItemTarget],
 })
 
-ToolsCallResponseValue1132 = TypedDict('ToolsCallResponseValue1132', {
-    'runs': List[ToolsCallResponseValue1132RunsItem],
+ToolsCallResponseValue1147 = TypedDict('ToolsCallResponseValue1147', {
+    'runs': List[ToolsCallResponseValue1147RunsItem],
     'total': int,
 })
 
-ToolsCallResponseValue1133RunTarget = TypedDict('ToolsCallResponseValue1133RunTarget', {
+ToolsCallResponseValue1148RunTarget = TypedDict('ToolsCallResponseValue1148RunTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12405,7 +13077,7 @@ ToolsCallResponseValue1133RunTarget = TypedDict('ToolsCallResponseValue1133RunTa
     'created_at': str,
 })
 
-ToolsCallResponseValue1133Run = TypedDict('ToolsCallResponseValue1133Run', {
+ToolsCallResponseValue1148Run = TypedDict('ToolsCallResponseValue1148Run', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12415,14 +13087,14 @@ ToolsCallResponseValue1133Run = TypedDict('ToolsCallResponseValue1133Run', {
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1133RunTarget],
+    'target': NotRequired[ToolsCallResponseValue1148RunTarget],
 })
 
-ToolsCallResponseValue1133 = TypedDict('ToolsCallResponseValue1133', {
-    'run': ToolsCallResponseValue1133Run,
+ToolsCallResponseValue1148 = TypedDict('ToolsCallResponseValue1148', {
+    'run': ToolsCallResponseValue1148Run,
 })
 
-ToolsCallResponseValue1134Job = TypedDict('ToolsCallResponseValue1134Job', {
+ToolsCallResponseValue1149Job = TypedDict('ToolsCallResponseValue1149Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -12431,24 +13103,24 @@ ToolsCallResponseValue1134Job = TypedDict('ToolsCallResponseValue1134Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue1134 = TypedDict('ToolsCallResponseValue1134', {
-    'job': ToolsCallResponseValue1134Job,
+ToolsCallResponseValue1149 = TypedDict('ToolsCallResponseValue1149', {
+    'job': ToolsCallResponseValue1149Job,
 })
 
-ToolsCallResponseValue1135ChunksItem = TypedDict('ToolsCallResponseValue1135ChunksItem', {
+ToolsCallResponseValue1150ChunksItem = TypedDict('ToolsCallResponseValue1150ChunksItem', {
     'id': str,
     'item_id': str,
     'part': int,
     'content': str,
 })
 
-ToolsCallResponseValue1135 = TypedDict('ToolsCallResponseValue1135', {
-    'chunks': List[ToolsCallResponseValue1135ChunksItem],
+ToolsCallResponseValue1150 = TypedDict('ToolsCallResponseValue1150', {
+    'chunks': List[ToolsCallResponseValue1150ChunksItem],
     'next': Optional[str],
     'revision': int,
 })
 
-ToolsCallResponseValue1136Job = TypedDict('ToolsCallResponseValue1136Job', {
+ToolsCallResponseValue1151Job = TypedDict('ToolsCallResponseValue1151Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -12457,11 +13129,11 @@ ToolsCallResponseValue1136Job = TypedDict('ToolsCallResponseValue1136Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue1136 = TypedDict('ToolsCallResponseValue1136', {
-    'job': ToolsCallResponseValue1136Job,
+ToolsCallResponseValue1151 = TypedDict('ToolsCallResponseValue1151', {
+    'job': ToolsCallResponseValue1151Job,
 })
 
-ToolsCallResponseValue1137Job = TypedDict('ToolsCallResponseValue1137Job', {
+ToolsCallResponseValue1152Job = TypedDict('ToolsCallResponseValue1152Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -12470,11 +13142,11 @@ ToolsCallResponseValue1137Job = TypedDict('ToolsCallResponseValue1137Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue1137 = TypedDict('ToolsCallResponseValue1137', {
-    'job': ToolsCallResponseValue1137Job,
+ToolsCallResponseValue1152 = TypedDict('ToolsCallResponseValue1152', {
+    'job': ToolsCallResponseValue1152Job,
 })
 
-ToolsCallResponseValue1138SimulationTarget = TypedDict('ToolsCallResponseValue1138SimulationTarget', {
+ToolsCallResponseValue1153SimulationTarget = TypedDict('ToolsCallResponseValue1153SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12483,7 +13155,7 @@ ToolsCallResponseValue1138SimulationTarget = TypedDict('ToolsCallResponseValue11
     'created_at': str,
 })
 
-ToolsCallResponseValue1138Simulation = TypedDict('ToolsCallResponseValue1138Simulation', {
+ToolsCallResponseValue1153Simulation = TypedDict('ToolsCallResponseValue1153Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12493,14 +13165,14 @@ ToolsCallResponseValue1138Simulation = TypedDict('ToolsCallResponseValue1138Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1138SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue1153SimulationTarget],
 })
 
-ToolsCallResponseValue1138 = TypedDict('ToolsCallResponseValue1138', {
-    'simulation': ToolsCallResponseValue1138Simulation,
+ToolsCallResponseValue1153 = TypedDict('ToolsCallResponseValue1153', {
+    'simulation': ToolsCallResponseValue1153Simulation,
 })
 
-ToolsCallResponseValue1139SimulationsItemTarget = TypedDict('ToolsCallResponseValue1139SimulationsItemTarget', {
+ToolsCallResponseValue1154SimulationsItemTarget = TypedDict('ToolsCallResponseValue1154SimulationsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12509,7 +13181,7 @@ ToolsCallResponseValue1139SimulationsItemTarget = TypedDict('ToolsCallResponseVa
     'created_at': str,
 })
 
-ToolsCallResponseValue1139SimulationsItem = TypedDict('ToolsCallResponseValue1139SimulationsItem', {
+ToolsCallResponseValue1154SimulationsItem = TypedDict('ToolsCallResponseValue1154SimulationsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12519,15 +13191,15 @@ ToolsCallResponseValue1139SimulationsItem = TypedDict('ToolsCallResponseValue113
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1139SimulationsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue1154SimulationsItemTarget],
 })
 
-ToolsCallResponseValue1139 = TypedDict('ToolsCallResponseValue1139', {
-    'simulations': List[ToolsCallResponseValue1139SimulationsItem],
+ToolsCallResponseValue1154 = TypedDict('ToolsCallResponseValue1154', {
+    'simulations': List[ToolsCallResponseValue1154SimulationsItem],
     'total': int,
 })
 
-ToolsCallResponseValue1140SimulationTarget = TypedDict('ToolsCallResponseValue1140SimulationTarget', {
+ToolsCallResponseValue1155SimulationTarget = TypedDict('ToolsCallResponseValue1155SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12536,7 +13208,7 @@ ToolsCallResponseValue1140SimulationTarget = TypedDict('ToolsCallResponseValue11
     'created_at': str,
 })
 
-ToolsCallResponseValue1140Simulation = TypedDict('ToolsCallResponseValue1140Simulation', {
+ToolsCallResponseValue1155Simulation = TypedDict('ToolsCallResponseValue1155Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12546,14 +13218,14 @@ ToolsCallResponseValue1140Simulation = TypedDict('ToolsCallResponseValue1140Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1140SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue1155SimulationTarget],
 })
 
-ToolsCallResponseValue1140 = TypedDict('ToolsCallResponseValue1140', {
-    'simulation': ToolsCallResponseValue1140Simulation,
+ToolsCallResponseValue1155 = TypedDict('ToolsCallResponseValue1155', {
+    'simulation': ToolsCallResponseValue1155Simulation,
 })
 
-ToolsCallResponseValue1141SimulationTarget = TypedDict('ToolsCallResponseValue1141SimulationTarget', {
+ToolsCallResponseValue1156SimulationTarget = TypedDict('ToolsCallResponseValue1156SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12562,7 +13234,7 @@ ToolsCallResponseValue1141SimulationTarget = TypedDict('ToolsCallResponseValue11
     'created_at': str,
 })
 
-ToolsCallResponseValue1141Simulation = TypedDict('ToolsCallResponseValue1141Simulation', {
+ToolsCallResponseValue1156Simulation = TypedDict('ToolsCallResponseValue1156Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12572,14 +13244,14 @@ ToolsCallResponseValue1141Simulation = TypedDict('ToolsCallResponseValue1141Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1141SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue1156SimulationTarget],
 })
 
-ToolsCallResponseValue1141 = TypedDict('ToolsCallResponseValue1141', {
-    'simulation': ToolsCallResponseValue1141Simulation,
+ToolsCallResponseValue1156 = TypedDict('ToolsCallResponseValue1156', {
+    'simulation': ToolsCallResponseValue1156Simulation,
 })
 
-ToolsCallResponseValue1142VerificationTarget = TypedDict('ToolsCallResponseValue1142VerificationTarget', {
+ToolsCallResponseValue1157VerificationTarget = TypedDict('ToolsCallResponseValue1157VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12588,7 +13260,7 @@ ToolsCallResponseValue1142VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue1142Verification = TypedDict('ToolsCallResponseValue1142Verification', {
+ToolsCallResponseValue1157Verification = TypedDict('ToolsCallResponseValue1157Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12598,14 +13270,14 @@ ToolsCallResponseValue1142Verification = TypedDict('ToolsCallResponseValue1142Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1142VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue1157VerificationTarget],
 })
 
-ToolsCallResponseValue1142 = TypedDict('ToolsCallResponseValue1142', {
-    'verification': ToolsCallResponseValue1142Verification,
+ToolsCallResponseValue1157 = TypedDict('ToolsCallResponseValue1157', {
+    'verification': ToolsCallResponseValue1157Verification,
 })
 
-ToolsCallResponseValue1143VerificationsItemTarget = TypedDict('ToolsCallResponseValue1143VerificationsItemTarget', {
+ToolsCallResponseValue1158VerificationsItemTarget = TypedDict('ToolsCallResponseValue1158VerificationsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12614,7 +13286,7 @@ ToolsCallResponseValue1143VerificationsItemTarget = TypedDict('ToolsCallResponse
     'created_at': str,
 })
 
-ToolsCallResponseValue1143VerificationsItem = TypedDict('ToolsCallResponseValue1143VerificationsItem', {
+ToolsCallResponseValue1158VerificationsItem = TypedDict('ToolsCallResponseValue1158VerificationsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12624,15 +13296,15 @@ ToolsCallResponseValue1143VerificationsItem = TypedDict('ToolsCallResponseValue1
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1143VerificationsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue1158VerificationsItemTarget],
 })
 
-ToolsCallResponseValue1143 = TypedDict('ToolsCallResponseValue1143', {
-    'verifications': List[ToolsCallResponseValue1143VerificationsItem],
+ToolsCallResponseValue1158 = TypedDict('ToolsCallResponseValue1158', {
+    'verifications': List[ToolsCallResponseValue1158VerificationsItem],
     'total': int,
 })
 
-ToolsCallResponseValue1144VerificationTarget = TypedDict('ToolsCallResponseValue1144VerificationTarget', {
+ToolsCallResponseValue1159VerificationTarget = TypedDict('ToolsCallResponseValue1159VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12641,7 +13313,7 @@ ToolsCallResponseValue1144VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue1144Verification = TypedDict('ToolsCallResponseValue1144Verification', {
+ToolsCallResponseValue1159Verification = TypedDict('ToolsCallResponseValue1159Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12651,14 +13323,14 @@ ToolsCallResponseValue1144Verification = TypedDict('ToolsCallResponseValue1144Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1144VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue1159VerificationTarget],
 })
 
-ToolsCallResponseValue1144 = TypedDict('ToolsCallResponseValue1144', {
-    'verification': ToolsCallResponseValue1144Verification,
+ToolsCallResponseValue1159 = TypedDict('ToolsCallResponseValue1159', {
+    'verification': ToolsCallResponseValue1159Verification,
 })
 
-ToolsCallResponseValue1145VerificationTarget = TypedDict('ToolsCallResponseValue1145VerificationTarget', {
+ToolsCallResponseValue1160VerificationTarget = TypedDict('ToolsCallResponseValue1160VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12667,7 +13339,7 @@ ToolsCallResponseValue1145VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue1145Verification = TypedDict('ToolsCallResponseValue1145Verification', {
+ToolsCallResponseValue1160Verification = TypedDict('ToolsCallResponseValue1160Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12677,14 +13349,14 @@ ToolsCallResponseValue1145Verification = TypedDict('ToolsCallResponseValue1145Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1145VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue1160VerificationTarget],
 })
 
-ToolsCallResponseValue1145 = TypedDict('ToolsCallResponseValue1145', {
-    'verification': ToolsCallResponseValue1145Verification,
+ToolsCallResponseValue1160 = TypedDict('ToolsCallResponseValue1160', {
+    'verification': ToolsCallResponseValue1160Verification,
 })
 
-ToolsCallResponseValue1146VerificationTarget = TypedDict('ToolsCallResponseValue1146VerificationTarget', {
+ToolsCallResponseValue1161VerificationTarget = TypedDict('ToolsCallResponseValue1161VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12693,7 +13365,7 @@ ToolsCallResponseValue1146VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue1146Verification = TypedDict('ToolsCallResponseValue1146Verification', {
+ToolsCallResponseValue1161Verification = TypedDict('ToolsCallResponseValue1161Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12703,14 +13375,14 @@ ToolsCallResponseValue1146Verification = TypedDict('ToolsCallResponseValue1146Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1146VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue1161VerificationTarget],
 })
 
-ToolsCallResponseValue1146 = TypedDict('ToolsCallResponseValue1146', {
-    'verification': ToolsCallResponseValue1146Verification,
+ToolsCallResponseValue1161 = TypedDict('ToolsCallResponseValue1161', {
+    'verification': ToolsCallResponseValue1161Verification,
 })
 
-ToolsCallResponseValue1147VerificationTarget = TypedDict('ToolsCallResponseValue1147VerificationTarget', {
+ToolsCallResponseValue1162VerificationTarget = TypedDict('ToolsCallResponseValue1162VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -12719,7 +13391,7 @@ ToolsCallResponseValue1147VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue1147Verification = TypedDict('ToolsCallResponseValue1147Verification', {
+ToolsCallResponseValue1162Verification = TypedDict('ToolsCallResponseValue1162Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -12729,14 +13401,14 @@ ToolsCallResponseValue1147Verification = TypedDict('ToolsCallResponseValue1147Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue1147VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue1162VerificationTarget],
 })
 
-ToolsCallResponseValue1147 = TypedDict('ToolsCallResponseValue1147', {
-    'verification': ToolsCallResponseValue1147Verification,
+ToolsCallResponseValue1162 = TypedDict('ToolsCallResponseValue1162', {
+    'verification': ToolsCallResponseValue1162Verification,
 })
 
-ToolsCallResponseValue1148RowsItem = TypedDict('ToolsCallResponseValue1148RowsItem', {
+ToolsCallResponseValue1163RowsItem = TypedDict('ToolsCallResponseValue1163RowsItem', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -12751,7 +13423,7 @@ ToolsCallResponseValue1148RowsItem = TypedDict('ToolsCallResponseValue1148RowsIt
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue1148EventsItem = TypedDict('ToolsCallResponseValue1148EventsItem', {
+ToolsCallResponseValue1163EventsItem = TypedDict('ToolsCallResponseValue1163EventsItem', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -12765,7 +13437,7 @@ ToolsCallResponseValue1148EventsItem = TypedDict('ToolsCallResponseValue1148Even
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1148RecentItem = TypedDict('ToolsCallResponseValue1148RecentItem', {
+ToolsCallResponseValue1163RecentItem = TypedDict('ToolsCallResponseValue1163RecentItem', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -12779,14 +13451,14 @@ ToolsCallResponseValue1148RecentItem = TypedDict('ToolsCallResponseValue1148Rece
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1148Points = TypedDict('ToolsCallResponseValue1148Points', {
+ToolsCallResponseValue1163Points = TypedDict('ToolsCallResponseValue1163Points', {
     'total_points': float,
     'new_scan_count': int,
     'rescan_count': int,
     'last_awarded_at': Optional[str],
 })
 
-ToolsCallResponseValue1148Stats = TypedDict('ToolsCallResponseValue1148Stats', {
+ToolsCallResponseValue1163Stats = TypedDict('ToolsCallResponseValue1163Stats', {
     'total_resources': int,
     'safe_count': int,
     'review_count': int,
@@ -12794,33 +13466,33 @@ ToolsCallResponseValue1148Stats = TypedDict('ToolsCallResponseValue1148Stats', {
     'published_count': int,
 })
 
-ToolsCallResponseValue1148Pagination = TypedDict('ToolsCallResponseValue1148Pagination', {
+ToolsCallResponseValue1163Pagination = TypedDict('ToolsCallResponseValue1163Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue1148EventsPagination = TypedDict('ToolsCallResponseValue1148EventsPagination', {
+ToolsCallResponseValue1163EventsPagination = TypedDict('ToolsCallResponseValue1163EventsPagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue1148 = TypedDict('ToolsCallResponseValue1148', {
-    'rows': List[ToolsCallResponseValue1148RowsItem],
-    'events': List[ToolsCallResponseValue1148EventsItem],
-    'recent': List[ToolsCallResponseValue1148RecentItem],
+ToolsCallResponseValue1163 = TypedDict('ToolsCallResponseValue1163', {
+    'rows': List[ToolsCallResponseValue1163RowsItem],
+    'events': List[ToolsCallResponseValue1163EventsItem],
+    'recent': List[ToolsCallResponseValue1163RecentItem],
     'runningCount': int,
-    'points': ToolsCallResponseValue1148Points,
-    'stats': ToolsCallResponseValue1148Stats,
-    'pagination': ToolsCallResponseValue1148Pagination,
-    'eventsPagination': ToolsCallResponseValue1148EventsPagination,
+    'points': ToolsCallResponseValue1163Points,
+    'stats': ToolsCallResponseValue1163Stats,
+    'pagination': ToolsCallResponseValue1163Pagination,
+    'eventsPagination': ToolsCallResponseValue1163EventsPagination,
     'syncError': Optional[str],
 })
 
-ToolsCallResponseValue1149Event = TypedDict('ToolsCallResponseValue1149Event', {
+ToolsCallResponseValue1164Event = TypedDict('ToolsCallResponseValue1164Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -12834,7 +13506,7 @@ ToolsCallResponseValue1149Event = TypedDict('ToolsCallResponseValue1149Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1149Resource = TypedDict('ToolsCallResponseValue1149Resource', {
+ToolsCallResponseValue1164Resource = TypedDict('ToolsCallResponseValue1164Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -12849,15 +13521,15 @@ ToolsCallResponseValue1149Resource = TypedDict('ToolsCallResponseValue1149Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue1149 = TypedDict('ToolsCallResponseValue1149', {
+ToolsCallResponseValue1164 = TypedDict('ToolsCallResponseValue1164', {
     'action': str,
-    'event': NotRequired[Optional[ToolsCallResponseValue1149Event]],
-    'resource': NotRequired[Optional[ToolsCallResponseValue1149Resource]],
+    'event': NotRequired[Optional[ToolsCallResponseValue1164Event]],
+    'resource': NotRequired[Optional[ToolsCallResponseValue1164Resource]],
     'cooldown': NotRequired[bool],
     'pointsAwarded': NotRequired[float],
 })
 
-ToolsCallResponseValue1150Event = TypedDict('ToolsCallResponseValue1150Event', {
+ToolsCallResponseValue1165Event = TypedDict('ToolsCallResponseValue1165Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -12871,12 +13543,12 @@ ToolsCallResponseValue1150Event = TypedDict('ToolsCallResponseValue1150Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1150 = TypedDict('ToolsCallResponseValue1150', {
+ToolsCallResponseValue1165 = TypedDict('ToolsCallResponseValue1165', {
     'accepted': Literal[True],
-    'event': Optional[ToolsCallResponseValue1150Event],
+    'event': Optional[ToolsCallResponseValue1165Event],
 })
 
-ToolsCallResponseValue1151Event = TypedDict('ToolsCallResponseValue1151Event', {
+ToolsCallResponseValue1166Event = TypedDict('ToolsCallResponseValue1166Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -12890,7 +13562,7 @@ ToolsCallResponseValue1151Event = TypedDict('ToolsCallResponseValue1151Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1151Resource = TypedDict('ToolsCallResponseValue1151Resource', {
+ToolsCallResponseValue1166Resource = TypedDict('ToolsCallResponseValue1166Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -12905,12 +13577,12 @@ ToolsCallResponseValue1151Resource = TypedDict('ToolsCallResponseValue1151Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue1151 = TypedDict('ToolsCallResponseValue1151', {
-    'event': ToolsCallResponseValue1151Event,
-    'resource': Optional[ToolsCallResponseValue1151Resource],
+ToolsCallResponseValue1166 = TypedDict('ToolsCallResponseValue1166', {
+    'event': ToolsCallResponseValue1166Event,
+    'resource': Optional[ToolsCallResponseValue1166Resource],
 })
 
-ToolsCallResponseValue1152Event = TypedDict('ToolsCallResponseValue1152Event', {
+ToolsCallResponseValue1167Event = TypedDict('ToolsCallResponseValue1167Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -12924,7 +13596,7 @@ ToolsCallResponseValue1152Event = TypedDict('ToolsCallResponseValue1152Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1152Resource = TypedDict('ToolsCallResponseValue1152Resource', {
+ToolsCallResponseValue1167Resource = TypedDict('ToolsCallResponseValue1167Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -12939,12 +13611,12 @@ ToolsCallResponseValue1152Resource = TypedDict('ToolsCallResponseValue1152Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue1152 = TypedDict('ToolsCallResponseValue1152', {
-    'event': ToolsCallResponseValue1152Event,
-    'resource': Optional[ToolsCallResponseValue1152Resource],
+ToolsCallResponseValue1167 = TypedDict('ToolsCallResponseValue1167', {
+    'event': ToolsCallResponseValue1167Event,
+    'resource': Optional[ToolsCallResponseValue1167Resource],
 })
 
-ToolsCallResponseValue1153Event = TypedDict('ToolsCallResponseValue1153Event', {
+ToolsCallResponseValue1168Event = TypedDict('ToolsCallResponseValue1168Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -12958,7 +13630,7 @@ ToolsCallResponseValue1153Event = TypedDict('ToolsCallResponseValue1153Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1153Resource = TypedDict('ToolsCallResponseValue1153Resource', {
+ToolsCallResponseValue1168Resource = TypedDict('ToolsCallResponseValue1168Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -12973,49 +13645,49 @@ ToolsCallResponseValue1153Resource = TypedDict('ToolsCallResponseValue1153Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue1153 = TypedDict('ToolsCallResponseValue1153', {
-    'event': ToolsCallResponseValue1153Event,
-    'resource': Optional[ToolsCallResponseValue1153Resource],
+ToolsCallResponseValue1168 = TypedDict('ToolsCallResponseValue1168', {
+    'event': ToolsCallResponseValue1168Event,
+    'resource': Optional[ToolsCallResponseValue1168Resource],
 })
 
-ToolsCallResponseValue11540 = TypedDict('ToolsCallResponseValue11540', {
+ToolsCallResponseValue11690 = TypedDict('ToolsCallResponseValue11690', {
     'report': Dict[str, Any],
     'next': Optional[int],
     'batch': NotRequired[int],
 })
 
-ToolsCallResponseValue11541SummaryRequestsItem = TypedDict('ToolsCallResponseValue11541SummaryRequestsItem', {
+ToolsCallResponseValue11691SummaryRequestsItem = TypedDict('ToolsCallResponseValue11691SummaryRequestsItem', {
     'path': str,
     'method': str,
     'status': Optional[float],
     'duration_ms': float,
 })
 
-ToolsCallResponseValue11541Summary = TypedDict('ToolsCallResponseValue11541Summary', {
-    'requests': List[ToolsCallResponseValue11541SummaryRequestsItem],
+ToolsCallResponseValue11691Summary = TypedDict('ToolsCallResponseValue11691Summary', {
+    'requests': List[ToolsCallResponseValue11691SummaryRequestsItem],
     'findings': List[Dict[str, Any]],
     'coverage': Dict[str, Any],
 })
 
-ToolsCallResponseValue11541 = TypedDict('ToolsCallResponseValue11541', {
-    'summary': ToolsCallResponseValue11541Summary,
+ToolsCallResponseValue11691 = TypedDict('ToolsCallResponseValue11691', {
+    'summary': ToolsCallResponseValue11691Summary,
     'batch': int,
 })
 
-ToolsCallResponseValue1155HistoryItem = TypedDict('ToolsCallResponseValue1155HistoryItem', {
+ToolsCallResponseValue1170HistoryItem = TypedDict('ToolsCallResponseValue1170HistoryItem', {
     'scan_id': str,
     'status': Optional[str],
     'captured_at': str,
 })
 
-ToolsCallResponseValue1155Pagination = TypedDict('ToolsCallResponseValue1155Pagination', {
+ToolsCallResponseValue1170Pagination = TypedDict('ToolsCallResponseValue1170Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue1155Scan = TypedDict('ToolsCallResponseValue1155Scan', {
+ToolsCallResponseValue1170Scan = TypedDict('ToolsCallResponseValue1170Scan', {
     'scan_id': str,
     'resource_id': str,
     'evidence_hash': str,
@@ -13031,7 +13703,7 @@ ToolsCallResponseValue1155Scan = TypedDict('ToolsCallResponseValue1155Scan', {
     'onchain': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1155Verdict = TypedDict('ToolsCallResponseValue1155Verdict', {
+ToolsCallResponseValue1170Verdict = TypedDict('ToolsCallResponseValue1170Verdict', {
     'schema_version': str,
     'resource_id': str,
     'evidence_hash': str,
@@ -13040,38 +13712,38 @@ ToolsCallResponseValue1155Verdict = TypedDict('ToolsCallResponseValue1155Verdict
     'created_at': str,
 })
 
-ToolsCallResponseValue1155 = TypedDict('ToolsCallResponseValue1155', {
-    'history': List[ToolsCallResponseValue1155HistoryItem],
-    'pagination': ToolsCallResponseValue1155Pagination,
-    'scan': ToolsCallResponseValue1155Scan,
-    'verdict': Optional[ToolsCallResponseValue1155Verdict],
+ToolsCallResponseValue1170 = TypedDict('ToolsCallResponseValue1170', {
+    'history': List[ToolsCallResponseValue1170HistoryItem],
+    'pagination': ToolsCallResponseValue1170Pagination,
+    'scan': ToolsCallResponseValue1170Scan,
+    'verdict': Optional[ToolsCallResponseValue1170Verdict],
 })
 
-ToolsCallResponseValue1156HistoryItem = TypedDict('ToolsCallResponseValue1156HistoryItem', {
+ToolsCallResponseValue1171HistoryItem = TypedDict('ToolsCallResponseValue1171HistoryItem', {
     'scan_id': str,
     'status': Optional[str],
     'captured_at': str,
 })
 
-ToolsCallResponseValue1156Pagination = TypedDict('ToolsCallResponseValue1156Pagination', {
+ToolsCallResponseValue1171Pagination = TypedDict('ToolsCallResponseValue1171Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue1156 = TypedDict('ToolsCallResponseValue1156', {
-    'history': List[ToolsCallResponseValue1156HistoryItem],
-    'pagination': ToolsCallResponseValue1156Pagination,
+ToolsCallResponseValue1171 = TypedDict('ToolsCallResponseValue1171', {
+    'history': List[ToolsCallResponseValue1171HistoryItem],
+    'pagination': ToolsCallResponseValue1171Pagination,
 })
 
-ToolsCallResponseValue1157 = TypedDict('ToolsCallResponseValue1157', {
+ToolsCallResponseValue1172 = TypedDict('ToolsCallResponseValue1172', {
     'report': Dict[str, Any],
     'next': Optional[int],
     'batch': NotRequired[int],
 })
 
-ToolsCallResponseValue1158RunsItem = TypedDict('ToolsCallResponseValue1158RunsItem', {
+ToolsCallResponseValue1173RunsItem = TypedDict('ToolsCallResponseValue1173RunsItem', {
     'id': str,
     'scan_id': str,
     'check_key': str,
@@ -13086,35 +13758,35 @@ ToolsCallResponseValue1158RunsItem = TypedDict('ToolsCallResponseValue1158RunsIt
     'attempts': int,
 })
 
-ToolsCallResponseValue1158 = TypedDict('ToolsCallResponseValue1158', {
-    'runs': List[ToolsCallResponseValue1158RunsItem],
+ToolsCallResponseValue1173 = TypedDict('ToolsCallResponseValue1173', {
+    'runs': List[ToolsCallResponseValue1173RunsItem],
 })
 
-ToolsCallResponseValue1159 = TypedDict('ToolsCallResponseValue1159', {
+ToolsCallResponseValue1174 = TypedDict('ToolsCallResponseValue1174', {
     'id': str,
 })
 
-ToolsCallResponseValue1160 = TypedDict('ToolsCallResponseValue1160', {
+ToolsCallResponseValue1175 = TypedDict('ToolsCallResponseValue1175', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue11610WebsitesItem = TypedDict('ToolsCallResponseValue11610WebsitesItem', {
+ToolsCallResponseValue11760WebsitesItem = TypedDict('ToolsCallResponseValue11760WebsitesItem', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue11610 = TypedDict('ToolsCallResponseValue11610', {
-    'websites': List[ToolsCallResponseValue11610WebsitesItem],
+ToolsCallResponseValue11760 = TypedDict('ToolsCallResponseValue11760', {
+    'websites': List[ToolsCallResponseValue11760WebsitesItem],
 })
 
-ToolsCallResponseValue11611Website = TypedDict('ToolsCallResponseValue11611Website', {
+ToolsCallResponseValue11761Website = TypedDict('ToolsCallResponseValue11761Website', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue11611ResourcesItem = TypedDict('ToolsCallResponseValue11611ResourcesItem', {
+ToolsCallResponseValue11761ResourcesItem = TypedDict('ToolsCallResponseValue11761ResourcesItem', {
     'resource_id': str,
     'display': str,
     'latest_status': str,
@@ -13122,40 +13794,40 @@ ToolsCallResponseValue11611ResourcesItem = TypedDict('ToolsCallResponseValue1161
     'latest_scan_id': Optional[str],
 })
 
-ToolsCallResponseValue11611EvidenceItem = TypedDict('ToolsCallResponseValue11611EvidenceItem', {
+ToolsCallResponseValue11761EvidenceItem = TypedDict('ToolsCallResponseValue11761EvidenceItem', {
     'resource_id': str,
     'scan_id': str,
     'status': str,
     'is_safe': Optional[bool],
 })
 
-ToolsCallResponseValue11611StatementsItem = TypedDict('ToolsCallResponseValue11611StatementsItem', {
+ToolsCallResponseValue11761StatementsItem = TypedDict('ToolsCallResponseValue11761StatementsItem', {
     'id': str,
     'subject_id': str,
     'kind': str,
 })
 
-ToolsCallResponseValue11611RelatedSitesItem = TypedDict('ToolsCallResponseValue11611RelatedSitesItem', {
+ToolsCallResponseValue11761RelatedSitesItem = TypedDict('ToolsCallResponseValue11761RelatedSitesItem', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue11611 = TypedDict('ToolsCallResponseValue11611', {
-    'website': ToolsCallResponseValue11611Website,
-    'resources': List[ToolsCallResponseValue11611ResourcesItem],
+ToolsCallResponseValue11761 = TypedDict('ToolsCallResponseValue11761', {
+    'website': ToolsCallResponseValue11761Website,
+    'resources': List[ToolsCallResponseValue11761ResourcesItem],
     'resources_total': int,
-    'evidence': List[ToolsCallResponseValue11611EvidenceItem],
-    'statements': List[ToolsCallResponseValue11611StatementsItem],
-    'related_sites': List[ToolsCallResponseValue11611RelatedSitesItem],
+    'evidence': List[ToolsCallResponseValue11761EvidenceItem],
+    'statements': List[ToolsCallResponseValue11761StatementsItem],
+    'related_sites': List[ToolsCallResponseValue11761RelatedSitesItem],
     'next': Optional[str],
 })
 
-ToolsCallResponseValue1162 = TypedDict('ToolsCallResponseValue1162', {
+ToolsCallResponseValue1177 = TypedDict('ToolsCallResponseValue1177', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue1163 = TypedDict('ToolsCallResponseValue1163', {
+ToolsCallResponseValue1178 = TypedDict('ToolsCallResponseValue1178', {
     'ok': Literal[True],
     'execution_id': str,
     'request_id': str,
@@ -13168,64 +13840,64 @@ ToolsCallResponseValue1163 = TypedDict('ToolsCallResponseValue1163', {
     'report': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue1164 = TypedDict('ToolsCallResponseValue1164', {
+ToolsCallResponseValue1179 = TypedDict('ToolsCallResponseValue1179', {
     'ok': Literal[True],
     'execution_id': str,
     'status': Literal['submitted', 'failed', 'unknown'],
     'settlement_status': Literal['unverified'],
 })
 
-ToolsCallResponseValue1165NetworksItem = TypedDict('ToolsCallResponseValue1165NetworksItem', {
+ToolsCallResponseValue1180NetworksItem = TypedDict('ToolsCallResponseValue1180NetworksItem', {
     'network': str,
     'decoded': List[str],
     'unsupported': List[str],
 })
 
-ToolsCallResponseValue1165BehaviorModels = TypedDict('ToolsCallResponseValue1165BehaviorModels', {
+ToolsCallResponseValue1180BehaviorModels = TypedDict('ToolsCallResponseValue1180BehaviorModels', {
     'configured': bool,
     'profiles': List[Dict[str, Any]],
 })
 
-ToolsCallResponseValue1165Execution = TypedDict('ToolsCallResponseValue1165Execution', {
+ToolsCallResponseValue1180Execution = TypedDict('ToolsCallResponseValue1180Execution', {
     'required_checks': List[str],
     'max_age_seconds': int,
     'one_time_claim_required': Literal[True],
 })
 
-ToolsCallResponseValue1165 = TypedDict('ToolsCallResponseValue1165', {
+ToolsCallResponseValue1180 = TypedDict('ToolsCallResponseValue1180', {
     'ok': Literal[True],
     'schema': Literal['proximus-security-capabilities-v1'],
     'engine_version': str,
     'catalog_count': int,
-    'networks': List[ToolsCallResponseValue1165NetworksItem],
-    'behavior_models': ToolsCallResponseValue1165BehaviorModels,
-    'execution': ToolsCallResponseValue1165Execution,
+    'networks': List[ToolsCallResponseValue1180NetworksItem],
+    'behavior_models': ToolsCallResponseValue1180BehaviorModels,
+    'execution': ToolsCallResponseValue1180Execution,
     'limitations': List[str],
 })
 
-ToolsCallResponseValue1166RailsItemNetworksItem = TypedDict('ToolsCallResponseValue1166RailsItemNetworksItem', {
+ToolsCallResponseValue1181RailsItemNetworksItem = TypedDict('ToolsCallResponseValue1181RailsItemNetworksItem', {
     'chain': str,
     'available': bool,
     'reason': Optional[str],
 })
 
-ToolsCallResponseValue1166RailsItem = TypedDict('ToolsCallResponseValue1166RailsItem', {
+ToolsCallResponseValue1181RailsItem = TypedDict('ToolsCallResponseValue1181RailsItem', {
     'rail': Literal['near', 'solana', 'evm', 'bitcoin'],
     'available': bool,
     'chain': Optional[str],
     'reason': Optional[str],
     'assets': List[str],
-    'networks': NotRequired[List[ToolsCallResponseValue1166RailsItemNetworksItem]],
+    'networks': NotRequired[List[ToolsCallResponseValue1181RailsItemNetworksItem]],
 })
 
-ToolsCallResponseValue1166 = TypedDict('ToolsCallResponseValue1166', {
+ToolsCallResponseValue1181 = TypedDict('ToolsCallResponseValue1181', {
     'ok': Literal[True],
     'review_billing': Literal['workspace_credits'],
     'fee_collection': Literal['explicit_transfer'],
-    'rails': List[ToolsCallResponseValue1166RailsItem],
+    'rails': List[ToolsCallResponseValue1181RailsItem],
 })
 
-ToolsCallResponseValue1167 = TypedDict('ToolsCallResponseValue1167', {
+ToolsCallResponseValue1182 = TypedDict('ToolsCallResponseValue1182', {
     'ok': Literal[True],
     'quote_id': str,
     'review_request_id': str,
@@ -13244,7 +13916,7 @@ ToolsCallResponseValue1167 = TypedDict('ToolsCallResponseValue1167', {
     'collection_status': Literal['unpaid', 'confirmed'],
 })
 
-ToolsCallResponseValue1168Settlement = TypedDict('ToolsCallResponseValue1168Settlement', {
+ToolsCallResponseValue1183Settlement = TypedDict('ToolsCallResponseValue1183Settlement', {
     'status': Literal['confirmed'],
     'transaction_reference': str,
     'block_reference': str,
@@ -13256,83 +13928,83 @@ ToolsCallResponseValue1168Settlement = TypedDict('ToolsCallResponseValue1168Sett
     'source': Literal['configured_chain_rpc'],
 })
 
-ToolsCallResponseValue1168 = TypedDict('ToolsCallResponseValue1168', {
+ToolsCallResponseValue1183 = TypedDict('ToolsCallResponseValue1183', {
     'ok': Literal[True],
     'quote_id': str,
     'replayed': bool,
-    'settlement': ToolsCallResponseValue1168Settlement,
+    'settlement': ToolsCallResponseValue1183Settlement,
 })
 
-ToolsCallResponseValue1169PolicyActionsItem = TypedDict('ToolsCallResponseValue1169PolicyActionsItem', {
+ToolsCallResponseValue1184PolicyActionsItem = TypedDict('ToolsCallResponseValue1184PolicyActionsItem', {
     'model_id': str,
     'action': Literal['observe', 'challenge', 'block'],
 })
 
-ToolsCallResponseValue1169Policy = TypedDict('ToolsCallResponseValue1169Policy', {
+ToolsCallResponseValue1184Policy = TypedDict('ToolsCallResponseValue1184Policy', {
     'mode': NotRequired[Literal['observe', 'enforce']],
     'create_cases': NotRequired[bool],
-    'actions': NotRequired[List[ToolsCallResponseValue1169PolicyActionsItem]],
+    'actions': NotRequired[List[ToolsCallResponseValue1184PolicyActionsItem]],
     'request_limit_per_minute': NotRequired[int],
     'authentication_failures_per_five_minutes': NotRequired[int],
     'probing_failures_per_five_minutes': NotRequired[int],
 })
 
-ToolsCallResponseValue1169Access = TypedDict('ToolsCallResponseValue1169Access', {
+ToolsCallResponseValue1184Access = TypedDict('ToolsCallResponseValue1184Access', {
     'period_id': str,
     'starts_at': str,
     'ends_at': str,
     'request_limit': int,
-    'plan': Literal['trial', 'monthly', 'daily'],
+    'plan': Literal['trial', 'monthly', 'daily', 'subscription'],
 })
 
-ToolsCallResponseValue1169CapabilitiesLimits = TypedDict('ToolsCallResponseValue1169CapabilitiesLimits', {
+ToolsCallResponseValue1184CapabilitiesLimits = TypedDict('ToolsCallResponseValue1184CapabilitiesLimits', {
     'events_per_batch': int,
     'body_bytes': int,
     'event_age_hours': int,
     'raw_log_retention_days': int,
 })
 
-ToolsCallResponseValue1169CapabilitiesBehaviorModels = TypedDict('ToolsCallResponseValue1169CapabilitiesBehaviorModels', {
+ToolsCallResponseValue1184CapabilitiesBehaviorModels = TypedDict('ToolsCallResponseValue1184CapabilitiesBehaviorModels', {
     'status': Literal['not_evaluated'],
     'active': List[str],
 })
 
-ToolsCallResponseValue1169CapabilitiesEnforcement = TypedDict('ToolsCallResponseValue1169CapabilitiesEnforcement', {
+ToolsCallResponseValue1184CapabilitiesEnforcement = TypedDict('ToolsCallResponseValue1184CapabilitiesEnforcement', {
     'owner': Literal['application'],
     'default_mode': Literal['observe'],
     'actions': List[Literal['observe', 'challenge', 'block']],
 })
 
-ToolsCallResponseValue1169Capabilities = TypedDict('ToolsCallResponseValue1169Capabilities', {
+ToolsCallResponseValue1184Capabilities = TypedDict('ToolsCallResponseValue1184Capabilities', {
     'version': str,
     'catalog_version': str,
     'detector_version': str,
     'model_ids': List[str],
-    'limits': ToolsCallResponseValue1169CapabilitiesLimits,
+    'limits': ToolsCallResponseValue1184CapabilitiesLimits,
     'inspection': List[str],
-    'behavior_models': ToolsCallResponseValue1169CapabilitiesBehaviorModels,
-    'enforcement': ToolsCallResponseValue1169CapabilitiesEnforcement,
+    'behavior_models': ToolsCallResponseValue1184CapabilitiesBehaviorModels,
+    'enforcement': ToolsCallResponseValue1184CapabilitiesEnforcement,
     'processing': NotRequired[str],
     'key_revocation_cache_seconds': NotRequired[int],
 })
 
-ToolsCallResponseValue1169 = TypedDict('ToolsCallResponseValue1169', {
+ToolsCallResponseValue1184 = TypedDict('ToolsCallResponseValue1184', {
     'ok': Literal[True],
     'integration_id': str,
     'environment': Literal['sandbox', 'production'],
     'revision': int,
-    'policy': ToolsCallResponseValue1169Policy,
-    'access': Optional[ToolsCallResponseValue1169Access],
-    'capabilities': ToolsCallResponseValue1169Capabilities,
+    'policy': ToolsCallResponseValue1184Policy,
+    'access': Optional[ToolsCallResponseValue1184Access],
+    'capabilities': ToolsCallResponseValue1184Capabilities,
 })
 
-ToolsCallResponseValue1170DetectionsItemEvidence = TypedDict('ToolsCallResponseValue1170DetectionsItemEvidence', {
+ToolsCallResponseValue1185DetectionsItemEvidence = TypedDict('ToolsCallResponseValue1185DetectionsItemEvidence', {
     'field': NotRequired[str],
     'signal': NotRequired[str],
     'count': NotRequired[int],
 })
 
-ToolsCallResponseValue1170DetectionsItemExplanation = TypedDict('ToolsCallResponseValue1170DetectionsItemExplanation', {
+ToolsCallResponseValue1185DetectionsItemExplanation = TypedDict('ToolsCallResponseValue1185DetectionsItemExplanation', {
     'title': str,
     'summary': str,
     'evidence': str,
@@ -13343,25 +14015,25 @@ ToolsCallResponseValue1170DetectionsItemExplanation = TypedDict('ToolsCallRespon
     'limitation': str,
 })
 
-ToolsCallResponseValue1170DetectionsItem = TypedDict('ToolsCallResponseValue1170DetectionsItem', {
+ToolsCallResponseValue1185DetectionsItem = TypedDict('ToolsCallResponseValue1185DetectionsItem', {
     'model_id': str,
     'detector_id': str,
     'detector_version': int,
     'severity': Literal['medium', 'high', 'critical'],
     'confidence': Literal['medium', 'high'],
-    'evidence': ToolsCallResponseValue1170DetectionsItemEvidence,
+    'evidence': ToolsCallResponseValue1185DetectionsItemEvidence,
     'stage': Literal['attempt', 'reported_control', 'pattern'],
-    'explanation': ToolsCallResponseValue1170DetectionsItemExplanation,
+    'explanation': ToolsCallResponseValue1185DetectionsItemExplanation,
 })
 
-ToolsCallResponseValue1170Coverage = TypedDict('ToolsCallResponseValue1170Coverage', {
+ToolsCallResponseValue1185Coverage = TypedDict('ToolsCallResponseValue1185Coverage', {
     'inspection': Literal['complete', 'metadata_only', 'truncated', 'unsupported'],
     'window_evaluated': bool,
     'window_complete': bool,
     'behavior_models': Literal['not_evaluated'],
 })
 
-ToolsCallResponseValue1170 = TypedDict('ToolsCallResponseValue1170', {
+ToolsCallResponseValue1185 = TypedDict('ToolsCallResponseValue1185', {
     'ok': Literal[True],
     'status': Literal[200],
     'id': str,
@@ -13370,22 +14042,22 @@ ToolsCallResponseValue1170 = TypedDict('ToolsCallResponseValue1170', {
     'environment': Literal['sandbox', 'production'],
     'action': Literal['observe', 'challenge', 'block'],
     'mode': Literal['observe', 'enforce'],
-    'detections': List[ToolsCallResponseValue1170DetectionsItem],
+    'detections': List[ToolsCallResponseValue1185DetectionsItem],
     'catalog_version': str,
     'detector_version': str,
     'policy_revision': int,
     'received_at': str,
     'replayed': bool,
-    'coverage': ToolsCallResponseValue1170Coverage,
+    'coverage': ToolsCallResponseValue1185Coverage,
 })
 
-ToolsCallResponseValue1171ReceiptsItem0DetectionsItemEvidence = TypedDict('ToolsCallResponseValue1171ReceiptsItem0DetectionsItemEvidence', {
+ToolsCallResponseValue1186ReceiptsItem0DetectionsItemEvidence = TypedDict('ToolsCallResponseValue1186ReceiptsItem0DetectionsItemEvidence', {
     'field': NotRequired[str],
     'signal': NotRequired[str],
     'count': NotRequired[int],
 })
 
-ToolsCallResponseValue1171ReceiptsItem0DetectionsItemExplanation = TypedDict('ToolsCallResponseValue1171ReceiptsItem0DetectionsItemExplanation', {
+ToolsCallResponseValue1186ReceiptsItem0DetectionsItemExplanation = TypedDict('ToolsCallResponseValue1186ReceiptsItem0DetectionsItemExplanation', {
     'title': str,
     'summary': str,
     'evidence': str,
@@ -13396,25 +14068,25 @@ ToolsCallResponseValue1171ReceiptsItem0DetectionsItemExplanation = TypedDict('To
     'limitation': str,
 })
 
-ToolsCallResponseValue1171ReceiptsItem0DetectionsItem = TypedDict('ToolsCallResponseValue1171ReceiptsItem0DetectionsItem', {
+ToolsCallResponseValue1186ReceiptsItem0DetectionsItem = TypedDict('ToolsCallResponseValue1186ReceiptsItem0DetectionsItem', {
     'model_id': str,
     'detector_id': str,
     'detector_version': int,
     'severity': Literal['medium', 'high', 'critical'],
     'confidence': Literal['medium', 'high'],
-    'evidence': ToolsCallResponseValue1171ReceiptsItem0DetectionsItemEvidence,
+    'evidence': ToolsCallResponseValue1186ReceiptsItem0DetectionsItemEvidence,
     'stage': Literal['attempt', 'reported_control', 'pattern'],
-    'explanation': ToolsCallResponseValue1171ReceiptsItem0DetectionsItemExplanation,
+    'explanation': ToolsCallResponseValue1186ReceiptsItem0DetectionsItemExplanation,
 })
 
-ToolsCallResponseValue1171ReceiptsItem0Coverage = TypedDict('ToolsCallResponseValue1171ReceiptsItem0Coverage', {
+ToolsCallResponseValue1186ReceiptsItem0Coverage = TypedDict('ToolsCallResponseValue1186ReceiptsItem0Coverage', {
     'inspection': Literal['complete', 'metadata_only', 'truncated', 'unsupported'],
     'window_evaluated': bool,
     'window_complete': bool,
     'behavior_models': Literal['not_evaluated'],
 })
 
-ToolsCallResponseValue1171ReceiptsItem0 = TypedDict('ToolsCallResponseValue1171ReceiptsItem0', {
+ToolsCallResponseValue1186ReceiptsItem0 = TypedDict('ToolsCallResponseValue1186ReceiptsItem0', {
     'ok': Literal[True],
     'status': Literal[200],
     'id': str,
@@ -13423,25 +14095,25 @@ ToolsCallResponseValue1171ReceiptsItem0 = TypedDict('ToolsCallResponseValue1171R
     'environment': Literal['sandbox', 'production'],
     'action': Literal['observe', 'challenge', 'block'],
     'mode': Literal['observe', 'enforce'],
-    'detections': List[ToolsCallResponseValue1171ReceiptsItem0DetectionsItem],
+    'detections': List[ToolsCallResponseValue1186ReceiptsItem0DetectionsItem],
     'catalog_version': str,
     'detector_version': str,
     'policy_revision': int,
     'received_at': str,
     'replayed': bool,
-    'coverage': ToolsCallResponseValue1171ReceiptsItem0Coverage,
+    'coverage': ToolsCallResponseValue1186ReceiptsItem0Coverage,
 })
 
-ToolsCallResponseValue1171ReceiptsItem1 = TypedDict('ToolsCallResponseValue1171ReceiptsItem1', {
+ToolsCallResponseValue1186ReceiptsItem1 = TypedDict('ToolsCallResponseValue1186ReceiptsItem1', {
     'ok': Literal[False],
     'event_id': str,
     'status': int,
     'error': str,
 })
 
-ToolsCallResponseValue1171 = TypedDict('ToolsCallResponseValue1171', {
+ToolsCallResponseValue1186 = TypedDict('ToolsCallResponseValue1186', {
     'ok': bool,
-    'receipts': List[Union[ToolsCallResponseValue1171ReceiptsItem0, ToolsCallResponseValue1171ReceiptsItem1]],
+    'receipts': List[Union[ToolsCallResponseValue1186ReceiptsItem0, ToolsCallResponseValue1186ReceiptsItem1]],
 })
 
 ToolsCallResponseValue20Metadata = TypedDict('ToolsCallResponseValue20Metadata', {
@@ -14089,73 +14761,163 @@ ToolsCallResponseValue273 = TypedDict('ToolsCallResponseValue273', {
     'data': Dict[str, Any],
 })
 
-ToolsCallResponseValue274Usage = TypedDict('ToolsCallResponseValue274Usage', {
-    'prompt_tokens': NotRequired[int],
-    'completion_tokens': NotRequired[int],
-    'total_tokens': NotRequired[int],
-})
-
-ToolsCallResponseValue274ChoicesItemMessage = TypedDict('ToolsCallResponseValue274ChoicesItemMessage', {
-    'role': NotRequired[Literal['assistant']],
-    'content': NotRequired[Optional[str]],
-    'tool_calls': NotRequired[List[Dict[str, Any]]],
-})
-
-ToolsCallResponseValue274ChoicesItem = TypedDict('ToolsCallResponseValue274ChoicesItem', {
-    'index': Literal[0],
-    'message': ToolsCallResponseValue274ChoicesItemMessage,
-    'finish_reason': Literal['stop', 'length', 'tool_calls'],
-})
-
 ToolsCallResponseValue274 = TypedDict('ToolsCallResponseValue274', {
-    'id': str,
-    'object': Literal['chat.completion'],
-    'created': int,
-    'model': Literal['proxy-1'],
-    'usage': ToolsCallResponseValue274Usage,
-    'choices': List[ToolsCallResponseValue274ChoicesItem],
-})
-
-ToolsCallResponseValue275Usage = TypedDict('ToolsCallResponseValue275Usage', {
-    'prompt_tokens': NotRequired[int],
-    'completion_tokens': NotRequired[int],
-    'total_tokens': NotRequired[int],
-})
-
-ToolsCallResponseValue275ChoicesItemMessage = TypedDict('ToolsCallResponseValue275ChoicesItemMessage', {
-    'role': NotRequired[Literal['assistant']],
-    'content': NotRequired[Optional[str]],
-    'tool_calls': NotRequired[List[Dict[str, Any]]],
-})
-
-ToolsCallResponseValue275ChoicesItem = TypedDict('ToolsCallResponseValue275ChoicesItem', {
-    'index': Literal[0],
-    'message': ToolsCallResponseValue275ChoicesItemMessage,
-    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+    'ok': Literal[True],
+    'data': Dict[str, Any],
 })
 
 ToolsCallResponseValue275 = TypedDict('ToolsCallResponseValue275', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue276 = TypedDict('ToolsCallResponseValue276', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue277 = TypedDict('ToolsCallResponseValue277', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue278 = TypedDict('ToolsCallResponseValue278', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue279 = TypedDict('ToolsCallResponseValue279', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue280 = TypedDict('ToolsCallResponseValue280', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue281 = TypedDict('ToolsCallResponseValue281', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue282 = TypedDict('ToolsCallResponseValue282', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue283 = TypedDict('ToolsCallResponseValue283', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue284 = TypedDict('ToolsCallResponseValue284', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue285 = TypedDict('ToolsCallResponseValue285', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue286 = TypedDict('ToolsCallResponseValue286', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+ToolsCallResponseValue287Context = TypedDict('ToolsCallResponseValue287Context', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
+})
+
+ToolsCallResponseValue287Usage = TypedDict('ToolsCallResponseValue287Usage', {
+    'prompt_tokens': NotRequired[int],
+    'completion_tokens': NotRequired[int],
+    'total_tokens': NotRequired[int],
+})
+
+ToolsCallResponseValue287ChoicesItemMessage = TypedDict('ToolsCallResponseValue287ChoicesItemMessage', {
+    'role': NotRequired[Literal['assistant']],
+    'content': NotRequired[Optional[str]],
+    'tool_calls': NotRequired[List[Dict[str, Any]]],
+})
+
+ToolsCallResponseValue287ChoicesItem = TypedDict('ToolsCallResponseValue287ChoicesItem', {
+    'index': Literal[0],
+    'message': ToolsCallResponseValue287ChoicesItemMessage,
+    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+})
+
+ToolsCallResponseValue287 = TypedDict('ToolsCallResponseValue287', {
+    'context': NotRequired[ToolsCallResponseValue287Context],
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
     'model': Literal['proxy-1'],
-    'usage': ToolsCallResponseValue275Usage,
-    'choices': List[ToolsCallResponseValue275ChoicesItem],
+    'usage': ToolsCallResponseValue287Usage,
+    'choices': List[ToolsCallResponseValue287ChoicesItem],
 })
 
-ToolsCallResponseValue276DataItem = TypedDict('ToolsCallResponseValue276DataItem', {
+ToolsCallResponseValue288 = TypedDict('ToolsCallResponseValue288', {
+    'message': int,
+    'offset': int,
+    'content': str,
+    'total_characters': int,
+    'next_offset': Optional[int],
+    'format': NotRequired[str],
+})
+
+ToolsCallResponseValue289Context = TypedDict('ToolsCallResponseValue289Context', {
+    'compacted': NotRequired[Literal[True]],
+    'original_messages': NotRequired[int],
+    'retained': NotRequired[Literal[True]],
+    'read_url': NotRequired[str],
+})
+
+ToolsCallResponseValue289Usage = TypedDict('ToolsCallResponseValue289Usage', {
+    'prompt_tokens': NotRequired[int],
+    'completion_tokens': NotRequired[int],
+    'total_tokens': NotRequired[int],
+})
+
+ToolsCallResponseValue289ChoicesItemMessage = TypedDict('ToolsCallResponseValue289ChoicesItemMessage', {
+    'role': NotRequired[Literal['assistant']],
+    'content': NotRequired[Optional[str]],
+    'tool_calls': NotRequired[List[Dict[str, Any]]],
+})
+
+ToolsCallResponseValue289ChoicesItem = TypedDict('ToolsCallResponseValue289ChoicesItem', {
+    'index': Literal[0],
+    'message': ToolsCallResponseValue289ChoicesItemMessage,
+    'finish_reason': Literal['stop', 'length', 'tool_calls'],
+})
+
+ToolsCallResponseValue289 = TypedDict('ToolsCallResponseValue289', {
+    'context': NotRequired[ToolsCallResponseValue289Context],
+    'id': str,
+    'object': Literal['chat.completion'],
+    'created': int,
+    'model': Literal['proxy-1'],
+    'usage': ToolsCallResponseValue289Usage,
+    'choices': List[ToolsCallResponseValue289ChoicesItem],
+})
+
+ToolsCallResponseValue290DataItem = TypedDict('ToolsCallResponseValue290DataItem', {
     'id': Literal['proxy-1'],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
 })
 
-ToolsCallResponseValue276 = TypedDict('ToolsCallResponseValue276', {
+ToolsCallResponseValue290 = TypedDict('ToolsCallResponseValue290', {
     'object': NotRequired[Literal['list']],
-    'data': NotRequired[List[ToolsCallResponseValue276DataItem]],
+    'data': NotRequired[List[ToolsCallResponseValue290DataItem]],
 })
 
-ToolsCallResponseValue277Capabilities = TypedDict('ToolsCallResponseValue277Capabilities', {
+ToolsCallResponseValue291Capabilities = TypedDict('ToolsCallResponseValue291Capabilities', {
     'images': bool,
     'server_images': bool,
     'events': int,
@@ -14170,14 +14932,14 @@ ToolsCallResponseValue277Capabilities = TypedDict('ToolsCallResponseValue277Capa
     'workspace_policy': Literal['allow_all', 'standard'],
 })
 
-ToolsCallResponseValue277BillingTrial = TypedDict('ToolsCallResponseValue277BillingTrial', {
+ToolsCallResponseValue291BillingTrial = TypedDict('ToolsCallResponseValue291BillingTrial', {
     'minutes': int,
     'starts_on': Literal['first_message'],
     'allow_all_expires_with_trial': bool,
     'automatic_renewal': bool,
 })
 
-ToolsCallResponseValue277BillingActivation = TypedDict('ToolsCallResponseValue277BillingActivation', {
+ToolsCallResponseValue291BillingActivation = TypedDict('ToolsCallResponseValue291BillingActivation', {
     'scope': str,
     'path': str,
     'tool': str,
@@ -14187,7 +14949,7 @@ ToolsCallResponseValue277BillingActivation = TypedDict('ToolsCallResponseValue27
     'metered_api_key_cap': bool,
 })
 
-ToolsCallResponseValue277Billing = TypedDict('ToolsCallResponseValue277Billing', {
+ToolsCallResponseValue291Billing = TypedDict('ToolsCallResponseValue291Billing', {
     'mode': Literal['access_pass'],
     'credits_per_day': NotRequired[float],
     'credits_per_hour': float,
@@ -14195,17 +14957,17 @@ ToolsCallResponseValue277Billing = TypedDict('ToolsCallResponseValue277Billing',
     'max_hours': int,
     'usd_per_credit': float,
     'additional_message_credits': float,
-    'trial': ToolsCallResponseValue277BillingTrial,
-    'activation': ToolsCallResponseValue277BillingActivation,
+    'trial': ToolsCallResponseValue291BillingTrial,
+    'activation': ToolsCallResponseValue291BillingActivation,
 })
 
-ToolsCallResponseValue277Limits = TypedDict('ToolsCallResponseValue277Limits', {
+ToolsCallResponseValue291Limits = TypedDict('ToolsCallResponseValue291Limits', {
     'input_bytes': int,
     'output_tokens': int,
     'messages_per_minute': int,
 })
 
-ToolsCallResponseValue277 = TypedDict('ToolsCallResponseValue277', {
+ToolsCallResponseValue291 = TypedDict('ToolsCallResponseValue291', {
     'model': str,
     'environment': Literal['sandbox', 'production'],
     'protocol': Literal[2],
@@ -14225,22 +14987,35 @@ ToolsCallResponseValue277 = TypedDict('ToolsCallResponseValue277', {
     'trial_expires_at': NotRequired[Optional[str]],
     'trial_message_limit': NotRequired[int],
     'trial_token_limit': NotRequired[int],
-    'capabilities': ToolsCallResponseValue277Capabilities,
-    'billing': ToolsCallResponseValue277Billing,
-    'limits': ToolsCallResponseValue277Limits,
+    'capabilities': ToolsCallResponseValue291Capabilities,
+    'billing': ToolsCallResponseValue291Billing,
+    'limits': ToolsCallResponseValue291Limits,
     'manage_url': str,
 })
 
-ToolsCallResponseValue278 = TypedDict('ToolsCallResponseValue278', {
+ToolsCallResponseValue292 = TypedDict('ToolsCallResponseValue292', {
     'id': str,
     'replay': bool,
 })
 
-ToolsCallResponseValue279 = TypedDict('ToolsCallResponseValue279', {
+ToolsCallResponseValue293 = TypedDict('ToolsCallResponseValue293', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue280Outcome = TypedDict('ToolsCallResponseValue280Outcome', {
+ToolsCallResponseValue294ErrorReport = TypedDict('ToolsCallResponseValue294ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue294Outcome = TypedDict('ToolsCallResponseValue294Outcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
     'reason': NotRequired[Optional[str]],
@@ -14248,21 +15023,22 @@ ToolsCallResponseValue280Outcome = TypedDict('ToolsCallResponseValue280Outcome',
     'evidence': List[str],
 })
 
-ToolsCallResponseValue280InputRequest = TypedDict('ToolsCallResponseValue280InputRequest', {
+ToolsCallResponseValue294InputRequest = TypedDict('ToolsCallResponseValue294InputRequest', {
     'id': NotRequired[str],
     'question': NotRequired[str],
     'options': NotRequired[List[str]],
 })
 
-ToolsCallResponseValue280 = TypedDict('ToolsCallResponseValue280', {
+ToolsCallResponseValue294 = TypedDict('ToolsCallResponseValue294', {
+    'error_report': NotRequired[ToolsCallResponseValue294ErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
-    'outcome': NotRequired[ToolsCallResponseValue280Outcome],
+    'outcome': NotRequired[ToolsCallResponseValue294Outcome],
     'runtime': NotRequired[str],
     'output': str,
     'error': NotRequired[Optional[str]],
-    'input_request': NotRequired[ToolsCallResponseValue280InputRequest],
+    'input_request': NotRequired[ToolsCallResponseValue294InputRequest],
     'waiting_for_resources': NotRequired[bool],
     'plan': NotRequired[Any],
     'resources': NotRequired[List[Dict[str, Any]]],
@@ -14271,7 +15047,20 @@ ToolsCallResponseValue280 = TypedDict('ToolsCallResponseValue280', {
     'usage': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallResponseValue281Outcome = TypedDict('ToolsCallResponseValue281Outcome', {
+ToolsCallResponseValue295ErrorReport = TypedDict('ToolsCallResponseValue295ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue295Outcome = TypedDict('ToolsCallResponseValue295Outcome', {
     'version': Literal[1],
     'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
     'reason': NotRequired[Optional[str]],
@@ -14279,21 +15068,22 @@ ToolsCallResponseValue281Outcome = TypedDict('ToolsCallResponseValue281Outcome',
     'evidence': List[str],
 })
 
-ToolsCallResponseValue281InputRequest = TypedDict('ToolsCallResponseValue281InputRequest', {
+ToolsCallResponseValue295InputRequest = TypedDict('ToolsCallResponseValue295InputRequest', {
     'id': NotRequired[str],
     'question': NotRequired[str],
     'options': NotRequired[List[str]],
 })
 
-ToolsCallResponseValue281 = TypedDict('ToolsCallResponseValue281', {
+ToolsCallResponseValue295 = TypedDict('ToolsCallResponseValue295', {
+    'error_report': NotRequired[ToolsCallResponseValue295ErrorReport],
     'id': str,
     'state': str,
     'settled': bool,
-    'outcome': NotRequired[ToolsCallResponseValue281Outcome],
+    'outcome': NotRequired[ToolsCallResponseValue295Outcome],
     'runtime': NotRequired[str],
     'output': str,
     'error': NotRequired[Optional[str]],
-    'input_request': NotRequired[ToolsCallResponseValue281InputRequest],
+    'input_request': NotRequired[ToolsCallResponseValue295InputRequest],
     'waiting_for_resources': NotRequired[bool],
     'plan': NotRequired[Any],
     'resources': NotRequired[List[Dict[str, Any]]],
@@ -14302,15 +15092,60 @@ ToolsCallResponseValue281 = TypedDict('ToolsCallResponseValue281', {
     'usage': NotRequired[Dict[str, Any]],
 })
 
-ToolsCallResponseValue282 = TypedDict('ToolsCallResponseValue282', {
+ToolsCallResponseValue296ErrorReport = TypedDict('ToolsCallResponseValue296ErrorReport', {
+    'code': NotRequired[str],
+    'message': NotRequired[str],
+    'stage': NotRequired[str],
+    'reply_id': NotRequired[str],
+    'conversation_id': NotRequired[str],
+    'retryable': NotRequired[bool],
+    'retry_action': NotRequired[str],
+    'round': NotRequired[int],
+    'created_at': NotRequired[str],
+    'updated_at': NotRequired[str],
+})
+
+ToolsCallResponseValue296Outcome = TypedDict('ToolsCallResponseValue296Outcome', {
+    'version': Literal[1],
+    'status': Literal['running', 'waiting', 'completed', 'partial', 'blocked', 'cancelled'],
+    'reason': NotRequired[Optional[str]],
+    'remaining': List[str],
+    'evidence': List[str],
+})
+
+ToolsCallResponseValue296InputRequest = TypedDict('ToolsCallResponseValue296InputRequest', {
+    'id': NotRequired[str],
+    'question': NotRequired[str],
+    'options': NotRequired[List[str]],
+})
+
+ToolsCallResponseValue296 = TypedDict('ToolsCallResponseValue296', {
+    'error_report': NotRequired[ToolsCallResponseValue296ErrorReport],
+    'id': str,
+    'state': str,
+    'settled': bool,
+    'outcome': NotRequired[ToolsCallResponseValue296Outcome],
+    'runtime': NotRequired[str],
+    'output': str,
+    'error': NotRequired[Optional[str]],
+    'input_request': NotRequired[ToolsCallResponseValue296InputRequest],
+    'waiting_for_resources': NotRequired[bool],
+    'plan': NotRequired[Any],
+    'resources': NotRequired[List[Dict[str, Any]]],
+    'execution': NotRequired[Any],
+    'next_actions': NotRequired[List[Any]],
+    'usage': NotRequired[Dict[str, Any]],
+})
+
+ToolsCallResponseValue297 = TypedDict('ToolsCallResponseValue297', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue283 = TypedDict('ToolsCallResponseValue283', {
+ToolsCallResponseValue298 = TypedDict('ToolsCallResponseValue298', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue284RecordsItem = TypedDict('ToolsCallResponseValue284RecordsItem', {
+ToolsCallResponseValue299RecordsItem = TypedDict('ToolsCallResponseValue299RecordsItem', {
     'id': str,
     'kind': str,
     'name': str,
@@ -14323,8 +15158,8 @@ ToolsCallResponseValue284RecordsItem = TypedDict('ToolsCallResponseValue284Recor
     'unavailable': NotRequired[bool],
 })
 
-ToolsCallResponseValue284 = TypedDict('ToolsCallResponseValue284', {
-    'records': List[ToolsCallResponseValue284RecordsItem],
+ToolsCallResponseValue299 = TypedDict('ToolsCallResponseValue299', {
+    'records': List[ToolsCallResponseValue299RecordsItem],
     'page': int,
     'total': int,
     'has_more': bool,
@@ -14332,7 +15167,7 @@ ToolsCallResponseValue284 = TypedDict('ToolsCallResponseValue284', {
     'state': str,
 })
 
-ToolsCallResponseValue285 = TypedDict('ToolsCallResponseValue285', {
+ToolsCallResponseValue2100 = TypedDict('ToolsCallResponseValue2100', {
     'id': str,
     'edited_at': NotRequired[str],
     'name': str,
@@ -14342,12 +15177,12 @@ ToolsCallResponseValue285 = TypedDict('ToolsCallResponseValue285', {
     'data': str,
 })
 
-ToolsCallResponseValue286 = TypedDict('ToolsCallResponseValue286', {
+ToolsCallResponseValue2101 = TypedDict('ToolsCallResponseValue2101', {
     'ok': Literal[True],
     'archived': bool,
 })
 
-ToolsCallResponseValue287ItemsItem = TypedDict('ToolsCallResponseValue287ItemsItem', {
+ToolsCallResponseValue2102ItemsItem = TypedDict('ToolsCallResponseValue2102ItemsItem', {
     'kind': str,
     'id': str,
     'title': str,
@@ -14355,14 +15190,14 @@ ToolsCallResponseValue287ItemsItem = TypedDict('ToolsCallResponseValue287ItemsIt
     'source': NotRequired[str],
 })
 
-ToolsCallResponseValue287 = TypedDict('ToolsCallResponseValue287', {
-    'items': List[ToolsCallResponseValue287ItemsItem],
+ToolsCallResponseValue2102 = TypedDict('ToolsCallResponseValue2102', {
+    'items': List[ToolsCallResponseValue2102ItemsItem],
     'has_more': bool,
     'page': int,
     'environment': str,
 })
 
-ToolsCallResponseValue288 = TypedDict('ToolsCallResponseValue288', {
+ToolsCallResponseValue2103 = TypedDict('ToolsCallResponseValue2103', {
     'kind': str,
     'id': str,
     'title': str,
@@ -14373,14 +15208,14 @@ ToolsCallResponseValue288 = TypedDict('ToolsCallResponseValue288', {
     'retrieved_at': str,
 })
 
-ToolsCallResponseValue2890SourcesItem = TypedDict('ToolsCallResponseValue2890SourcesItem', {
+ToolsCallResponseValue21040SourcesItem = TypedDict('ToolsCallResponseValue21040SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue2890 = TypedDict('ToolsCallResponseValue2890', {
+ToolsCallResponseValue21040 = TypedDict('ToolsCallResponseValue21040', {
     'content': str,
-    'sources': List[ToolsCallResponseValue2890SourcesItem],
+    'sources': List[ToolsCallResponseValue21040SourcesItem],
     'next_offset': NotRequired[Optional[int]],
     'truncated': NotRequired[bool],
     'source': NotRequired[str],
@@ -14388,25 +15223,25 @@ ToolsCallResponseValue2890 = TypedDict('ToolsCallResponseValue2890', {
     'id': NotRequired[str],
 })
 
-ToolsCallResponseValue2891ItemsItem = TypedDict('ToolsCallResponseValue2891ItemsItem', {
+ToolsCallResponseValue21041ItemsItem = TypedDict('ToolsCallResponseValue21041ItemsItem', {
     'kind': str,
     'id': str,
     'title': str,
 })
 
-ToolsCallResponseValue2891SourcesItem = TypedDict('ToolsCallResponseValue2891SourcesItem', {
+ToolsCallResponseValue21041SourcesItem = TypedDict('ToolsCallResponseValue21041SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue2891 = TypedDict('ToolsCallResponseValue2891', {
-    'items': List[ToolsCallResponseValue2891ItemsItem],
+ToolsCallResponseValue21041 = TypedDict('ToolsCallResponseValue21041', {
+    'items': List[ToolsCallResponseValue21041ItemsItem],
     'page': int,
     'has_more': bool,
-    'sources': List[ToolsCallResponseValue2891SourcesItem],
+    'sources': List[ToolsCallResponseValue21041SourcesItem],
 })
 
-ToolsCallResponseValue2892RecordsItem = TypedDict('ToolsCallResponseValue2892RecordsItem', {
+ToolsCallResponseValue21042RecordsItem = TypedDict('ToolsCallResponseValue21042RecordsItem', {
     'provider': str,
     'source': str,
     'endpoint': str,
@@ -14414,42 +15249,42 @@ ToolsCallResponseValue2892RecordsItem = TypedDict('ToolsCallResponseValue2892Rec
     'data': Optional[Any],
 })
 
-ToolsCallResponseValue2892SourcesItem = TypedDict('ToolsCallResponseValue2892SourcesItem', {
+ToolsCallResponseValue21042SourcesItem = TypedDict('ToolsCallResponseValue21042SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue2892 = TypedDict('ToolsCallResponseValue2892', {
+ToolsCallResponseValue21042 = TypedDict('ToolsCallResponseValue21042', {
     'id': str,
-    'records': List[ToolsCallResponseValue2892RecordsItem],
-    'sources': List[ToolsCallResponseValue2892SourcesItem],
+    'records': List[ToolsCallResponseValue21042RecordsItem],
+    'sources': List[ToolsCallResponseValue21042SourcesItem],
 })
 
-ToolsCallResponseValue2893ItemsItem = TypedDict('ToolsCallResponseValue2893ItemsItem', {
+ToolsCallResponseValue21043ItemsItem = TypedDict('ToolsCallResponseValue21043ItemsItem', {
     'package': Dict[str, Any],
     'status': str,
     'advisories': NotRequired[List[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2893SourcesItem = TypedDict('ToolsCallResponseValue2893SourcesItem', {
+ToolsCallResponseValue21043SourcesItem = TypedDict('ToolsCallResponseValue21043SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue2893 = TypedDict('ToolsCallResponseValue2893', {
+ToolsCallResponseValue21043 = TypedDict('ToolsCallResponseValue21043', {
     'provider': str,
-    'items': List[ToolsCallResponseValue2893ItemsItem],
-    'sources': List[ToolsCallResponseValue2893SourcesItem],
+    'items': List[ToolsCallResponseValue21043ItemsItem],
+    'sources': List[ToolsCallResponseValue21043SourcesItem],
 })
 
-ToolsCallResponseValue290SourcesItem = TypedDict('ToolsCallResponseValue290SourcesItem', {
+ToolsCallResponseValue2105SourcesItem = TypedDict('ToolsCallResponseValue2105SourcesItem', {
     'title': str,
     'url': str,
 })
 
-ToolsCallResponseValue290 = TypedDict('ToolsCallResponseValue290', {
+ToolsCallResponseValue2105 = TypedDict('ToolsCallResponseValue2105', {
     'content': str,
-    'sources': List[ToolsCallResponseValue290SourcesItem],
+    'sources': List[ToolsCallResponseValue2105SourcesItem],
     'next_offset': NotRequired[Optional[int]],
     'truncated': NotRequired[bool],
     'source': NotRequired[str],
@@ -14457,7 +15292,7 @@ ToolsCallResponseValue290 = TypedDict('ToolsCallResponseValue290', {
     'id': NotRequired[str],
 })
 
-ToolsCallResponseValue291OffersItemResources = TypedDict('ToolsCallResponseValue291OffersItemResources', {
+ToolsCallResponseValue2106OffersItemResources = TypedDict('ToolsCallResponseValue2106OffersItemResources', {
     'credits_per_minute': int,
     'available_slots': int,
     'total_slots': int,
@@ -14467,17 +15302,17 @@ ToolsCallResponseValue291OffersItemResources = TypedDict('ToolsCallResponseValue
     'daily_limit_reached': NotRequired[bool],
 })
 
-ToolsCallResponseValue291OffersItem = TypedDict('ToolsCallResponseValue291OffersItem', {
+ToolsCallResponseValue2106OffersItem = TypedDict('ToolsCallResponseValue2106OffersItem', {
     'id': Literal['website', 'reviews'],
     'status': Literal['available', 'busy', 'daily_limit', 'unavailable'],
     'workloads': List[str],
     'website_profiles': List[str],
-    'resources': NotRequired[ToolsCallResponseValue291OffersItemResources],
+    'resources': NotRequired[ToolsCallResponseValue2106OffersItemResources],
 })
 
-ToolsCallResponseValue291 = TypedDict('ToolsCallResponseValue291', {
+ToolsCallResponseValue2106 = TypedDict('ToolsCallResponseValue2106', {
     'available': bool,
-    'offers': List[ToolsCallResponseValue291OffersItem],
+    'offers': List[ToolsCallResponseValue2106OffersItem],
     'workloads': List[str],
     'website_profiles': List[str],
     'review_workers': bool,
@@ -14488,7 +15323,7 @@ ToolsCallResponseValue291 = TypedDict('ToolsCallResponseValue291', {
     'bounded_execution': Literal[True],
 })
 
-ToolsCallResponseValue292MarketsItem = TypedDict('ToolsCallResponseValue292MarketsItem', {
+ToolsCallResponseValue2107MarketsItem = TypedDict('ToolsCallResponseValue2107MarketsItem', {
     'id': str,
     'name': str,
     'tier': str,
@@ -14497,15 +15332,15 @@ ToolsCallResponseValue292MarketsItem = TypedDict('ToolsCallResponseValue292Marke
     'available_hosts': Optional[float],
 })
 
-ToolsCallResponseValue292 = TypedDict('ToolsCallResponseValue292', {
+ToolsCallResponseValue2107 = TypedDict('ToolsCallResponseValue2107', {
     'source': Literal['nosana'],
     'status': Literal['live', 'partial', 'unavailable'],
     'fetched_at': str,
     'rental_available': Literal[False],
-    'markets': List[ToolsCallResponseValue292MarketsItem],
+    'markets': List[ToolsCallResponseValue2107MarketsItem],
 })
 
-ToolsCallResponseValue293TargetsItem = TypedDict('ToolsCallResponseValue293TargetsItem', {
+ToolsCallResponseValue2108TargetsItem = TypedDict('ToolsCallResponseValue2108TargetsItem', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -14520,11 +15355,11 @@ ToolsCallResponseValue293TargetsItem = TypedDict('ToolsCallResponseValue293Targe
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue293 = TypedDict('ToolsCallResponseValue293', {
-    'targets': List[ToolsCallResponseValue293TargetsItem],
+ToolsCallResponseValue2108 = TypedDict('ToolsCallResponseValue2108', {
+    'targets': List[ToolsCallResponseValue2108TargetsItem],
 })
 
-ToolsCallResponseValue294Target = TypedDict('ToolsCallResponseValue294Target', {
+ToolsCallResponseValue2109Target = TypedDict('ToolsCallResponseValue2109Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -14539,12 +15374,12 @@ ToolsCallResponseValue294Target = TypedDict('ToolsCallResponseValue294Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue294 = TypedDict('ToolsCallResponseValue294', {
-    'target': ToolsCallResponseValue294Target,
+ToolsCallResponseValue2109 = TypedDict('ToolsCallResponseValue2109', {
+    'target': ToolsCallResponseValue2109Target,
     'reused': bool,
 })
 
-ToolsCallResponseValue295Target = TypedDict('ToolsCallResponseValue295Target', {
+ToolsCallResponseValue2110Target = TypedDict('ToolsCallResponseValue2110Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -14559,15 +15394,15 @@ ToolsCallResponseValue295Target = TypedDict('ToolsCallResponseValue295Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue295 = TypedDict('ToolsCallResponseValue295', {
-    'target': ToolsCallResponseValue295Target,
+ToolsCallResponseValue2110 = TypedDict('ToolsCallResponseValue2110', {
+    'target': ToolsCallResponseValue2110Target,
 })
 
-ToolsCallResponseValue296 = TypedDict('ToolsCallResponseValue296', {
+ToolsCallResponseValue2111 = TypedDict('ToolsCallResponseValue2111', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue297Target = TypedDict('ToolsCallResponseValue297Target', {
+ToolsCallResponseValue2112Target = TypedDict('ToolsCallResponseValue2112Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -14582,11 +15417,11 @@ ToolsCallResponseValue297Target = TypedDict('ToolsCallResponseValue297Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue297 = TypedDict('ToolsCallResponseValue297', {
-    'target': ToolsCallResponseValue297Target,
+ToolsCallResponseValue2112 = TypedDict('ToolsCallResponseValue2112', {
+    'target': ToolsCallResponseValue2112Target,
 })
 
-ToolsCallResponseValue298Target = TypedDict('ToolsCallResponseValue298Target', {
+ToolsCallResponseValue2113Target = TypedDict('ToolsCallResponseValue2113Target', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -14601,11 +15436,11 @@ ToolsCallResponseValue298Target = TypedDict('ToolsCallResponseValue298Target', {
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue298 = TypedDict('ToolsCallResponseValue298', {
-    'target': ToolsCallResponseValue298Target,
+ToolsCallResponseValue2113 = TypedDict('ToolsCallResponseValue2113', {
+    'target': ToolsCallResponseValue2113Target,
 })
 
-ToolsCallResponseValue299TargetsItem = TypedDict('ToolsCallResponseValue299TargetsItem', {
+ToolsCallResponseValue2114TargetsItem = TypedDict('ToolsCallResponseValue2114TargetsItem', {
     'id': str,
     'origin': str,
     'challenge': str,
@@ -14620,23 +15455,23 @@ ToolsCallResponseValue299TargetsItem = TypedDict('ToolsCallResponseValue299Targe
     'verification_method': Optional[str],
 })
 
-ToolsCallResponseValue299 = TypedDict('ToolsCallResponseValue299', {
-    'targets': List[ToolsCallResponseValue299TargetsItem],
+ToolsCallResponseValue2114 = TypedDict('ToolsCallResponseValue2114', {
+    'targets': List[ToolsCallResponseValue2114TargetsItem],
     'total': int,
 })
 
-ToolsCallResponseValue2100DomainsItem = TypedDict('ToolsCallResponseValue2100DomainsItem', {
+ToolsCallResponseValue2115DomainsItem = TypedDict('ToolsCallResponseValue2115DomainsItem', {
     'domain': str,
     'hosts': int,
     'connections': int,
 })
 
-ToolsCallResponseValue2100 = TypedDict('ToolsCallResponseValue2100', {
-    'domains': List[ToolsCallResponseValue2100DomainsItem],
+ToolsCallResponseValue2115 = TypedDict('ToolsCallResponseValue2115', {
+    'domains': List[ToolsCallResponseValue2115DomainsItem],
     'total': int,
 })
 
-ToolsCallResponseValue2101RowsItem = TypedDict('ToolsCallResponseValue2101RowsItem', {
+ToolsCallResponseValue2116RowsItem = TypedDict('ToolsCallResponseValue2116RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -14653,29 +15488,29 @@ ToolsCallResponseValue2101RowsItem = TypedDict('ToolsCallResponseValue2101RowsIt
     'summary': Dict[str, Any],
 })
 
-ToolsCallResponseValue2101Target = TypedDict('ToolsCallResponseValue2101Target', {
+ToolsCallResponseValue2116Target = TypedDict('ToolsCallResponseValue2116Target', {
     'id': str,
     'kind': str,
     'name': str,
     'location': str,
 })
 
-ToolsCallResponseValue2101Findings = TypedDict('ToolsCallResponseValue2101Findings', {
+ToolsCallResponseValue2116Findings = TypedDict('ToolsCallResponseValue2116Findings', {
     'open': int,
     'resolved': int,
     'accepted': int,
     'false_positive': int,
 })
 
-ToolsCallResponseValue2101 = TypedDict('ToolsCallResponseValue2101', {
-    'rows': List[ToolsCallResponseValue2101RowsItem],
+ToolsCallResponseValue2116 = TypedDict('ToolsCallResponseValue2116', {
+    'rows': List[ToolsCallResponseValue2116RowsItem],
     'total': int,
     'next': Optional[int],
-    'target': Optional[ToolsCallResponseValue2101Target],
-    'findings': Optional[ToolsCallResponseValue2101Findings],
+    'target': Optional[ToolsCallResponseValue2116Target],
+    'findings': Optional[ToolsCallResponseValue2116Findings],
 })
 
-ToolsCallResponseValue2102RowsItem = TypedDict('ToolsCallResponseValue2102RowsItem', {
+ToolsCallResponseValue2117RowsItem = TypedDict('ToolsCallResponseValue2117RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -14688,18 +15523,18 @@ ToolsCallResponseValue2102RowsItem = TypedDict('ToolsCallResponseValue2102RowsIt
     'budget': NotRequired[Optional[float]],
 })
 
-ToolsCallResponseValue2102Next = TypedDict('ToolsCallResponseValue2102Next', {
+ToolsCallResponseValue2117Next = TypedDict('ToolsCallResponseValue2117Next', {
     'website': int,
     'protocol': int,
 })
 
-ToolsCallResponseValue2102 = TypedDict('ToolsCallResponseValue2102', {
-    'rows': List[ToolsCallResponseValue2102RowsItem],
+ToolsCallResponseValue2117 = TypedDict('ToolsCallResponseValue2117', {
+    'rows': List[ToolsCallResponseValue2117RowsItem],
     'total': int,
-    'next': Optional[ToolsCallResponseValue2102Next],
+    'next': Optional[ToolsCallResponseValue2117Next],
 })
 
-ToolsCallResponseValue2103RowsItem = TypedDict('ToolsCallResponseValue2103RowsItem', {
+ToolsCallResponseValue2118RowsItem = TypedDict('ToolsCallResponseValue2118RowsItem', {
     'id': str,
     'kind': Literal['website', 'protocol'],
     'name': str,
@@ -14712,18 +15547,18 @@ ToolsCallResponseValue2103RowsItem = TypedDict('ToolsCallResponseValue2103RowsIt
     'budget': NotRequired[Optional[float]],
 })
 
-ToolsCallResponseValue2103Next = TypedDict('ToolsCallResponseValue2103Next', {
+ToolsCallResponseValue2118Next = TypedDict('ToolsCallResponseValue2118Next', {
     'website': int,
     'protocol': int,
 })
 
-ToolsCallResponseValue2103 = TypedDict('ToolsCallResponseValue2103', {
-    'rows': List[ToolsCallResponseValue2103RowsItem],
+ToolsCallResponseValue2118 = TypedDict('ToolsCallResponseValue2118', {
+    'rows': List[ToolsCallResponseValue2118RowsItem],
     'total': int,
-    'next': Optional[ToolsCallResponseValue2103Next],
+    'next': Optional[ToolsCallResponseValue2118Next],
 })
 
-ToolsCallResponseValue2104Rental = TypedDict('ToolsCallResponseValue2104Rental', {
+ToolsCallResponseValue2119Rental = TypedDict('ToolsCallResponseValue2119Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -14742,12 +15577,12 @@ ToolsCallResponseValue2104Rental = TypedDict('ToolsCallResponseValue2104Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2104 = TypedDict('ToolsCallResponseValue2104', {
-    'rental': ToolsCallResponseValue2104Rental,
+ToolsCallResponseValue2119 = TypedDict('ToolsCallResponseValue2119', {
+    'rental': ToolsCallResponseValue2119Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2105Rental = TypedDict('ToolsCallResponseValue2105Rental', {
+ToolsCallResponseValue2120Rental = TypedDict('ToolsCallResponseValue2120Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -14766,12 +15601,12 @@ ToolsCallResponseValue2105Rental = TypedDict('ToolsCallResponseValue2105Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2105 = TypedDict('ToolsCallResponseValue2105', {
-    'rental': ToolsCallResponseValue2105Rental,
+ToolsCallResponseValue2120 = TypedDict('ToolsCallResponseValue2120', {
+    'rental': ToolsCallResponseValue2120Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2106Rental = TypedDict('ToolsCallResponseValue2106Rental', {
+ToolsCallResponseValue2121Rental = TypedDict('ToolsCallResponseValue2121Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -14790,12 +15625,12 @@ ToolsCallResponseValue2106Rental = TypedDict('ToolsCallResponseValue2106Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2106 = TypedDict('ToolsCallResponseValue2106', {
-    'rental': ToolsCallResponseValue2106Rental,
+ToolsCallResponseValue2121 = TypedDict('ToolsCallResponseValue2121', {
+    'rental': ToolsCallResponseValue2121Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2107Rental = TypedDict('ToolsCallResponseValue2107Rental', {
+ToolsCallResponseValue2122Rental = TypedDict('ToolsCallResponseValue2122Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -14814,12 +15649,12 @@ ToolsCallResponseValue2107Rental = TypedDict('ToolsCallResponseValue2107Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2107 = TypedDict('ToolsCallResponseValue2107', {
-    'rental': ToolsCallResponseValue2107Rental,
+ToolsCallResponseValue2122 = TypedDict('ToolsCallResponseValue2122', {
+    'rental': ToolsCallResponseValue2122Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2108Rental = TypedDict('ToolsCallResponseValue2108Rental', {
+ToolsCallResponseValue2123Rental = TypedDict('ToolsCallResponseValue2123Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -14838,12 +15673,12 @@ ToolsCallResponseValue2108Rental = TypedDict('ToolsCallResponseValue2108Rental',
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2108 = TypedDict('ToolsCallResponseValue2108', {
-    'rental': ToolsCallResponseValue2108Rental,
+ToolsCallResponseValue2123 = TypedDict('ToolsCallResponseValue2123', {
+    'rental': ToolsCallResponseValue2123Rental,
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2109RentalsItem = TypedDict('ToolsCallResponseValue2109RentalsItem', {
+ToolsCallResponseValue2124RentalsItem = TypedDict('ToolsCallResponseValue2124RentalsItem', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -14862,19 +15697,19 @@ ToolsCallResponseValue2109RentalsItem = TypedDict('ToolsCallResponseValue2109Ren
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2109Pagination = TypedDict('ToolsCallResponseValue2109Pagination', {
+ToolsCallResponseValue2124Pagination = TypedDict('ToolsCallResponseValue2124Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue2109 = TypedDict('ToolsCallResponseValue2109', {
-    'rentals': List[ToolsCallResponseValue2109RentalsItem],
-    'pagination': ToolsCallResponseValue2109Pagination,
+ToolsCallResponseValue2124 = TypedDict('ToolsCallResponseValue2124', {
+    'rentals': List[ToolsCallResponseValue2124RentalsItem],
+    'pagination': ToolsCallResponseValue2124Pagination,
 })
 
-ToolsCallResponseValue2110RentalsItem = TypedDict('ToolsCallResponseValue2110RentalsItem', {
+ToolsCallResponseValue2125RentalsItem = TypedDict('ToolsCallResponseValue2125RentalsItem', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -14893,54 +15728,54 @@ ToolsCallResponseValue2110RentalsItem = TypedDict('ToolsCallResponseValue2110Ren
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue2110 = TypedDict('ToolsCallResponseValue2110', {
-    'rentals': List[ToolsCallResponseValue2110RentalsItem],
+ToolsCallResponseValue2125 = TypedDict('ToolsCallResponseValue2125', {
+    'rentals': List[ToolsCallResponseValue2125RentalsItem],
     'refresh_pending': List[str],
 })
 
-ToolsCallResponseValue2111 = TypedDict('ToolsCallResponseValue2111', {
+ToolsCallResponseValue2126 = TypedDict('ToolsCallResponseValue2126', {
     'state': str,
     'report': Any,
 })
 
-ToolsCallResponseValue2112PlanTasksItem = TypedDict('ToolsCallResponseValue2112PlanTasksItem', {
+ToolsCallResponseValue2127PlanTasksItem = TypedDict('ToolsCallResponseValue2127PlanTasksItem', {
     'id': str,
     'title': str,
     'severity': str,
 })
 
-ToolsCallResponseValue2112PlanCoverageItem = TypedDict('ToolsCallResponseValue2112PlanCoverageItem', {
+ToolsCallResponseValue2127PlanCoverageItem = TypedDict('ToolsCallResponseValue2127PlanCoverageItem', {
     'stage': str,
     'status': str,
 })
 
-ToolsCallResponseValue2112PlanSourceReportsItem = TypedDict('ToolsCallResponseValue2112PlanSourceReportsItem', {
+ToolsCallResponseValue2127PlanSourceReportsItem = TypedDict('ToolsCallResponseValue2127PlanSourceReportsItem', {
     'id': str,
     'revision': str,
     'importedAt': str,
     'tools': List[str],
 })
 
-ToolsCallResponseValue2112Plan = TypedDict('ToolsCallResponseValue2112Plan', {
+ToolsCallResponseValue2127Plan = TypedDict('ToolsCallResponseValue2127Plan', {
     'version': int,
     'scanId': str,
     'scanDate': Optional[str],
     'filename': str,
     'target': str,
     'status': str,
-    'tasks': List[ToolsCallResponseValue2112PlanTasksItem],
-    'coverage': List[ToolsCallResponseValue2112PlanCoverageItem],
+    'tasks': List[ToolsCallResponseValue2127PlanTasksItem],
+    'coverage': List[ToolsCallResponseValue2127PlanCoverageItem],
     'gaps': List[Any],
     'limitations': List[str],
     'cases': List[Dict[str, Any]],
-    'sourceReports': List[ToolsCallResponseValue2112PlanSourceReportsItem],
+    'sourceReports': List[ToolsCallResponseValue2127PlanSourceReportsItem],
 })
 
-ToolsCallResponseValue2112 = TypedDict('ToolsCallResponseValue2112', {
-    'plan': ToolsCallResponseValue2112Plan,
+ToolsCallResponseValue2127 = TypedDict('ToolsCallResponseValue2127', {
+    'plan': ToolsCallResponseValue2127Plan,
 })
 
-ToolsCallResponseValue2113FindingsItem = TypedDict('ToolsCallResponseValue2113FindingsItem', {
+ToolsCallResponseValue2128FindingsItem = TypedDict('ToolsCallResponseValue2128FindingsItem', {
     'id': str,
     'target_id': str,
     'title': str,
@@ -14952,20 +15787,20 @@ ToolsCallResponseValue2113FindingsItem = TypedDict('ToolsCallResponseValue2113Fi
     'evidence': NotRequired[Any],
 })
 
-ToolsCallResponseValue2113 = TypedDict('ToolsCallResponseValue2113', {
-    'findings': List[ToolsCallResponseValue2113FindingsItem],
+ToolsCallResponseValue2128 = TypedDict('ToolsCallResponseValue2128', {
+    'findings': List[ToolsCallResponseValue2128FindingsItem],
 })
 
-ToolsCallResponseValue2114Finding = TypedDict('ToolsCallResponseValue2114Finding', {
+ToolsCallResponseValue2129Finding = TypedDict('ToolsCallResponseValue2129Finding', {
     'id': str,
     'status': Literal['open', 'accepted', 'false_positive', 'resolved'],
 })
 
-ToolsCallResponseValue2114 = TypedDict('ToolsCallResponseValue2114', {
-    'finding': ToolsCallResponseValue2114Finding,
+ToolsCallResponseValue2129 = TypedDict('ToolsCallResponseValue2129', {
+    'finding': ToolsCallResponseValue2129Finding,
 })
 
-ToolsCallResponseValue2115IdentitiesItem = TypedDict('ToolsCallResponseValue2115IdentitiesItem', {
+ToolsCallResponseValue2130IdentitiesItem = TypedDict('ToolsCallResponseValue2130IdentitiesItem', {
     'id': str,
     'target_id': str,
     'name': str,
@@ -14974,11 +15809,11 @@ ToolsCallResponseValue2115IdentitiesItem = TypedDict('ToolsCallResponseValue2115
     'created_at': str,
 })
 
-ToolsCallResponseValue2115 = TypedDict('ToolsCallResponseValue2115', {
-    'identities': List[ToolsCallResponseValue2115IdentitiesItem],
+ToolsCallResponseValue2130 = TypedDict('ToolsCallResponseValue2130', {
+    'identities': List[ToolsCallResponseValue2130IdentitiesItem],
 })
 
-ToolsCallResponseValue2116Identity = TypedDict('ToolsCallResponseValue2116Identity', {
+ToolsCallResponseValue2131Identity = TypedDict('ToolsCallResponseValue2131Identity', {
     'id': str,
     'target_id': str,
     'name': str,
@@ -14987,15 +15822,15 @@ ToolsCallResponseValue2116Identity = TypedDict('ToolsCallResponseValue2116Identi
     'created_at': str,
 })
 
-ToolsCallResponseValue2116 = TypedDict('ToolsCallResponseValue2116', {
-    'identity': ToolsCallResponseValue2116Identity,
+ToolsCallResponseValue2131 = TypedDict('ToolsCallResponseValue2131', {
+    'identity': ToolsCallResponseValue2131Identity,
 })
 
-ToolsCallResponseValue2117 = TypedDict('ToolsCallResponseValue2117', {
+ToolsCallResponseValue2132 = TypedDict('ToolsCallResponseValue2132', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue2118AssessmentsItem = TypedDict('ToolsCallResponseValue2118AssessmentsItem', {
+ToolsCallResponseValue2133AssessmentsItem = TypedDict('ToolsCallResponseValue2133AssessmentsItem', {
     'id': str,
     'product': str,
     'status': str,
@@ -15005,12 +15840,12 @@ ToolsCallResponseValue2118AssessmentsItem = TypedDict('ToolsCallResponseValue211
     'max_credits': float,
 })
 
-ToolsCallResponseValue2118 = TypedDict('ToolsCallResponseValue2118', {
-    'assessments': List[ToolsCallResponseValue2118AssessmentsItem],
+ToolsCallResponseValue2133 = TypedDict('ToolsCallResponseValue2133', {
+    'assessments': List[ToolsCallResponseValue2133AssessmentsItem],
     'next_offset': Optional[int],
 })
 
-ToolsCallResponseValue21190Assessment = TypedDict('ToolsCallResponseValue21190Assessment', {
+ToolsCallResponseValue21340Assessment = TypedDict('ToolsCallResponseValue21340Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -15020,7 +15855,7 @@ ToolsCallResponseValue21190Assessment = TypedDict('ToolsCallResponseValue21190As
     'max_credits': float,
 })
 
-ToolsCallResponseValue21190StepsItem = TypedDict('ToolsCallResponseValue21190StepsItem', {
+ToolsCallResponseValue21340StepsItem = TypedDict('ToolsCallResponseValue21340StepsItem', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -15030,25 +15865,25 @@ ToolsCallResponseValue21190StepsItem = TypedDict('ToolsCallResponseValue21190Ste
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue21190RetestsItem = TypedDict('ToolsCallResponseValue21190RetestsItem', {
+ToolsCallResponseValue21340RetestsItem = TypedDict('ToolsCallResponseValue21340RetestsItem', {
     'step_id': str,
     'outcome': str,
 })
 
-ToolsCallResponseValue21190Remaining = TypedDict('ToolsCallResponseValue21190Remaining', {
+ToolsCallResponseValue21340Remaining = TypedDict('ToolsCallResponseValue21340Remaining', {
     'steps': int,
     'requests': int,
     'credits': float,
 })
 
-ToolsCallResponseValue21190 = TypedDict('ToolsCallResponseValue21190', {
-    'assessment': ToolsCallResponseValue21190Assessment,
-    'steps': List[ToolsCallResponseValue21190StepsItem],
-    'retests': List[ToolsCallResponseValue21190RetestsItem],
-    'remaining': ToolsCallResponseValue21190Remaining,
+ToolsCallResponseValue21340 = TypedDict('ToolsCallResponseValue21340', {
+    'assessment': ToolsCallResponseValue21340Assessment,
+    'steps': List[ToolsCallResponseValue21340StepsItem],
+    'retests': List[ToolsCallResponseValue21340RetestsItem],
+    'remaining': ToolsCallResponseValue21340Remaining,
 })
 
-ToolsCallResponseValue21191Assessment = TypedDict('ToolsCallResponseValue21191Assessment', {
+ToolsCallResponseValue21341Assessment = TypedDict('ToolsCallResponseValue21341Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -15058,7 +15893,7 @@ ToolsCallResponseValue21191Assessment = TypedDict('ToolsCallResponseValue21191As
     'max_credits': float,
 })
 
-ToolsCallResponseValue21191InitialRental = TypedDict('ToolsCallResponseValue21191InitialRental', {
+ToolsCallResponseValue21341InitialRental = TypedDict('ToolsCallResponseValue21341InitialRental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -15077,18 +15912,18 @@ ToolsCallResponseValue21191InitialRental = TypedDict('ToolsCallResponseValue2119
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue21191Initial = TypedDict('ToolsCallResponseValue21191Initial', {
+ToolsCallResponseValue21341Initial = TypedDict('ToolsCallResponseValue21341Initial', {
     'step_id': str,
-    'rental': ToolsCallResponseValue21191InitialRental,
+    'rental': ToolsCallResponseValue21341InitialRental,
     'source': str,
 })
 
-ToolsCallResponseValue21191 = TypedDict('ToolsCallResponseValue21191', {
-    'assessment': ToolsCallResponseValue21191Assessment,
-    'initial': NotRequired[ToolsCallResponseValue21191Initial],
+ToolsCallResponseValue21341 = TypedDict('ToolsCallResponseValue21341', {
+    'assessment': ToolsCallResponseValue21341Assessment,
+    'initial': NotRequired[ToolsCallResponseValue21341Initial],
 })
 
-ToolsCallResponseValue21192Rental = TypedDict('ToolsCallResponseValue21192Rental', {
+ToolsCallResponseValue21342Rental = TypedDict('ToolsCallResponseValue21342Rental', {
     'id': str,
     'api_key_id': str,
     'workload': str,
@@ -15107,13 +15942,13 @@ ToolsCallResponseValue21192Rental = TypedDict('ToolsCallResponseValue21192Rental
     'refresh_pending': NotRequired[bool],
 })
 
-ToolsCallResponseValue21192 = TypedDict('ToolsCallResponseValue21192', {
+ToolsCallResponseValue21342 = TypedDict('ToolsCallResponseValue21342', {
     'step_id': str,
-    'rental': ToolsCallResponseValue21192Rental,
+    'rental': ToolsCallResponseValue21342Rental,
     'source': str,
 })
 
-ToolsCallResponseValue2120Assessment = TypedDict('ToolsCallResponseValue2120Assessment', {
+ToolsCallResponseValue2135Assessment = TypedDict('ToolsCallResponseValue2135Assessment', {
     'id': str,
     'product': str,
     'status': str,
@@ -15123,7 +15958,7 @@ ToolsCallResponseValue2120Assessment = TypedDict('ToolsCallResponseValue2120Asse
     'max_credits': float,
 })
 
-ToolsCallResponseValue2120StepsItem = TypedDict('ToolsCallResponseValue2120StepsItem', {
+ToolsCallResponseValue2135StepsItem = TypedDict('ToolsCallResponseValue2135StepsItem', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -15133,25 +15968,25 @@ ToolsCallResponseValue2120StepsItem = TypedDict('ToolsCallResponseValue2120Steps
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue2120RetestsItem = TypedDict('ToolsCallResponseValue2120RetestsItem', {
+ToolsCallResponseValue2135RetestsItem = TypedDict('ToolsCallResponseValue2135RetestsItem', {
     'step_id': str,
     'outcome': str,
 })
 
-ToolsCallResponseValue2120Remaining = TypedDict('ToolsCallResponseValue2120Remaining', {
+ToolsCallResponseValue2135Remaining = TypedDict('ToolsCallResponseValue2135Remaining', {
     'steps': int,
     'requests': int,
     'credits': float,
 })
 
-ToolsCallResponseValue2120 = TypedDict('ToolsCallResponseValue2120', {
-    'assessment': ToolsCallResponseValue2120Assessment,
-    'steps': List[ToolsCallResponseValue2120StepsItem],
-    'retests': List[ToolsCallResponseValue2120RetestsItem],
-    'remaining': ToolsCallResponseValue2120Remaining,
+ToolsCallResponseValue2135 = TypedDict('ToolsCallResponseValue2135', {
+    'assessment': ToolsCallResponseValue2135Assessment,
+    'steps': List[ToolsCallResponseValue2135StepsItem],
+    'retests': List[ToolsCallResponseValue2135RetestsItem],
+    'remaining': ToolsCallResponseValue2135Remaining,
 })
 
-ToolsCallResponseValue2121 = TypedDict('ToolsCallResponseValue2121', {
+ToolsCallResponseValue2136 = TypedDict('ToolsCallResponseValue2136', {
     'id': str,
     'assessment_id': str,
     'rental_id': str,
@@ -15161,19 +15996,19 @@ ToolsCallResponseValue2121 = TypedDict('ToolsCallResponseValue2121', {
     'report': NotRequired[Any],
 })
 
-ToolsCallResponseValue2122 = TypedDict('ToolsCallResponseValue2122', {
+ToolsCallResponseValue2137 = TypedDict('ToolsCallResponseValue2137', {
     'id': str,
     'findings': int,
     'tools': List[str],
 })
 
-ToolsCallResponseValue2123TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue2123TemplatesItemDefinition0RequestProtection', {
+ToolsCallResponseValue2138TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue2138TemplatesItemDefinition0RequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallResponseValue2123TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue2123TemplatesItemDefinition0Request', {
+ToolsCallResponseValue2138TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue2138TemplatesItemDefinition0Request', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -15182,18 +16017,18 @@ ToolsCallResponseValue2123TemplatesItemDefinition0Request = TypedDict('ToolsCall
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallResponseValue2123TemplatesItemDefinition0RequestProtection],
+    'protection': NotRequired[ToolsCallResponseValue2138TemplatesItemDefinition0RequestProtection],
 })
 
-ToolsCallResponseValue2123TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue2123TemplatesItemDefinition0', {
+ToolsCallResponseValue2138TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue2138TemplatesItemDefinition0', {
     'kind': Literal['review'],
-    'request': ToolsCallResponseValue2123TemplatesItemDefinition0Request,
+    'request': ToolsCallResponseValue2138TemplatesItemDefinition0Request,
     'rate': NotRequired[int],
     'duration': NotRequired[int],
     'concurrency': NotRequired[int],
 })
 
-ToolsCallResponseValue2123TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue2123TemplatesItemDefinition1', {
+ToolsCallResponseValue2138TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue2138TemplatesItemDefinition1', {
     'kind': Literal['website'],
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load'],
     'duration': int,
@@ -15203,26 +16038,26 @@ ToolsCallResponseValue2123TemplatesItemDefinition1 = TypedDict('ToolsCallRespons
     'include_browser': bool,
 })
 
-ToolsCallResponseValue2123TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue2123TemplatesItemDefinition2ParametersItem', {
+ToolsCallResponseValue2138TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue2138TemplatesItemDefinition2ParametersItem', {
     'name': str,
     'in': Literal['path', 'query', 'header', 'cookie'],
     'required': bool,
     'value': str,
 })
 
-ToolsCallResponseValue2123TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue2123TemplatesItemDefinition2', {
+ToolsCallResponseValue2138TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue2138TemplatesItemDefinition2', {
     'kind': Literal['api_request'],
     'method': str,
     'path': str,
     'base_url': str,
-    'parameters': List[ToolsCallResponseValue2123TemplatesItemDefinition2ParametersItem],
+    'parameters': List[ToolsCallResponseValue2138TemplatesItemDefinition2ParametersItem],
     'body': NotRequired[Any],
     'content_type': NotRequired[str],
     'requires_auth': bool,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue2123TemplatesItem = TypedDict('ToolsCallResponseValue2123TemplatesItem', {
+ToolsCallResponseValue2138TemplatesItem = TypedDict('ToolsCallResponseValue2138TemplatesItem', {
     'id': str,
     'slug': str,
     'name': str,
@@ -15230,21 +16065,21 @@ ToolsCallResponseValue2123TemplatesItem = TypedDict('ToolsCallResponseValue2123T
     'category': str,
     'workloads': List[Literal['pentest', 'load_test']],
     'tags': List[str],
-    'definition': Union[ToolsCallResponseValue2123TemplatesItemDefinition0, ToolsCallResponseValue2123TemplatesItemDefinition1, ToolsCallResponseValue2123TemplatesItemDefinition2],
+    'definition': Union[ToolsCallResponseValue2138TemplatesItemDefinition0, ToolsCallResponseValue2138TemplatesItemDefinition1, ToolsCallResponseValue2138TemplatesItemDefinition2],
     'organization_id': Optional[str],
 })
 
-ToolsCallResponseValue2123 = TypedDict('ToolsCallResponseValue2123', {
-    'templates': List[ToolsCallResponseValue2123TemplatesItem],
+ToolsCallResponseValue2138 = TypedDict('ToolsCallResponseValue2138', {
+    'templates': List[ToolsCallResponseValue2138TemplatesItem],
 })
 
-ToolsCallResponseValue21240TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue21240TemplatesItemDefinition0RequestProtection', {
+ToolsCallResponseValue21390TemplatesItemDefinition0RequestProtection = TypedDict('ToolsCallResponseValue21390TemplatesItemDefinition0RequestProtection', {
     'expected_environment': Literal['sandbox', 'production'],
     'max_age_seconds': NotRequired[int],
     'required_checks': NotRequired[List[Literal['action_rules', 'decoded_effects', 'isolation_forest', 'hidden_markov', 'external_state', 'threat_intelligence']]],
 })
 
-ToolsCallResponseValue21240TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue21240TemplatesItemDefinition0Request', {
+ToolsCallResponseValue21390TemplatesItemDefinition0Request = TypedDict('ToolsCallResponseValue21390TemplatesItemDefinition0Request', {
     'request_id': NotRequired[str],
     'network': Literal['bank', 'evm', 'solana', 'bitcoin', 'agent', 'web'],
     'action_type': Literal['wallet_approval', 'wallet_signature', 'card_payment', 'bank_transfer', 'account_recovery', 'web_session', 'agent_action'],
@@ -15253,18 +16088,18 @@ ToolsCallResponseValue21240TemplatesItemDefinition0Request = TypedDict('ToolsCal
     'payload': Dict[str, Any],
     'context': NotRequired[Dict[str, Any]],
     'user_ref_hash': NotRequired[str],
-    'protection': NotRequired[ToolsCallResponseValue21240TemplatesItemDefinition0RequestProtection],
+    'protection': NotRequired[ToolsCallResponseValue21390TemplatesItemDefinition0RequestProtection],
 })
 
-ToolsCallResponseValue21240TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue21240TemplatesItemDefinition0', {
+ToolsCallResponseValue21390TemplatesItemDefinition0 = TypedDict('ToolsCallResponseValue21390TemplatesItemDefinition0', {
     'kind': Literal['review'],
-    'request': ToolsCallResponseValue21240TemplatesItemDefinition0Request,
+    'request': ToolsCallResponseValue21390TemplatesItemDefinition0Request,
     'rate': NotRequired[int],
     'duration': NotRequired[int],
     'concurrency': NotRequired[int],
 })
 
-ToolsCallResponseValue21240TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue21240TemplatesItemDefinition1', {
+ToolsCallResponseValue21390TemplatesItemDefinition1 = TypedDict('ToolsCallResponseValue21390TemplatesItemDefinition1', {
     'kind': Literal['website'],
     'profile': Literal['website_scan', 'http_audit', 'tcp_ports', 'http_load'],
     'duration': int,
@@ -15274,87 +16109,87 @@ ToolsCallResponseValue21240TemplatesItemDefinition1 = TypedDict('ToolsCallRespon
     'include_browser': bool,
 })
 
-ToolsCallResponseValue21240TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue21240TemplatesItemDefinition2ParametersItem', {
+ToolsCallResponseValue21390TemplatesItemDefinition2ParametersItem = TypedDict('ToolsCallResponseValue21390TemplatesItemDefinition2ParametersItem', {
     'name': str,
     'in': Literal['path', 'query', 'header', 'cookie'],
     'required': bool,
     'value': str,
 })
 
-ToolsCallResponseValue21240TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue21240TemplatesItemDefinition2', {
+ToolsCallResponseValue21390TemplatesItemDefinition2 = TypedDict('ToolsCallResponseValue21390TemplatesItemDefinition2', {
     'kind': Literal['api_request'],
     'method': str,
     'path': str,
     'base_url': str,
-    'parameters': List[ToolsCallResponseValue21240TemplatesItemDefinition2ParametersItem],
+    'parameters': List[ToolsCallResponseValue21390TemplatesItemDefinition2ParametersItem],
     'body': NotRequired[Any],
     'content_type': NotRequired[str],
     'requires_auth': bool,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue21240TemplatesItem = TypedDict('ToolsCallResponseValue21240TemplatesItem', {
+ToolsCallResponseValue21390TemplatesItem = TypedDict('ToolsCallResponseValue21390TemplatesItem', {
     'slug': str,
     'name': str,
     'description': str,
     'category': str,
     'workloads': List[Literal['pentest', 'load_test']],
     'tags': List[str],
-    'definition': Union[ToolsCallResponseValue21240TemplatesItemDefinition0, ToolsCallResponseValue21240TemplatesItemDefinition1, ToolsCallResponseValue21240TemplatesItemDefinition2],
+    'definition': Union[ToolsCallResponseValue21390TemplatesItemDefinition0, ToolsCallResponseValue21390TemplatesItemDefinition1, ToolsCallResponseValue21390TemplatesItemDefinition2],
 })
 
-ToolsCallResponseValue21240 = TypedDict('ToolsCallResponseValue21240', {
-    'templates': List[ToolsCallResponseValue21240TemplatesItem],
+ToolsCallResponseValue21390 = TypedDict('ToolsCallResponseValue21390', {
+    'templates': List[ToolsCallResponseValue21390TemplatesItem],
     'warnings': List[str],
 })
 
-ToolsCallResponseValue21241 = TypedDict('ToolsCallResponseValue21241', {
+ToolsCallResponseValue21391 = TypedDict('ToolsCallResponseValue21391', {
     'imported': Any,
     'warnings': List[str],
 })
 
-ToolsCallResponseValue2125 = TypedDict('ToolsCallResponseValue2125', {
+ToolsCallResponseValue2140 = TypedDict('ToolsCallResponseValue2140', {
     'removed': bool,
 })
 
-ToolsCallResponseValue2126ChainsItemSimulation = TypedDict('ToolsCallResponseValue2126ChainsItemSimulation', {
+ToolsCallResponseValue2141ChainsItemSimulation = TypedDict('ToolsCallResponseValue2141ChainsItemSimulation', {
     'supported': bool,
     'ready': bool,
 })
 
-ToolsCallResponseValue2126ChainsItem = TypedDict('ToolsCallResponseValue2126ChainsItem', {
+ToolsCallResponseValue2141ChainsItem = TypedDict('ToolsCallResponseValue2141ChainsItem', {
     'key': str,
     'name': str,
     'family': str,
     'configured': bool,
-    'simulation': ToolsCallResponseValue2126ChainsItemSimulation,
+    'simulation': ToolsCallResponseValue2141ChainsItemSimulation,
 })
 
-ToolsCallResponseValue2126 = TypedDict('ToolsCallResponseValue2126', {
-    'chains': List[ToolsCallResponseValue2126ChainsItem],
+ToolsCallResponseValue2141 = TypedDict('ToolsCallResponseValue2141', {
+    'chains': List[ToolsCallResponseValue2141ChainsItem],
 })
 
-ToolsCallResponseValue2127ProtocolsItemDeploymentsItem = TypedDict('ToolsCallResponseValue2127ProtocolsItemDeploymentsItem', {
+ToolsCallResponseValue2142ProtocolsItemDeploymentsItem = TypedDict('ToolsCallResponseValue2142ProtocolsItemDeploymentsItem', {
     'chain': str,
     'address': str,
     'label': str,
     'source': str,
 })
 
-ToolsCallResponseValue2127ProtocolsItem = TypedDict('ToolsCallResponseValue2127ProtocolsItem', {
+ToolsCallResponseValue2142ProtocolsItem = TypedDict('ToolsCallResponseValue2142ProtocolsItem', {
     'slug': str,
     'name': str,
     'category': str,
     'chains': List[str],
-    'deployments': List[ToolsCallResponseValue2127ProtocolsItemDeploymentsItem],
+    'deployments': List[ToolsCallResponseValue2142ProtocolsItemDeploymentsItem],
 })
 
-ToolsCallResponseValue2127 = TypedDict('ToolsCallResponseValue2127', {
-    'protocols': List[ToolsCallResponseValue2127ProtocolsItem],
+ToolsCallResponseValue2142 = TypedDict('ToolsCallResponseValue2142', {
+    'protocols': List[ToolsCallResponseValue2142ProtocolsItem],
     'unavailable': bool,
 })
 
-ToolsCallResponseValue2128TargetsItem = TypedDict('ToolsCallResponseValue2128TargetsItem', {
+ToolsCallResponseValue2143TargetsItem = TypedDict('ToolsCallResponseValue2143TargetsItem', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15363,12 +16198,12 @@ ToolsCallResponseValue2128TargetsItem = TypedDict('ToolsCallResponseValue2128Tar
     'created_at': str,
 })
 
-ToolsCallResponseValue2128 = TypedDict('ToolsCallResponseValue2128', {
-    'targets': List[ToolsCallResponseValue2128TargetsItem],
+ToolsCallResponseValue2143 = TypedDict('ToolsCallResponseValue2143', {
+    'targets': List[ToolsCallResponseValue2143TargetsItem],
     'total': int,
 })
 
-ToolsCallResponseValue2129Target = TypedDict('ToolsCallResponseValue2129Target', {
+ToolsCallResponseValue2144Target = TypedDict('ToolsCallResponseValue2144Target', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15377,12 +16212,12 @@ ToolsCallResponseValue2129Target = TypedDict('ToolsCallResponseValue2129Target',
     'created_at': str,
 })
 
-ToolsCallResponseValue2129 = TypedDict('ToolsCallResponseValue2129', {
-    'target': ToolsCallResponseValue2129Target,
+ToolsCallResponseValue2144 = TypedDict('ToolsCallResponseValue2144', {
+    'target': ToolsCallResponseValue2144Target,
     'reused': bool,
 })
 
-ToolsCallResponseValue2130Target = TypedDict('ToolsCallResponseValue2130Target', {
+ToolsCallResponseValue2145Target = TypedDict('ToolsCallResponseValue2145Target', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15391,11 +16226,11 @@ ToolsCallResponseValue2130Target = TypedDict('ToolsCallResponseValue2130Target',
     'created_at': str,
 })
 
-ToolsCallResponseValue2130 = TypedDict('ToolsCallResponseValue2130', {
-    'target': ToolsCallResponseValue2130Target,
+ToolsCallResponseValue2145 = TypedDict('ToolsCallResponseValue2145', {
+    'target': ToolsCallResponseValue2145Target,
 })
 
-ToolsCallResponseValue2131RunTarget = TypedDict('ToolsCallResponseValue2131RunTarget', {
+ToolsCallResponseValue2146RunTarget = TypedDict('ToolsCallResponseValue2146RunTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15404,7 +16239,7 @@ ToolsCallResponseValue2131RunTarget = TypedDict('ToolsCallResponseValue2131RunTa
     'created_at': str,
 })
 
-ToolsCallResponseValue2131Run = TypedDict('ToolsCallResponseValue2131Run', {
+ToolsCallResponseValue2146Run = TypedDict('ToolsCallResponseValue2146Run', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15414,14 +16249,14 @@ ToolsCallResponseValue2131Run = TypedDict('ToolsCallResponseValue2131Run', {
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2131RunTarget],
+    'target': NotRequired[ToolsCallResponseValue2146RunTarget],
 })
 
-ToolsCallResponseValue2131 = TypedDict('ToolsCallResponseValue2131', {
-    'run': ToolsCallResponseValue2131Run,
+ToolsCallResponseValue2146 = TypedDict('ToolsCallResponseValue2146', {
+    'run': ToolsCallResponseValue2146Run,
 })
 
-ToolsCallResponseValue2132RunsItemTarget = TypedDict('ToolsCallResponseValue2132RunsItemTarget', {
+ToolsCallResponseValue2147RunsItemTarget = TypedDict('ToolsCallResponseValue2147RunsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15430,7 +16265,7 @@ ToolsCallResponseValue2132RunsItemTarget = TypedDict('ToolsCallResponseValue2132
     'created_at': str,
 })
 
-ToolsCallResponseValue2132RunsItem = TypedDict('ToolsCallResponseValue2132RunsItem', {
+ToolsCallResponseValue2147RunsItem = TypedDict('ToolsCallResponseValue2147RunsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15440,15 +16275,15 @@ ToolsCallResponseValue2132RunsItem = TypedDict('ToolsCallResponseValue2132RunsIt
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2132RunsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue2147RunsItemTarget],
 })
 
-ToolsCallResponseValue2132 = TypedDict('ToolsCallResponseValue2132', {
-    'runs': List[ToolsCallResponseValue2132RunsItem],
+ToolsCallResponseValue2147 = TypedDict('ToolsCallResponseValue2147', {
+    'runs': List[ToolsCallResponseValue2147RunsItem],
     'total': int,
 })
 
-ToolsCallResponseValue2133RunTarget = TypedDict('ToolsCallResponseValue2133RunTarget', {
+ToolsCallResponseValue2148RunTarget = TypedDict('ToolsCallResponseValue2148RunTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15457,7 +16292,7 @@ ToolsCallResponseValue2133RunTarget = TypedDict('ToolsCallResponseValue2133RunTa
     'created_at': str,
 })
 
-ToolsCallResponseValue2133Run = TypedDict('ToolsCallResponseValue2133Run', {
+ToolsCallResponseValue2148Run = TypedDict('ToolsCallResponseValue2148Run', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15467,14 +16302,14 @@ ToolsCallResponseValue2133Run = TypedDict('ToolsCallResponseValue2133Run', {
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2133RunTarget],
+    'target': NotRequired[ToolsCallResponseValue2148RunTarget],
 })
 
-ToolsCallResponseValue2133 = TypedDict('ToolsCallResponseValue2133', {
-    'run': ToolsCallResponseValue2133Run,
+ToolsCallResponseValue2148 = TypedDict('ToolsCallResponseValue2148', {
+    'run': ToolsCallResponseValue2148Run,
 })
 
-ToolsCallResponseValue2134Job = TypedDict('ToolsCallResponseValue2134Job', {
+ToolsCallResponseValue2149Job = TypedDict('ToolsCallResponseValue2149Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -15483,24 +16318,24 @@ ToolsCallResponseValue2134Job = TypedDict('ToolsCallResponseValue2134Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue2134 = TypedDict('ToolsCallResponseValue2134', {
-    'job': ToolsCallResponseValue2134Job,
+ToolsCallResponseValue2149 = TypedDict('ToolsCallResponseValue2149', {
+    'job': ToolsCallResponseValue2149Job,
 })
 
-ToolsCallResponseValue2135ChunksItem = TypedDict('ToolsCallResponseValue2135ChunksItem', {
+ToolsCallResponseValue2150ChunksItem = TypedDict('ToolsCallResponseValue2150ChunksItem', {
     'id': str,
     'item_id': str,
     'part': int,
     'content': str,
 })
 
-ToolsCallResponseValue2135 = TypedDict('ToolsCallResponseValue2135', {
-    'chunks': List[ToolsCallResponseValue2135ChunksItem],
+ToolsCallResponseValue2150 = TypedDict('ToolsCallResponseValue2150', {
+    'chunks': List[ToolsCallResponseValue2150ChunksItem],
     'next': Optional[str],
     'revision': int,
 })
 
-ToolsCallResponseValue2136Job = TypedDict('ToolsCallResponseValue2136Job', {
+ToolsCallResponseValue2151Job = TypedDict('ToolsCallResponseValue2151Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -15509,11 +16344,11 @@ ToolsCallResponseValue2136Job = TypedDict('ToolsCallResponseValue2136Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue2136 = TypedDict('ToolsCallResponseValue2136', {
-    'job': ToolsCallResponseValue2136Job,
+ToolsCallResponseValue2151 = TypedDict('ToolsCallResponseValue2151', {
+    'job': ToolsCallResponseValue2151Job,
 })
 
-ToolsCallResponseValue2137Job = TypedDict('ToolsCallResponseValue2137Job', {
+ToolsCallResponseValue2152Job = TypedDict('ToolsCallResponseValue2152Job', {
     'id': str,
     'status': str,
     'collected': int,
@@ -15522,11 +16357,11 @@ ToolsCallResponseValue2137Job = TypedDict('ToolsCallResponseValue2137Job', {
     'revision': NotRequired[int],
 })
 
-ToolsCallResponseValue2137 = TypedDict('ToolsCallResponseValue2137', {
-    'job': ToolsCallResponseValue2137Job,
+ToolsCallResponseValue2152 = TypedDict('ToolsCallResponseValue2152', {
+    'job': ToolsCallResponseValue2152Job,
 })
 
-ToolsCallResponseValue2138SimulationTarget = TypedDict('ToolsCallResponseValue2138SimulationTarget', {
+ToolsCallResponseValue2153SimulationTarget = TypedDict('ToolsCallResponseValue2153SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15535,7 +16370,7 @@ ToolsCallResponseValue2138SimulationTarget = TypedDict('ToolsCallResponseValue21
     'created_at': str,
 })
 
-ToolsCallResponseValue2138Simulation = TypedDict('ToolsCallResponseValue2138Simulation', {
+ToolsCallResponseValue2153Simulation = TypedDict('ToolsCallResponseValue2153Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15545,14 +16380,14 @@ ToolsCallResponseValue2138Simulation = TypedDict('ToolsCallResponseValue2138Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2138SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue2153SimulationTarget],
 })
 
-ToolsCallResponseValue2138 = TypedDict('ToolsCallResponseValue2138', {
-    'simulation': ToolsCallResponseValue2138Simulation,
+ToolsCallResponseValue2153 = TypedDict('ToolsCallResponseValue2153', {
+    'simulation': ToolsCallResponseValue2153Simulation,
 })
 
-ToolsCallResponseValue2139SimulationsItemTarget = TypedDict('ToolsCallResponseValue2139SimulationsItemTarget', {
+ToolsCallResponseValue2154SimulationsItemTarget = TypedDict('ToolsCallResponseValue2154SimulationsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15561,7 +16396,7 @@ ToolsCallResponseValue2139SimulationsItemTarget = TypedDict('ToolsCallResponseVa
     'created_at': str,
 })
 
-ToolsCallResponseValue2139SimulationsItem = TypedDict('ToolsCallResponseValue2139SimulationsItem', {
+ToolsCallResponseValue2154SimulationsItem = TypedDict('ToolsCallResponseValue2154SimulationsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15571,15 +16406,15 @@ ToolsCallResponseValue2139SimulationsItem = TypedDict('ToolsCallResponseValue213
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2139SimulationsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue2154SimulationsItemTarget],
 })
 
-ToolsCallResponseValue2139 = TypedDict('ToolsCallResponseValue2139', {
-    'simulations': List[ToolsCallResponseValue2139SimulationsItem],
+ToolsCallResponseValue2154 = TypedDict('ToolsCallResponseValue2154', {
+    'simulations': List[ToolsCallResponseValue2154SimulationsItem],
     'total': int,
 })
 
-ToolsCallResponseValue2140SimulationTarget = TypedDict('ToolsCallResponseValue2140SimulationTarget', {
+ToolsCallResponseValue2155SimulationTarget = TypedDict('ToolsCallResponseValue2155SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15588,7 +16423,7 @@ ToolsCallResponseValue2140SimulationTarget = TypedDict('ToolsCallResponseValue21
     'created_at': str,
 })
 
-ToolsCallResponseValue2140Simulation = TypedDict('ToolsCallResponseValue2140Simulation', {
+ToolsCallResponseValue2155Simulation = TypedDict('ToolsCallResponseValue2155Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15598,14 +16433,14 @@ ToolsCallResponseValue2140Simulation = TypedDict('ToolsCallResponseValue2140Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2140SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue2155SimulationTarget],
 })
 
-ToolsCallResponseValue2140 = TypedDict('ToolsCallResponseValue2140', {
-    'simulation': ToolsCallResponseValue2140Simulation,
+ToolsCallResponseValue2155 = TypedDict('ToolsCallResponseValue2155', {
+    'simulation': ToolsCallResponseValue2155Simulation,
 })
 
-ToolsCallResponseValue2141SimulationTarget = TypedDict('ToolsCallResponseValue2141SimulationTarget', {
+ToolsCallResponseValue2156SimulationTarget = TypedDict('ToolsCallResponseValue2156SimulationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15614,7 +16449,7 @@ ToolsCallResponseValue2141SimulationTarget = TypedDict('ToolsCallResponseValue21
     'created_at': str,
 })
 
-ToolsCallResponseValue2141Simulation = TypedDict('ToolsCallResponseValue2141Simulation', {
+ToolsCallResponseValue2156Simulation = TypedDict('ToolsCallResponseValue2156Simulation', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15624,14 +16459,14 @@ ToolsCallResponseValue2141Simulation = TypedDict('ToolsCallResponseValue2141Simu
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2141SimulationTarget],
+    'target': NotRequired[ToolsCallResponseValue2156SimulationTarget],
 })
 
-ToolsCallResponseValue2141 = TypedDict('ToolsCallResponseValue2141', {
-    'simulation': ToolsCallResponseValue2141Simulation,
+ToolsCallResponseValue2156 = TypedDict('ToolsCallResponseValue2156', {
+    'simulation': ToolsCallResponseValue2156Simulation,
 })
 
-ToolsCallResponseValue2142VerificationTarget = TypedDict('ToolsCallResponseValue2142VerificationTarget', {
+ToolsCallResponseValue2157VerificationTarget = TypedDict('ToolsCallResponseValue2157VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15640,7 +16475,7 @@ ToolsCallResponseValue2142VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue2142Verification = TypedDict('ToolsCallResponseValue2142Verification', {
+ToolsCallResponseValue2157Verification = TypedDict('ToolsCallResponseValue2157Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15650,14 +16485,14 @@ ToolsCallResponseValue2142Verification = TypedDict('ToolsCallResponseValue2142Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2142VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue2157VerificationTarget],
 })
 
-ToolsCallResponseValue2142 = TypedDict('ToolsCallResponseValue2142', {
-    'verification': ToolsCallResponseValue2142Verification,
+ToolsCallResponseValue2157 = TypedDict('ToolsCallResponseValue2157', {
+    'verification': ToolsCallResponseValue2157Verification,
 })
 
-ToolsCallResponseValue2143VerificationsItemTarget = TypedDict('ToolsCallResponseValue2143VerificationsItemTarget', {
+ToolsCallResponseValue2158VerificationsItemTarget = TypedDict('ToolsCallResponseValue2158VerificationsItemTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15666,7 +16501,7 @@ ToolsCallResponseValue2143VerificationsItemTarget = TypedDict('ToolsCallResponse
     'created_at': str,
 })
 
-ToolsCallResponseValue2143VerificationsItem = TypedDict('ToolsCallResponseValue2143VerificationsItem', {
+ToolsCallResponseValue2158VerificationsItem = TypedDict('ToolsCallResponseValue2158VerificationsItem', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15676,15 +16511,15 @@ ToolsCallResponseValue2143VerificationsItem = TypedDict('ToolsCallResponseValue2
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2143VerificationsItemTarget],
+    'target': NotRequired[ToolsCallResponseValue2158VerificationsItemTarget],
 })
 
-ToolsCallResponseValue2143 = TypedDict('ToolsCallResponseValue2143', {
-    'verifications': List[ToolsCallResponseValue2143VerificationsItem],
+ToolsCallResponseValue2158 = TypedDict('ToolsCallResponseValue2158', {
+    'verifications': List[ToolsCallResponseValue2158VerificationsItem],
     'total': int,
 })
 
-ToolsCallResponseValue2144VerificationTarget = TypedDict('ToolsCallResponseValue2144VerificationTarget', {
+ToolsCallResponseValue2159VerificationTarget = TypedDict('ToolsCallResponseValue2159VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15693,7 +16528,7 @@ ToolsCallResponseValue2144VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue2144Verification = TypedDict('ToolsCallResponseValue2144Verification', {
+ToolsCallResponseValue2159Verification = TypedDict('ToolsCallResponseValue2159Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15703,14 +16538,14 @@ ToolsCallResponseValue2144Verification = TypedDict('ToolsCallResponseValue2144Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2144VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue2159VerificationTarget],
 })
 
-ToolsCallResponseValue2144 = TypedDict('ToolsCallResponseValue2144', {
-    'verification': ToolsCallResponseValue2144Verification,
+ToolsCallResponseValue2159 = TypedDict('ToolsCallResponseValue2159', {
+    'verification': ToolsCallResponseValue2159Verification,
 })
 
-ToolsCallResponseValue2145VerificationTarget = TypedDict('ToolsCallResponseValue2145VerificationTarget', {
+ToolsCallResponseValue2160VerificationTarget = TypedDict('ToolsCallResponseValue2160VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15719,7 +16554,7 @@ ToolsCallResponseValue2145VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue2145Verification = TypedDict('ToolsCallResponseValue2145Verification', {
+ToolsCallResponseValue2160Verification = TypedDict('ToolsCallResponseValue2160Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15729,14 +16564,14 @@ ToolsCallResponseValue2145Verification = TypedDict('ToolsCallResponseValue2145Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2145VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue2160VerificationTarget],
 })
 
-ToolsCallResponseValue2145 = TypedDict('ToolsCallResponseValue2145', {
-    'verification': ToolsCallResponseValue2145Verification,
+ToolsCallResponseValue2160 = TypedDict('ToolsCallResponseValue2160', {
+    'verification': ToolsCallResponseValue2160Verification,
 })
 
-ToolsCallResponseValue2146VerificationTarget = TypedDict('ToolsCallResponseValue2146VerificationTarget', {
+ToolsCallResponseValue2161VerificationTarget = TypedDict('ToolsCallResponseValue2161VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15745,7 +16580,7 @@ ToolsCallResponseValue2146VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue2146Verification = TypedDict('ToolsCallResponseValue2146Verification', {
+ToolsCallResponseValue2161Verification = TypedDict('ToolsCallResponseValue2161Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15755,14 +16590,14 @@ ToolsCallResponseValue2146Verification = TypedDict('ToolsCallResponseValue2146Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2146VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue2161VerificationTarget],
 })
 
-ToolsCallResponseValue2146 = TypedDict('ToolsCallResponseValue2146', {
-    'verification': ToolsCallResponseValue2146Verification,
+ToolsCallResponseValue2161 = TypedDict('ToolsCallResponseValue2161', {
+    'verification': ToolsCallResponseValue2161Verification,
 })
 
-ToolsCallResponseValue2147VerificationTarget = TypedDict('ToolsCallResponseValue2147VerificationTarget', {
+ToolsCallResponseValue2162VerificationTarget = TypedDict('ToolsCallResponseValue2162VerificationTarget', {
     'id': str,
     'name': str,
     'chain': str,
@@ -15771,7 +16606,7 @@ ToolsCallResponseValue2147VerificationTarget = TypedDict('ToolsCallResponseValue
     'created_at': str,
 })
 
-ToolsCallResponseValue2147Verification = TypedDict('ToolsCallResponseValue2147Verification', {
+ToolsCallResponseValue2162Verification = TypedDict('ToolsCallResponseValue2162Verification', {
     'id': str,
     'target_id': str,
     'status': str,
@@ -15781,14 +16616,14 @@ ToolsCallResponseValue2147Verification = TypedDict('ToolsCallResponseValue2147Ve
     'name': NotRequired[str],
     'input': NotRequired[Dict[str, Any]],
     'report': NotRequired[Optional[Dict[str, Any]]],
-    'target': NotRequired[ToolsCallResponseValue2147VerificationTarget],
+    'target': NotRequired[ToolsCallResponseValue2162VerificationTarget],
 })
 
-ToolsCallResponseValue2147 = TypedDict('ToolsCallResponseValue2147', {
-    'verification': ToolsCallResponseValue2147Verification,
+ToolsCallResponseValue2162 = TypedDict('ToolsCallResponseValue2162', {
+    'verification': ToolsCallResponseValue2162Verification,
 })
 
-ToolsCallResponseValue2148RowsItem = TypedDict('ToolsCallResponseValue2148RowsItem', {
+ToolsCallResponseValue2163RowsItem = TypedDict('ToolsCallResponseValue2163RowsItem', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -15803,7 +16638,7 @@ ToolsCallResponseValue2148RowsItem = TypedDict('ToolsCallResponseValue2148RowsIt
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue2148EventsItem = TypedDict('ToolsCallResponseValue2148EventsItem', {
+ToolsCallResponseValue2163EventsItem = TypedDict('ToolsCallResponseValue2163EventsItem', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -15817,7 +16652,7 @@ ToolsCallResponseValue2148EventsItem = TypedDict('ToolsCallResponseValue2148Even
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2148RecentItem = TypedDict('ToolsCallResponseValue2148RecentItem', {
+ToolsCallResponseValue2163RecentItem = TypedDict('ToolsCallResponseValue2163RecentItem', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -15831,14 +16666,14 @@ ToolsCallResponseValue2148RecentItem = TypedDict('ToolsCallResponseValue2148Rece
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2148Points = TypedDict('ToolsCallResponseValue2148Points', {
+ToolsCallResponseValue2163Points = TypedDict('ToolsCallResponseValue2163Points', {
     'total_points': float,
     'new_scan_count': int,
     'rescan_count': int,
     'last_awarded_at': Optional[str],
 })
 
-ToolsCallResponseValue2148Stats = TypedDict('ToolsCallResponseValue2148Stats', {
+ToolsCallResponseValue2163Stats = TypedDict('ToolsCallResponseValue2163Stats', {
     'total_resources': int,
     'safe_count': int,
     'review_count': int,
@@ -15846,33 +16681,33 @@ ToolsCallResponseValue2148Stats = TypedDict('ToolsCallResponseValue2148Stats', {
     'published_count': int,
 })
 
-ToolsCallResponseValue2148Pagination = TypedDict('ToolsCallResponseValue2148Pagination', {
+ToolsCallResponseValue2163Pagination = TypedDict('ToolsCallResponseValue2163Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue2148EventsPagination = TypedDict('ToolsCallResponseValue2148EventsPagination', {
+ToolsCallResponseValue2163EventsPagination = TypedDict('ToolsCallResponseValue2163EventsPagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue2148 = TypedDict('ToolsCallResponseValue2148', {
-    'rows': List[ToolsCallResponseValue2148RowsItem],
-    'events': List[ToolsCallResponseValue2148EventsItem],
-    'recent': List[ToolsCallResponseValue2148RecentItem],
+ToolsCallResponseValue2163 = TypedDict('ToolsCallResponseValue2163', {
+    'rows': List[ToolsCallResponseValue2163RowsItem],
+    'events': List[ToolsCallResponseValue2163EventsItem],
+    'recent': List[ToolsCallResponseValue2163RecentItem],
     'runningCount': int,
-    'points': ToolsCallResponseValue2148Points,
-    'stats': ToolsCallResponseValue2148Stats,
-    'pagination': ToolsCallResponseValue2148Pagination,
-    'eventsPagination': ToolsCallResponseValue2148EventsPagination,
+    'points': ToolsCallResponseValue2163Points,
+    'stats': ToolsCallResponseValue2163Stats,
+    'pagination': ToolsCallResponseValue2163Pagination,
+    'eventsPagination': ToolsCallResponseValue2163EventsPagination,
     'syncError': Optional[str],
 })
 
-ToolsCallResponseValue2149Event = TypedDict('ToolsCallResponseValue2149Event', {
+ToolsCallResponseValue2164Event = TypedDict('ToolsCallResponseValue2164Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -15886,7 +16721,7 @@ ToolsCallResponseValue2149Event = TypedDict('ToolsCallResponseValue2149Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2149Resource = TypedDict('ToolsCallResponseValue2149Resource', {
+ToolsCallResponseValue2164Resource = TypedDict('ToolsCallResponseValue2164Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -15901,15 +16736,15 @@ ToolsCallResponseValue2149Resource = TypedDict('ToolsCallResponseValue2149Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue2149 = TypedDict('ToolsCallResponseValue2149', {
+ToolsCallResponseValue2164 = TypedDict('ToolsCallResponseValue2164', {
     'action': str,
-    'event': NotRequired[Optional[ToolsCallResponseValue2149Event]],
-    'resource': NotRequired[Optional[ToolsCallResponseValue2149Resource]],
+    'event': NotRequired[Optional[ToolsCallResponseValue2164Event]],
+    'resource': NotRequired[Optional[ToolsCallResponseValue2164Resource]],
     'cooldown': NotRequired[bool],
     'pointsAwarded': NotRequired[float],
 })
 
-ToolsCallResponseValue2150Event = TypedDict('ToolsCallResponseValue2150Event', {
+ToolsCallResponseValue2165Event = TypedDict('ToolsCallResponseValue2165Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -15923,12 +16758,12 @@ ToolsCallResponseValue2150Event = TypedDict('ToolsCallResponseValue2150Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2150 = TypedDict('ToolsCallResponseValue2150', {
+ToolsCallResponseValue2165 = TypedDict('ToolsCallResponseValue2165', {
     'accepted': Literal[True],
-    'event': Optional[ToolsCallResponseValue2150Event],
+    'event': Optional[ToolsCallResponseValue2165Event],
 })
 
-ToolsCallResponseValue2151Event = TypedDict('ToolsCallResponseValue2151Event', {
+ToolsCallResponseValue2166Event = TypedDict('ToolsCallResponseValue2166Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -15942,7 +16777,7 @@ ToolsCallResponseValue2151Event = TypedDict('ToolsCallResponseValue2151Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2151Resource = TypedDict('ToolsCallResponseValue2151Resource', {
+ToolsCallResponseValue2166Resource = TypedDict('ToolsCallResponseValue2166Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -15957,12 +16792,12 @@ ToolsCallResponseValue2151Resource = TypedDict('ToolsCallResponseValue2151Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue2151 = TypedDict('ToolsCallResponseValue2151', {
-    'event': ToolsCallResponseValue2151Event,
-    'resource': Optional[ToolsCallResponseValue2151Resource],
+ToolsCallResponseValue2166 = TypedDict('ToolsCallResponseValue2166', {
+    'event': ToolsCallResponseValue2166Event,
+    'resource': Optional[ToolsCallResponseValue2166Resource],
 })
 
-ToolsCallResponseValue2152Event = TypedDict('ToolsCallResponseValue2152Event', {
+ToolsCallResponseValue2167Event = TypedDict('ToolsCallResponseValue2167Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -15976,7 +16811,7 @@ ToolsCallResponseValue2152Event = TypedDict('ToolsCallResponseValue2152Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2152Resource = TypedDict('ToolsCallResponseValue2152Resource', {
+ToolsCallResponseValue2167Resource = TypedDict('ToolsCallResponseValue2167Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -15991,12 +16826,12 @@ ToolsCallResponseValue2152Resource = TypedDict('ToolsCallResponseValue2152Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue2152 = TypedDict('ToolsCallResponseValue2152', {
-    'event': ToolsCallResponseValue2152Event,
-    'resource': Optional[ToolsCallResponseValue2152Resource],
+ToolsCallResponseValue2167 = TypedDict('ToolsCallResponseValue2167', {
+    'event': ToolsCallResponseValue2167Event,
+    'resource': Optional[ToolsCallResponseValue2167Resource],
 })
 
-ToolsCallResponseValue2153Event = TypedDict('ToolsCallResponseValue2153Event', {
+ToolsCallResponseValue2168Event = TypedDict('ToolsCallResponseValue2168Event', {
     'id': str,
     'resource_id': str,
     'normalized_url': str,
@@ -16010,7 +16845,7 @@ ToolsCallResponseValue2153Event = TypedDict('ToolsCallResponseValue2153Event', {
     'progress': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2153Resource = TypedDict('ToolsCallResponseValue2153Resource', {
+ToolsCallResponseValue2168Resource = TypedDict('ToolsCallResponseValue2168Resource', {
     'resource_id': str,
     'normalized_url': str,
     'normalized_domain': str,
@@ -16025,49 +16860,49 @@ ToolsCallResponseValue2153Resource = TypedDict('ToolsCallResponseValue2153Resour
     'cooldown_seconds': float,
 })
 
-ToolsCallResponseValue2153 = TypedDict('ToolsCallResponseValue2153', {
-    'event': ToolsCallResponseValue2153Event,
-    'resource': Optional[ToolsCallResponseValue2153Resource],
+ToolsCallResponseValue2168 = TypedDict('ToolsCallResponseValue2168', {
+    'event': ToolsCallResponseValue2168Event,
+    'resource': Optional[ToolsCallResponseValue2168Resource],
 })
 
-ToolsCallResponseValue21540 = TypedDict('ToolsCallResponseValue21540', {
+ToolsCallResponseValue21690 = TypedDict('ToolsCallResponseValue21690', {
     'report': Dict[str, Any],
     'next': Optional[int],
     'batch': NotRequired[int],
 })
 
-ToolsCallResponseValue21541SummaryRequestsItem = TypedDict('ToolsCallResponseValue21541SummaryRequestsItem', {
+ToolsCallResponseValue21691SummaryRequestsItem = TypedDict('ToolsCallResponseValue21691SummaryRequestsItem', {
     'path': str,
     'method': str,
     'status': Optional[float],
     'duration_ms': float,
 })
 
-ToolsCallResponseValue21541Summary = TypedDict('ToolsCallResponseValue21541Summary', {
-    'requests': List[ToolsCallResponseValue21541SummaryRequestsItem],
+ToolsCallResponseValue21691Summary = TypedDict('ToolsCallResponseValue21691Summary', {
+    'requests': List[ToolsCallResponseValue21691SummaryRequestsItem],
     'findings': List[Dict[str, Any]],
     'coverage': Dict[str, Any],
 })
 
-ToolsCallResponseValue21541 = TypedDict('ToolsCallResponseValue21541', {
-    'summary': ToolsCallResponseValue21541Summary,
+ToolsCallResponseValue21691 = TypedDict('ToolsCallResponseValue21691', {
+    'summary': ToolsCallResponseValue21691Summary,
     'batch': int,
 })
 
-ToolsCallResponseValue2155HistoryItem = TypedDict('ToolsCallResponseValue2155HistoryItem', {
+ToolsCallResponseValue2170HistoryItem = TypedDict('ToolsCallResponseValue2170HistoryItem', {
     'scan_id': str,
     'status': Optional[str],
     'captured_at': str,
 })
 
-ToolsCallResponseValue2155Pagination = TypedDict('ToolsCallResponseValue2155Pagination', {
+ToolsCallResponseValue2170Pagination = TypedDict('ToolsCallResponseValue2170Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue2155Scan = TypedDict('ToolsCallResponseValue2155Scan', {
+ToolsCallResponseValue2170Scan = TypedDict('ToolsCallResponseValue2170Scan', {
     'scan_id': str,
     'resource_id': str,
     'evidence_hash': str,
@@ -16083,7 +16918,7 @@ ToolsCallResponseValue2155Scan = TypedDict('ToolsCallResponseValue2155Scan', {
     'onchain': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2155Verdict = TypedDict('ToolsCallResponseValue2155Verdict', {
+ToolsCallResponseValue2170Verdict = TypedDict('ToolsCallResponseValue2170Verdict', {
     'schema_version': str,
     'resource_id': str,
     'evidence_hash': str,
@@ -16092,38 +16927,38 @@ ToolsCallResponseValue2155Verdict = TypedDict('ToolsCallResponseValue2155Verdict
     'created_at': str,
 })
 
-ToolsCallResponseValue2155 = TypedDict('ToolsCallResponseValue2155', {
-    'history': List[ToolsCallResponseValue2155HistoryItem],
-    'pagination': ToolsCallResponseValue2155Pagination,
-    'scan': ToolsCallResponseValue2155Scan,
-    'verdict': Optional[ToolsCallResponseValue2155Verdict],
+ToolsCallResponseValue2170 = TypedDict('ToolsCallResponseValue2170', {
+    'history': List[ToolsCallResponseValue2170HistoryItem],
+    'pagination': ToolsCallResponseValue2170Pagination,
+    'scan': ToolsCallResponseValue2170Scan,
+    'verdict': Optional[ToolsCallResponseValue2170Verdict],
 })
 
-ToolsCallResponseValue2156HistoryItem = TypedDict('ToolsCallResponseValue2156HistoryItem', {
+ToolsCallResponseValue2171HistoryItem = TypedDict('ToolsCallResponseValue2171HistoryItem', {
     'scan_id': str,
     'status': Optional[str],
     'captured_at': str,
 })
 
-ToolsCallResponseValue2156Pagination = TypedDict('ToolsCallResponseValue2156Pagination', {
+ToolsCallResponseValue2171Pagination = TypedDict('ToolsCallResponseValue2171Pagination', {
     'offset': int,
     'limit': int,
     'total': int,
     'has_more': bool,
 })
 
-ToolsCallResponseValue2156 = TypedDict('ToolsCallResponseValue2156', {
-    'history': List[ToolsCallResponseValue2156HistoryItem],
-    'pagination': ToolsCallResponseValue2156Pagination,
+ToolsCallResponseValue2171 = TypedDict('ToolsCallResponseValue2171', {
+    'history': List[ToolsCallResponseValue2171HistoryItem],
+    'pagination': ToolsCallResponseValue2171Pagination,
 })
 
-ToolsCallResponseValue2157 = TypedDict('ToolsCallResponseValue2157', {
+ToolsCallResponseValue2172 = TypedDict('ToolsCallResponseValue2172', {
     'report': Dict[str, Any],
     'next': Optional[int],
     'batch': NotRequired[int],
 })
 
-ToolsCallResponseValue2158RunsItem = TypedDict('ToolsCallResponseValue2158RunsItem', {
+ToolsCallResponseValue2173RunsItem = TypedDict('ToolsCallResponseValue2173RunsItem', {
     'id': str,
     'scan_id': str,
     'check_key': str,
@@ -16138,35 +16973,35 @@ ToolsCallResponseValue2158RunsItem = TypedDict('ToolsCallResponseValue2158RunsIt
     'attempts': int,
 })
 
-ToolsCallResponseValue2158 = TypedDict('ToolsCallResponseValue2158', {
-    'runs': List[ToolsCallResponseValue2158RunsItem],
+ToolsCallResponseValue2173 = TypedDict('ToolsCallResponseValue2173', {
+    'runs': List[ToolsCallResponseValue2173RunsItem],
 })
 
-ToolsCallResponseValue2159 = TypedDict('ToolsCallResponseValue2159', {
+ToolsCallResponseValue2174 = TypedDict('ToolsCallResponseValue2174', {
     'id': str,
 })
 
-ToolsCallResponseValue2160 = TypedDict('ToolsCallResponseValue2160', {
+ToolsCallResponseValue2175 = TypedDict('ToolsCallResponseValue2175', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue21610WebsitesItem = TypedDict('ToolsCallResponseValue21610WebsitesItem', {
+ToolsCallResponseValue21760WebsitesItem = TypedDict('ToolsCallResponseValue21760WebsitesItem', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue21610 = TypedDict('ToolsCallResponseValue21610', {
-    'websites': List[ToolsCallResponseValue21610WebsitesItem],
+ToolsCallResponseValue21760 = TypedDict('ToolsCallResponseValue21760', {
+    'websites': List[ToolsCallResponseValue21760WebsitesItem],
 })
 
-ToolsCallResponseValue21611Website = TypedDict('ToolsCallResponseValue21611Website', {
+ToolsCallResponseValue21761Website = TypedDict('ToolsCallResponseValue21761Website', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue21611ResourcesItem = TypedDict('ToolsCallResponseValue21611ResourcesItem', {
+ToolsCallResponseValue21761ResourcesItem = TypedDict('ToolsCallResponseValue21761ResourcesItem', {
     'resource_id': str,
     'display': str,
     'latest_status': str,
@@ -16174,40 +17009,40 @@ ToolsCallResponseValue21611ResourcesItem = TypedDict('ToolsCallResponseValue2161
     'latest_scan_id': Optional[str],
 })
 
-ToolsCallResponseValue21611EvidenceItem = TypedDict('ToolsCallResponseValue21611EvidenceItem', {
+ToolsCallResponseValue21761EvidenceItem = TypedDict('ToolsCallResponseValue21761EvidenceItem', {
     'resource_id': str,
     'scan_id': str,
     'status': str,
     'is_safe': Optional[bool],
 })
 
-ToolsCallResponseValue21611StatementsItem = TypedDict('ToolsCallResponseValue21611StatementsItem', {
+ToolsCallResponseValue21761StatementsItem = TypedDict('ToolsCallResponseValue21761StatementsItem', {
     'id': str,
     'subject_id': str,
     'kind': str,
 })
 
-ToolsCallResponseValue21611RelatedSitesItem = TypedDict('ToolsCallResponseValue21611RelatedSitesItem', {
+ToolsCallResponseValue21761RelatedSitesItem = TypedDict('ToolsCallResponseValue21761RelatedSitesItem', {
     'id': str,
     'domain': NotRequired[str],
     'name': NotRequired[Optional[str]],
 })
 
-ToolsCallResponseValue21611 = TypedDict('ToolsCallResponseValue21611', {
-    'website': ToolsCallResponseValue21611Website,
-    'resources': List[ToolsCallResponseValue21611ResourcesItem],
+ToolsCallResponseValue21761 = TypedDict('ToolsCallResponseValue21761', {
+    'website': ToolsCallResponseValue21761Website,
+    'resources': List[ToolsCallResponseValue21761ResourcesItem],
     'resources_total': int,
-    'evidence': List[ToolsCallResponseValue21611EvidenceItem],
-    'statements': List[ToolsCallResponseValue21611StatementsItem],
-    'related_sites': List[ToolsCallResponseValue21611RelatedSitesItem],
+    'evidence': List[ToolsCallResponseValue21761EvidenceItem],
+    'statements': List[ToolsCallResponseValue21761StatementsItem],
+    'related_sites': List[ToolsCallResponseValue21761RelatedSitesItem],
     'next': Optional[str],
 })
 
-ToolsCallResponseValue2162 = TypedDict('ToolsCallResponseValue2162', {
+ToolsCallResponseValue2177 = TypedDict('ToolsCallResponseValue2177', {
     'ok': Literal[True],
 })
 
-ToolsCallResponseValue2163 = TypedDict('ToolsCallResponseValue2163', {
+ToolsCallResponseValue2178 = TypedDict('ToolsCallResponseValue2178', {
     'ok': Literal[True],
     'execution_id': str,
     'request_id': str,
@@ -16220,64 +17055,64 @@ ToolsCallResponseValue2163 = TypedDict('ToolsCallResponseValue2163', {
     'report': NotRequired[Optional[Dict[str, Any]]],
 })
 
-ToolsCallResponseValue2164 = TypedDict('ToolsCallResponseValue2164', {
+ToolsCallResponseValue2179 = TypedDict('ToolsCallResponseValue2179', {
     'ok': Literal[True],
     'execution_id': str,
     'status': Literal['submitted', 'failed', 'unknown'],
     'settlement_status': Literal['unverified'],
 })
 
-ToolsCallResponseValue2165NetworksItem = TypedDict('ToolsCallResponseValue2165NetworksItem', {
+ToolsCallResponseValue2180NetworksItem = TypedDict('ToolsCallResponseValue2180NetworksItem', {
     'network': str,
     'decoded': List[str],
     'unsupported': List[str],
 })
 
-ToolsCallResponseValue2165BehaviorModels = TypedDict('ToolsCallResponseValue2165BehaviorModels', {
+ToolsCallResponseValue2180BehaviorModels = TypedDict('ToolsCallResponseValue2180BehaviorModels', {
     'configured': bool,
     'profiles': List[Dict[str, Any]],
 })
 
-ToolsCallResponseValue2165Execution = TypedDict('ToolsCallResponseValue2165Execution', {
+ToolsCallResponseValue2180Execution = TypedDict('ToolsCallResponseValue2180Execution', {
     'required_checks': List[str],
     'max_age_seconds': int,
     'one_time_claim_required': Literal[True],
 })
 
-ToolsCallResponseValue2165 = TypedDict('ToolsCallResponseValue2165', {
+ToolsCallResponseValue2180 = TypedDict('ToolsCallResponseValue2180', {
     'ok': Literal[True],
     'schema': Literal['proximus-security-capabilities-v1'],
     'engine_version': str,
     'catalog_count': int,
-    'networks': List[ToolsCallResponseValue2165NetworksItem],
-    'behavior_models': ToolsCallResponseValue2165BehaviorModels,
-    'execution': ToolsCallResponseValue2165Execution,
+    'networks': List[ToolsCallResponseValue2180NetworksItem],
+    'behavior_models': ToolsCallResponseValue2180BehaviorModels,
+    'execution': ToolsCallResponseValue2180Execution,
     'limitations': List[str],
 })
 
-ToolsCallResponseValue2166RailsItemNetworksItem = TypedDict('ToolsCallResponseValue2166RailsItemNetworksItem', {
+ToolsCallResponseValue2181RailsItemNetworksItem = TypedDict('ToolsCallResponseValue2181RailsItemNetworksItem', {
     'chain': str,
     'available': bool,
     'reason': Optional[str],
 })
 
-ToolsCallResponseValue2166RailsItem = TypedDict('ToolsCallResponseValue2166RailsItem', {
+ToolsCallResponseValue2181RailsItem = TypedDict('ToolsCallResponseValue2181RailsItem', {
     'rail': Literal['near', 'solana', 'evm', 'bitcoin'],
     'available': bool,
     'chain': Optional[str],
     'reason': Optional[str],
     'assets': List[str],
-    'networks': NotRequired[List[ToolsCallResponseValue2166RailsItemNetworksItem]],
+    'networks': NotRequired[List[ToolsCallResponseValue2181RailsItemNetworksItem]],
 })
 
-ToolsCallResponseValue2166 = TypedDict('ToolsCallResponseValue2166', {
+ToolsCallResponseValue2181 = TypedDict('ToolsCallResponseValue2181', {
     'ok': Literal[True],
     'review_billing': Literal['workspace_credits'],
     'fee_collection': Literal['explicit_transfer'],
-    'rails': List[ToolsCallResponseValue2166RailsItem],
+    'rails': List[ToolsCallResponseValue2181RailsItem],
 })
 
-ToolsCallResponseValue2167 = TypedDict('ToolsCallResponseValue2167', {
+ToolsCallResponseValue2182 = TypedDict('ToolsCallResponseValue2182', {
     'ok': Literal[True],
     'quote_id': str,
     'review_request_id': str,
@@ -16296,7 +17131,7 @@ ToolsCallResponseValue2167 = TypedDict('ToolsCallResponseValue2167', {
     'collection_status': Literal['unpaid', 'confirmed'],
 })
 
-ToolsCallResponseValue2168Settlement = TypedDict('ToolsCallResponseValue2168Settlement', {
+ToolsCallResponseValue2183Settlement = TypedDict('ToolsCallResponseValue2183Settlement', {
     'status': Literal['confirmed'],
     'transaction_reference': str,
     'block_reference': str,
@@ -16308,83 +17143,83 @@ ToolsCallResponseValue2168Settlement = TypedDict('ToolsCallResponseValue2168Sett
     'source': Literal['configured_chain_rpc'],
 })
 
-ToolsCallResponseValue2168 = TypedDict('ToolsCallResponseValue2168', {
+ToolsCallResponseValue2183 = TypedDict('ToolsCallResponseValue2183', {
     'ok': Literal[True],
     'quote_id': str,
     'replayed': bool,
-    'settlement': ToolsCallResponseValue2168Settlement,
+    'settlement': ToolsCallResponseValue2183Settlement,
 })
 
-ToolsCallResponseValue2169PolicyActionsItem = TypedDict('ToolsCallResponseValue2169PolicyActionsItem', {
+ToolsCallResponseValue2184PolicyActionsItem = TypedDict('ToolsCallResponseValue2184PolicyActionsItem', {
     'model_id': str,
     'action': Literal['observe', 'challenge', 'block'],
 })
 
-ToolsCallResponseValue2169Policy = TypedDict('ToolsCallResponseValue2169Policy', {
+ToolsCallResponseValue2184Policy = TypedDict('ToolsCallResponseValue2184Policy', {
     'mode': NotRequired[Literal['observe', 'enforce']],
     'create_cases': NotRequired[bool],
-    'actions': NotRequired[List[ToolsCallResponseValue2169PolicyActionsItem]],
+    'actions': NotRequired[List[ToolsCallResponseValue2184PolicyActionsItem]],
     'request_limit_per_minute': NotRequired[int],
     'authentication_failures_per_five_minutes': NotRequired[int],
     'probing_failures_per_five_minutes': NotRequired[int],
 })
 
-ToolsCallResponseValue2169Access = TypedDict('ToolsCallResponseValue2169Access', {
+ToolsCallResponseValue2184Access = TypedDict('ToolsCallResponseValue2184Access', {
     'period_id': str,
     'starts_at': str,
     'ends_at': str,
     'request_limit': int,
-    'plan': Literal['trial', 'monthly', 'daily'],
+    'plan': Literal['trial', 'monthly', 'daily', 'subscription'],
 })
 
-ToolsCallResponseValue2169CapabilitiesLimits = TypedDict('ToolsCallResponseValue2169CapabilitiesLimits', {
+ToolsCallResponseValue2184CapabilitiesLimits = TypedDict('ToolsCallResponseValue2184CapabilitiesLimits', {
     'events_per_batch': int,
     'body_bytes': int,
     'event_age_hours': int,
     'raw_log_retention_days': int,
 })
 
-ToolsCallResponseValue2169CapabilitiesBehaviorModels = TypedDict('ToolsCallResponseValue2169CapabilitiesBehaviorModels', {
+ToolsCallResponseValue2184CapabilitiesBehaviorModels = TypedDict('ToolsCallResponseValue2184CapabilitiesBehaviorModels', {
     'status': Literal['not_evaluated'],
     'active': List[str],
 })
 
-ToolsCallResponseValue2169CapabilitiesEnforcement = TypedDict('ToolsCallResponseValue2169CapabilitiesEnforcement', {
+ToolsCallResponseValue2184CapabilitiesEnforcement = TypedDict('ToolsCallResponseValue2184CapabilitiesEnforcement', {
     'owner': Literal['application'],
     'default_mode': Literal['observe'],
     'actions': List[Literal['observe', 'challenge', 'block']],
 })
 
-ToolsCallResponseValue2169Capabilities = TypedDict('ToolsCallResponseValue2169Capabilities', {
+ToolsCallResponseValue2184Capabilities = TypedDict('ToolsCallResponseValue2184Capabilities', {
     'version': str,
     'catalog_version': str,
     'detector_version': str,
     'model_ids': List[str],
-    'limits': ToolsCallResponseValue2169CapabilitiesLimits,
+    'limits': ToolsCallResponseValue2184CapabilitiesLimits,
     'inspection': List[str],
-    'behavior_models': ToolsCallResponseValue2169CapabilitiesBehaviorModels,
-    'enforcement': ToolsCallResponseValue2169CapabilitiesEnforcement,
+    'behavior_models': ToolsCallResponseValue2184CapabilitiesBehaviorModels,
+    'enforcement': ToolsCallResponseValue2184CapabilitiesEnforcement,
     'processing': NotRequired[str],
     'key_revocation_cache_seconds': NotRequired[int],
 })
 
-ToolsCallResponseValue2169 = TypedDict('ToolsCallResponseValue2169', {
+ToolsCallResponseValue2184 = TypedDict('ToolsCallResponseValue2184', {
     'ok': Literal[True],
     'integration_id': str,
     'environment': Literal['sandbox', 'production'],
     'revision': int,
-    'policy': ToolsCallResponseValue2169Policy,
-    'access': Optional[ToolsCallResponseValue2169Access],
-    'capabilities': ToolsCallResponseValue2169Capabilities,
+    'policy': ToolsCallResponseValue2184Policy,
+    'access': Optional[ToolsCallResponseValue2184Access],
+    'capabilities': ToolsCallResponseValue2184Capabilities,
 })
 
-ToolsCallResponseValue2170DetectionsItemEvidence = TypedDict('ToolsCallResponseValue2170DetectionsItemEvidence', {
+ToolsCallResponseValue2185DetectionsItemEvidence = TypedDict('ToolsCallResponseValue2185DetectionsItemEvidence', {
     'field': NotRequired[str],
     'signal': NotRequired[str],
     'count': NotRequired[int],
 })
 
-ToolsCallResponseValue2170DetectionsItemExplanation = TypedDict('ToolsCallResponseValue2170DetectionsItemExplanation', {
+ToolsCallResponseValue2185DetectionsItemExplanation = TypedDict('ToolsCallResponseValue2185DetectionsItemExplanation', {
     'title': str,
     'summary': str,
     'evidence': str,
@@ -16395,25 +17230,25 @@ ToolsCallResponseValue2170DetectionsItemExplanation = TypedDict('ToolsCallRespon
     'limitation': str,
 })
 
-ToolsCallResponseValue2170DetectionsItem = TypedDict('ToolsCallResponseValue2170DetectionsItem', {
+ToolsCallResponseValue2185DetectionsItem = TypedDict('ToolsCallResponseValue2185DetectionsItem', {
     'model_id': str,
     'detector_id': str,
     'detector_version': int,
     'severity': Literal['medium', 'high', 'critical'],
     'confidence': Literal['medium', 'high'],
-    'evidence': ToolsCallResponseValue2170DetectionsItemEvidence,
+    'evidence': ToolsCallResponseValue2185DetectionsItemEvidence,
     'stage': Literal['attempt', 'reported_control', 'pattern'],
-    'explanation': ToolsCallResponseValue2170DetectionsItemExplanation,
+    'explanation': ToolsCallResponseValue2185DetectionsItemExplanation,
 })
 
-ToolsCallResponseValue2170Coverage = TypedDict('ToolsCallResponseValue2170Coverage', {
+ToolsCallResponseValue2185Coverage = TypedDict('ToolsCallResponseValue2185Coverage', {
     'inspection': Literal['complete', 'metadata_only', 'truncated', 'unsupported'],
     'window_evaluated': bool,
     'window_complete': bool,
     'behavior_models': Literal['not_evaluated'],
 })
 
-ToolsCallResponseValue2170 = TypedDict('ToolsCallResponseValue2170', {
+ToolsCallResponseValue2185 = TypedDict('ToolsCallResponseValue2185', {
     'ok': Literal[True],
     'status': Literal[200],
     'id': str,
@@ -16422,22 +17257,22 @@ ToolsCallResponseValue2170 = TypedDict('ToolsCallResponseValue2170', {
     'environment': Literal['sandbox', 'production'],
     'action': Literal['observe', 'challenge', 'block'],
     'mode': Literal['observe', 'enforce'],
-    'detections': List[ToolsCallResponseValue2170DetectionsItem],
+    'detections': List[ToolsCallResponseValue2185DetectionsItem],
     'catalog_version': str,
     'detector_version': str,
     'policy_revision': int,
     'received_at': str,
     'replayed': bool,
-    'coverage': ToolsCallResponseValue2170Coverage,
+    'coverage': ToolsCallResponseValue2185Coverage,
 })
 
-ToolsCallResponseValue2171ReceiptsItem0DetectionsItemEvidence = TypedDict('ToolsCallResponseValue2171ReceiptsItem0DetectionsItemEvidence', {
+ToolsCallResponseValue2186ReceiptsItem0DetectionsItemEvidence = TypedDict('ToolsCallResponseValue2186ReceiptsItem0DetectionsItemEvidence', {
     'field': NotRequired[str],
     'signal': NotRequired[str],
     'count': NotRequired[int],
 })
 
-ToolsCallResponseValue2171ReceiptsItem0DetectionsItemExplanation = TypedDict('ToolsCallResponseValue2171ReceiptsItem0DetectionsItemExplanation', {
+ToolsCallResponseValue2186ReceiptsItem0DetectionsItemExplanation = TypedDict('ToolsCallResponseValue2186ReceiptsItem0DetectionsItemExplanation', {
     'title': str,
     'summary': str,
     'evidence': str,
@@ -16448,25 +17283,25 @@ ToolsCallResponseValue2171ReceiptsItem0DetectionsItemExplanation = TypedDict('To
     'limitation': str,
 })
 
-ToolsCallResponseValue2171ReceiptsItem0DetectionsItem = TypedDict('ToolsCallResponseValue2171ReceiptsItem0DetectionsItem', {
+ToolsCallResponseValue2186ReceiptsItem0DetectionsItem = TypedDict('ToolsCallResponseValue2186ReceiptsItem0DetectionsItem', {
     'model_id': str,
     'detector_id': str,
     'detector_version': int,
     'severity': Literal['medium', 'high', 'critical'],
     'confidence': Literal['medium', 'high'],
-    'evidence': ToolsCallResponseValue2171ReceiptsItem0DetectionsItemEvidence,
+    'evidence': ToolsCallResponseValue2186ReceiptsItem0DetectionsItemEvidence,
     'stage': Literal['attempt', 'reported_control', 'pattern'],
-    'explanation': ToolsCallResponseValue2171ReceiptsItem0DetectionsItemExplanation,
+    'explanation': ToolsCallResponseValue2186ReceiptsItem0DetectionsItemExplanation,
 })
 
-ToolsCallResponseValue2171ReceiptsItem0Coverage = TypedDict('ToolsCallResponseValue2171ReceiptsItem0Coverage', {
+ToolsCallResponseValue2186ReceiptsItem0Coverage = TypedDict('ToolsCallResponseValue2186ReceiptsItem0Coverage', {
     'inspection': Literal['complete', 'metadata_only', 'truncated', 'unsupported'],
     'window_evaluated': bool,
     'window_complete': bool,
     'behavior_models': Literal['not_evaluated'],
 })
 
-ToolsCallResponseValue2171ReceiptsItem0 = TypedDict('ToolsCallResponseValue2171ReceiptsItem0', {
+ToolsCallResponseValue2186ReceiptsItem0 = TypedDict('ToolsCallResponseValue2186ReceiptsItem0', {
     'ok': Literal[True],
     'status': Literal[200],
     'id': str,
@@ -16475,28 +17310,28 @@ ToolsCallResponseValue2171ReceiptsItem0 = TypedDict('ToolsCallResponseValue2171R
     'environment': Literal['sandbox', 'production'],
     'action': Literal['observe', 'challenge', 'block'],
     'mode': Literal['observe', 'enforce'],
-    'detections': List[ToolsCallResponseValue2171ReceiptsItem0DetectionsItem],
+    'detections': List[ToolsCallResponseValue2186ReceiptsItem0DetectionsItem],
     'catalog_version': str,
     'detector_version': str,
     'policy_revision': int,
     'received_at': str,
     'replayed': bool,
-    'coverage': ToolsCallResponseValue2171ReceiptsItem0Coverage,
+    'coverage': ToolsCallResponseValue2186ReceiptsItem0Coverage,
 })
 
-ToolsCallResponseValue2171ReceiptsItem1 = TypedDict('ToolsCallResponseValue2171ReceiptsItem1', {
+ToolsCallResponseValue2186ReceiptsItem1 = TypedDict('ToolsCallResponseValue2186ReceiptsItem1', {
     'ok': Literal[False],
     'event_id': str,
     'status': int,
     'error': str,
 })
 
-ToolsCallResponseValue2171 = TypedDict('ToolsCallResponseValue2171', {
+ToolsCallResponseValue2186 = TypedDict('ToolsCallResponseValue2186', {
     'ok': bool,
-    'receipts': List[Union[ToolsCallResponseValue2171ReceiptsItem0, ToolsCallResponseValue2171ReceiptsItem1]],
+    'receipts': List[Union[ToolsCallResponseValue2186ReceiptsItem0, ToolsCallResponseValue2186ReceiptsItem1]],
 })
 
-ToolsCallResponse = Union[Union[ToolsCallResponseValue00, ToolsCallResponseValue01, ToolsCallResponseValue02, ToolsCallResponseValue03, ToolsCallResponseValue04, ToolsCallResponseValue05, ToolsCallResponseValue06, ToolsCallResponseValue07, ToolsCallResponseValue08, ToolsCallResponseValue09, ToolsCallResponseValue010, ToolsCallResponseValue011, ToolsCallResponseValue012, ToolsCallResponseValue013, ToolsCallResponseValue014, ToolsCallResponseValue015, ToolsCallResponseValue016, ToolsCallResponseValue017, ToolsCallResponseValue018, ToolsCallResponseValue019, ToolsCallResponseValue020, ToolsCallResponseValue021, ToolsCallResponseValue022, ToolsCallResponseValue023, ToolsCallResponseValue024, ToolsCallResponseValue025, ToolsCallResponseValue026, ToolsCallResponseValue027, ToolsCallResponseValue028, ToolsCallResponseValue029, ToolsCallResponseValue030, ToolsCallResponseValue031, ToolsCallResponseValue032, ToolsCallResponseValue033, ToolsCallResponseValue034, ToolsCallResponseValue035, ToolsCallResponseValue036, ToolsCallResponseValue037, ToolsCallResponseValue038, ToolsCallResponseValue039, ToolsCallResponseValue040, ToolsCallResponseValue041, ToolsCallResponseValue042, ToolsCallResponseValue043, ToolsCallResponseValue044, ToolsCallResponseValue045, ToolsCallResponseValue046, ToolsCallResponseValue047, ToolsCallResponseValue048, ToolsCallResponseValue049, ToolsCallResponseValue050, ToolsCallResponseValue051, ToolsCallResponseValue052, ToolsCallResponseValue053, ToolsCallResponseValue054, ToolsCallResponseValue055, ToolsCallResponseValue056, ToolsCallResponseValue057, ToolsCallResponseValue058, ToolsCallResponseValue059, ToolsCallResponseValue060, ToolsCallResponseValue061, ToolsCallResponseValue062, ToolsCallResponseValue063, ToolsCallResponseValue064, ToolsCallResponseValue065, ToolsCallResponseValue066, ToolsCallResponseValue067, ToolsCallResponseValue068, ToolsCallResponseValue069, ToolsCallResponseValue070, ToolsCallResponseValue071, ToolsCallResponseValue072, ToolsCallResponseValue073, ToolsCallResponseValue074, ToolsCallResponseValue075, ToolsCallResponseValue076, ToolsCallResponseValue077, ToolsCallResponseValue078, ToolsCallResponseValue079, ToolsCallResponseValue080, ToolsCallResponseValue081, ToolsCallResponseValue082, ToolsCallResponseValue083, ToolsCallResponseValue084, ToolsCallResponseValue085, ToolsCallResponseValue086, ToolsCallResponseValue087, ToolsCallResponseValue088, Union[ToolsCallResponseValue0890, ToolsCallResponseValue0891, ToolsCallResponseValue0892, ToolsCallResponseValue0893], ToolsCallResponseValue090, ToolsCallResponseValue091, ToolsCallResponseValue092, ToolsCallResponseValue093, ToolsCallResponseValue094, ToolsCallResponseValue095, ToolsCallResponseValue096, ToolsCallResponseValue097, ToolsCallResponseValue098, ToolsCallResponseValue099, ToolsCallResponseValue0100, ToolsCallResponseValue0101, ToolsCallResponseValue0102, ToolsCallResponseValue0103, ToolsCallResponseValue0104, ToolsCallResponseValue0105, ToolsCallResponseValue0106, ToolsCallResponseValue0107, ToolsCallResponseValue0108, ToolsCallResponseValue0109, ToolsCallResponseValue0110, ToolsCallResponseValue0111, ToolsCallResponseValue0112, ToolsCallResponseValue0113, ToolsCallResponseValue0114, ToolsCallResponseValue0115, ToolsCallResponseValue0116, ToolsCallResponseValue0117, ToolsCallResponseValue0118, Union[ToolsCallResponseValue01190, ToolsCallResponseValue01191, ToolsCallResponseValue01192], ToolsCallResponseValue0120, ToolsCallResponseValue0121, ToolsCallResponseValue0122, ToolsCallResponseValue0123, Union[ToolsCallResponseValue01240, ToolsCallResponseValue01241], ToolsCallResponseValue0125, ToolsCallResponseValue0126, ToolsCallResponseValue0127, ToolsCallResponseValue0128, ToolsCallResponseValue0129, ToolsCallResponseValue0130, ToolsCallResponseValue0131, ToolsCallResponseValue0132, ToolsCallResponseValue0133, ToolsCallResponseValue0134, ToolsCallResponseValue0135, ToolsCallResponseValue0136, ToolsCallResponseValue0137, ToolsCallResponseValue0138, ToolsCallResponseValue0139, ToolsCallResponseValue0140, ToolsCallResponseValue0141, ToolsCallResponseValue0142, ToolsCallResponseValue0143, ToolsCallResponseValue0144, ToolsCallResponseValue0145, ToolsCallResponseValue0146, ToolsCallResponseValue0147, ToolsCallResponseValue0148, ToolsCallResponseValue0149, ToolsCallResponseValue0150, ToolsCallResponseValue0151, ToolsCallResponseValue0152, ToolsCallResponseValue0153, Union[Optional[ToolsCallResponseValue01540], ToolsCallResponseValue01541], ToolsCallResponseValue0155, ToolsCallResponseValue0156, ToolsCallResponseValue0157, ToolsCallResponseValue0158, ToolsCallResponseValue0159, ToolsCallResponseValue0160, Union[ToolsCallResponseValue01610, ToolsCallResponseValue01611], ToolsCallResponseValue0162, ToolsCallResponseValue0163, ToolsCallResponseValue0164, ToolsCallResponseValue0165, ToolsCallResponseValue0166, ToolsCallResponseValue0167, ToolsCallResponseValue0168, ToolsCallResponseValue0169, ToolsCallResponseValue0170, ToolsCallResponseValue0171], Union[ToolsCallResponseValue10, ToolsCallResponseValue11, ToolsCallResponseValue12, ToolsCallResponseValue13, ToolsCallResponseValue14, ToolsCallResponseValue15, ToolsCallResponseValue16, ToolsCallResponseValue17, ToolsCallResponseValue18, ToolsCallResponseValue19, ToolsCallResponseValue110, ToolsCallResponseValue111, ToolsCallResponseValue112, ToolsCallResponseValue113, ToolsCallResponseValue114, ToolsCallResponseValue115, ToolsCallResponseValue116, ToolsCallResponseValue117, ToolsCallResponseValue118, ToolsCallResponseValue119, ToolsCallResponseValue120, ToolsCallResponseValue121, ToolsCallResponseValue122, ToolsCallResponseValue123, ToolsCallResponseValue124, ToolsCallResponseValue125, ToolsCallResponseValue126, ToolsCallResponseValue127, ToolsCallResponseValue128, ToolsCallResponseValue129, ToolsCallResponseValue130, ToolsCallResponseValue131, ToolsCallResponseValue132, ToolsCallResponseValue133, ToolsCallResponseValue134, ToolsCallResponseValue135, ToolsCallResponseValue136, ToolsCallResponseValue137, ToolsCallResponseValue138, ToolsCallResponseValue139, ToolsCallResponseValue140, ToolsCallResponseValue141, ToolsCallResponseValue142, ToolsCallResponseValue143, ToolsCallResponseValue144, ToolsCallResponseValue145, ToolsCallResponseValue146, ToolsCallResponseValue147, ToolsCallResponseValue148, ToolsCallResponseValue149, ToolsCallResponseValue150, ToolsCallResponseValue151, ToolsCallResponseValue152, ToolsCallResponseValue153, ToolsCallResponseValue154, ToolsCallResponseValue155, ToolsCallResponseValue156, ToolsCallResponseValue157, ToolsCallResponseValue158, ToolsCallResponseValue159, ToolsCallResponseValue160, ToolsCallResponseValue161, ToolsCallResponseValue162, ToolsCallResponseValue163, ToolsCallResponseValue164, ToolsCallResponseValue165, ToolsCallResponseValue166, ToolsCallResponseValue167, ToolsCallResponseValue168, ToolsCallResponseValue169, ToolsCallResponseValue170, ToolsCallResponseValue171, ToolsCallResponseValue172, ToolsCallResponseValue173, ToolsCallResponseValue174, ToolsCallResponseValue175, ToolsCallResponseValue176, ToolsCallResponseValue177, ToolsCallResponseValue178, ToolsCallResponseValue179, ToolsCallResponseValue180, ToolsCallResponseValue181, ToolsCallResponseValue182, ToolsCallResponseValue183, ToolsCallResponseValue184, ToolsCallResponseValue185, ToolsCallResponseValue186, ToolsCallResponseValue187, ToolsCallResponseValue188, Union[ToolsCallResponseValue1890, ToolsCallResponseValue1891, ToolsCallResponseValue1892, ToolsCallResponseValue1893], ToolsCallResponseValue190, ToolsCallResponseValue191, ToolsCallResponseValue192, ToolsCallResponseValue193, ToolsCallResponseValue194, ToolsCallResponseValue195, ToolsCallResponseValue196, ToolsCallResponseValue197, ToolsCallResponseValue198, ToolsCallResponseValue199, ToolsCallResponseValue1100, ToolsCallResponseValue1101, ToolsCallResponseValue1102, ToolsCallResponseValue1103, ToolsCallResponseValue1104, ToolsCallResponseValue1105, ToolsCallResponseValue1106, ToolsCallResponseValue1107, ToolsCallResponseValue1108, ToolsCallResponseValue1109, ToolsCallResponseValue1110, ToolsCallResponseValue1111, ToolsCallResponseValue1112, ToolsCallResponseValue1113, ToolsCallResponseValue1114, ToolsCallResponseValue1115, ToolsCallResponseValue1116, ToolsCallResponseValue1117, ToolsCallResponseValue1118, Union[ToolsCallResponseValue11190, ToolsCallResponseValue11191, ToolsCallResponseValue11192], ToolsCallResponseValue1120, ToolsCallResponseValue1121, ToolsCallResponseValue1122, ToolsCallResponseValue1123, Union[ToolsCallResponseValue11240, ToolsCallResponseValue11241], ToolsCallResponseValue1125, ToolsCallResponseValue1126, ToolsCallResponseValue1127, ToolsCallResponseValue1128, ToolsCallResponseValue1129, ToolsCallResponseValue1130, ToolsCallResponseValue1131, ToolsCallResponseValue1132, ToolsCallResponseValue1133, ToolsCallResponseValue1134, ToolsCallResponseValue1135, ToolsCallResponseValue1136, ToolsCallResponseValue1137, ToolsCallResponseValue1138, ToolsCallResponseValue1139, ToolsCallResponseValue1140, ToolsCallResponseValue1141, ToolsCallResponseValue1142, ToolsCallResponseValue1143, ToolsCallResponseValue1144, ToolsCallResponseValue1145, ToolsCallResponseValue1146, ToolsCallResponseValue1147, ToolsCallResponseValue1148, ToolsCallResponseValue1149, ToolsCallResponseValue1150, ToolsCallResponseValue1151, ToolsCallResponseValue1152, ToolsCallResponseValue1153, Union[Optional[ToolsCallResponseValue11540], ToolsCallResponseValue11541], ToolsCallResponseValue1155, ToolsCallResponseValue1156, ToolsCallResponseValue1157, ToolsCallResponseValue1158, ToolsCallResponseValue1159, ToolsCallResponseValue1160, Union[ToolsCallResponseValue11610, ToolsCallResponseValue11611], ToolsCallResponseValue1162, ToolsCallResponseValue1163, ToolsCallResponseValue1164, ToolsCallResponseValue1165, ToolsCallResponseValue1166, ToolsCallResponseValue1167, ToolsCallResponseValue1168, ToolsCallResponseValue1169, ToolsCallResponseValue1170, ToolsCallResponseValue1171], Union[ToolsCallResponseValue20, ToolsCallResponseValue21, ToolsCallResponseValue22, ToolsCallResponseValue23, ToolsCallResponseValue24, ToolsCallResponseValue25, ToolsCallResponseValue26, ToolsCallResponseValue27, ToolsCallResponseValue28, ToolsCallResponseValue29, ToolsCallResponseValue210, ToolsCallResponseValue211, ToolsCallResponseValue212, ToolsCallResponseValue213, ToolsCallResponseValue214, ToolsCallResponseValue215, ToolsCallResponseValue216, ToolsCallResponseValue217, ToolsCallResponseValue218, ToolsCallResponseValue219, ToolsCallResponseValue220, ToolsCallResponseValue221, ToolsCallResponseValue222, ToolsCallResponseValue223, ToolsCallResponseValue224, ToolsCallResponseValue225, ToolsCallResponseValue226, ToolsCallResponseValue227, ToolsCallResponseValue228, ToolsCallResponseValue229, ToolsCallResponseValue230, ToolsCallResponseValue231, ToolsCallResponseValue232, ToolsCallResponseValue233, ToolsCallResponseValue234, ToolsCallResponseValue235, ToolsCallResponseValue236, ToolsCallResponseValue237, ToolsCallResponseValue238, ToolsCallResponseValue239, ToolsCallResponseValue240, ToolsCallResponseValue241, ToolsCallResponseValue242, ToolsCallResponseValue243, ToolsCallResponseValue244, ToolsCallResponseValue245, ToolsCallResponseValue246, ToolsCallResponseValue247, ToolsCallResponseValue248, ToolsCallResponseValue249, ToolsCallResponseValue250, ToolsCallResponseValue251, ToolsCallResponseValue252, ToolsCallResponseValue253, ToolsCallResponseValue254, ToolsCallResponseValue255, ToolsCallResponseValue256, ToolsCallResponseValue257, ToolsCallResponseValue258, ToolsCallResponseValue259, ToolsCallResponseValue260, ToolsCallResponseValue261, ToolsCallResponseValue262, ToolsCallResponseValue263, ToolsCallResponseValue264, ToolsCallResponseValue265, ToolsCallResponseValue266, ToolsCallResponseValue267, ToolsCallResponseValue268, ToolsCallResponseValue269, ToolsCallResponseValue270, ToolsCallResponseValue271, ToolsCallResponseValue272, ToolsCallResponseValue273, ToolsCallResponseValue274, ToolsCallResponseValue275, ToolsCallResponseValue276, ToolsCallResponseValue277, ToolsCallResponseValue278, ToolsCallResponseValue279, ToolsCallResponseValue280, ToolsCallResponseValue281, ToolsCallResponseValue282, ToolsCallResponseValue283, ToolsCallResponseValue284, ToolsCallResponseValue285, ToolsCallResponseValue286, ToolsCallResponseValue287, ToolsCallResponseValue288, Union[ToolsCallResponseValue2890, ToolsCallResponseValue2891, ToolsCallResponseValue2892, ToolsCallResponseValue2893], ToolsCallResponseValue290, ToolsCallResponseValue291, ToolsCallResponseValue292, ToolsCallResponseValue293, ToolsCallResponseValue294, ToolsCallResponseValue295, ToolsCallResponseValue296, ToolsCallResponseValue297, ToolsCallResponseValue298, ToolsCallResponseValue299, ToolsCallResponseValue2100, ToolsCallResponseValue2101, ToolsCallResponseValue2102, ToolsCallResponseValue2103, ToolsCallResponseValue2104, ToolsCallResponseValue2105, ToolsCallResponseValue2106, ToolsCallResponseValue2107, ToolsCallResponseValue2108, ToolsCallResponseValue2109, ToolsCallResponseValue2110, ToolsCallResponseValue2111, ToolsCallResponseValue2112, ToolsCallResponseValue2113, ToolsCallResponseValue2114, ToolsCallResponseValue2115, ToolsCallResponseValue2116, ToolsCallResponseValue2117, ToolsCallResponseValue2118, Union[ToolsCallResponseValue21190, ToolsCallResponseValue21191, ToolsCallResponseValue21192], ToolsCallResponseValue2120, ToolsCallResponseValue2121, ToolsCallResponseValue2122, ToolsCallResponseValue2123, Union[ToolsCallResponseValue21240, ToolsCallResponseValue21241], ToolsCallResponseValue2125, ToolsCallResponseValue2126, ToolsCallResponseValue2127, ToolsCallResponseValue2128, ToolsCallResponseValue2129, ToolsCallResponseValue2130, ToolsCallResponseValue2131, ToolsCallResponseValue2132, ToolsCallResponseValue2133, ToolsCallResponseValue2134, ToolsCallResponseValue2135, ToolsCallResponseValue2136, ToolsCallResponseValue2137, ToolsCallResponseValue2138, ToolsCallResponseValue2139, ToolsCallResponseValue2140, ToolsCallResponseValue2141, ToolsCallResponseValue2142, ToolsCallResponseValue2143, ToolsCallResponseValue2144, ToolsCallResponseValue2145, ToolsCallResponseValue2146, ToolsCallResponseValue2147, ToolsCallResponseValue2148, ToolsCallResponseValue2149, ToolsCallResponseValue2150, ToolsCallResponseValue2151, ToolsCallResponseValue2152, ToolsCallResponseValue2153, Union[Optional[ToolsCallResponseValue21540], ToolsCallResponseValue21541], ToolsCallResponseValue2155, ToolsCallResponseValue2156, ToolsCallResponseValue2157, ToolsCallResponseValue2158, ToolsCallResponseValue2159, ToolsCallResponseValue2160, Union[ToolsCallResponseValue21610, ToolsCallResponseValue21611], ToolsCallResponseValue2162, ToolsCallResponseValue2163, ToolsCallResponseValue2164, ToolsCallResponseValue2165, ToolsCallResponseValue2166, ToolsCallResponseValue2167, ToolsCallResponseValue2168, ToolsCallResponseValue2169, ToolsCallResponseValue2170, ToolsCallResponseValue2171]]
+ToolsCallResponse = Union[Union[ToolsCallResponseValue00, ToolsCallResponseValue01, ToolsCallResponseValue02, ToolsCallResponseValue03, ToolsCallResponseValue04, ToolsCallResponseValue05, ToolsCallResponseValue06, ToolsCallResponseValue07, ToolsCallResponseValue08, ToolsCallResponseValue09, ToolsCallResponseValue010, ToolsCallResponseValue011, ToolsCallResponseValue012, ToolsCallResponseValue013, ToolsCallResponseValue014, ToolsCallResponseValue015, ToolsCallResponseValue016, ToolsCallResponseValue017, ToolsCallResponseValue018, ToolsCallResponseValue019, ToolsCallResponseValue020, ToolsCallResponseValue021, ToolsCallResponseValue022, ToolsCallResponseValue023, ToolsCallResponseValue024, ToolsCallResponseValue025, ToolsCallResponseValue026, ToolsCallResponseValue027, ToolsCallResponseValue028, ToolsCallResponseValue029, ToolsCallResponseValue030, ToolsCallResponseValue031, ToolsCallResponseValue032, ToolsCallResponseValue033, ToolsCallResponseValue034, ToolsCallResponseValue035, ToolsCallResponseValue036, ToolsCallResponseValue037, ToolsCallResponseValue038, ToolsCallResponseValue039, ToolsCallResponseValue040, ToolsCallResponseValue041, ToolsCallResponseValue042, ToolsCallResponseValue043, ToolsCallResponseValue044, ToolsCallResponseValue045, ToolsCallResponseValue046, ToolsCallResponseValue047, ToolsCallResponseValue048, ToolsCallResponseValue049, ToolsCallResponseValue050, ToolsCallResponseValue051, ToolsCallResponseValue052, ToolsCallResponseValue053, ToolsCallResponseValue054, ToolsCallResponseValue055, ToolsCallResponseValue056, ToolsCallResponseValue057, ToolsCallResponseValue058, ToolsCallResponseValue059, ToolsCallResponseValue060, ToolsCallResponseValue061, ToolsCallResponseValue062, ToolsCallResponseValue063, ToolsCallResponseValue064, ToolsCallResponseValue065, ToolsCallResponseValue066, ToolsCallResponseValue067, ToolsCallResponseValue068, ToolsCallResponseValue069, ToolsCallResponseValue070, ToolsCallResponseValue071, ToolsCallResponseValue072, ToolsCallResponseValue073, ToolsCallResponseValue074, ToolsCallResponseValue075, ToolsCallResponseValue076, ToolsCallResponseValue077, ToolsCallResponseValue078, ToolsCallResponseValue079, ToolsCallResponseValue080, ToolsCallResponseValue081, ToolsCallResponseValue082, ToolsCallResponseValue083, ToolsCallResponseValue084, ToolsCallResponseValue085, ToolsCallResponseValue086, ToolsCallResponseValue087, ToolsCallResponseValue088, ToolsCallResponseValue089, ToolsCallResponseValue090, ToolsCallResponseValue091, ToolsCallResponseValue092, ToolsCallResponseValue093, ToolsCallResponseValue094, ToolsCallResponseValue095, ToolsCallResponseValue096, ToolsCallResponseValue097, ToolsCallResponseValue098, ToolsCallResponseValue099, ToolsCallResponseValue0100, ToolsCallResponseValue0101, ToolsCallResponseValue0102, ToolsCallResponseValue0103, Union[ToolsCallResponseValue01040, ToolsCallResponseValue01041, ToolsCallResponseValue01042, ToolsCallResponseValue01043], ToolsCallResponseValue0105, ToolsCallResponseValue0106, ToolsCallResponseValue0107, ToolsCallResponseValue0108, ToolsCallResponseValue0109, ToolsCallResponseValue0110, ToolsCallResponseValue0111, ToolsCallResponseValue0112, ToolsCallResponseValue0113, ToolsCallResponseValue0114, ToolsCallResponseValue0115, ToolsCallResponseValue0116, ToolsCallResponseValue0117, ToolsCallResponseValue0118, ToolsCallResponseValue0119, ToolsCallResponseValue0120, ToolsCallResponseValue0121, ToolsCallResponseValue0122, ToolsCallResponseValue0123, ToolsCallResponseValue0124, ToolsCallResponseValue0125, ToolsCallResponseValue0126, ToolsCallResponseValue0127, ToolsCallResponseValue0128, ToolsCallResponseValue0129, ToolsCallResponseValue0130, ToolsCallResponseValue0131, ToolsCallResponseValue0132, ToolsCallResponseValue0133, Union[ToolsCallResponseValue01340, ToolsCallResponseValue01341, ToolsCallResponseValue01342], ToolsCallResponseValue0135, ToolsCallResponseValue0136, ToolsCallResponseValue0137, ToolsCallResponseValue0138, Union[ToolsCallResponseValue01390, ToolsCallResponseValue01391], ToolsCallResponseValue0140, ToolsCallResponseValue0141, ToolsCallResponseValue0142, ToolsCallResponseValue0143, ToolsCallResponseValue0144, ToolsCallResponseValue0145, ToolsCallResponseValue0146, ToolsCallResponseValue0147, ToolsCallResponseValue0148, ToolsCallResponseValue0149, ToolsCallResponseValue0150, ToolsCallResponseValue0151, ToolsCallResponseValue0152, ToolsCallResponseValue0153, ToolsCallResponseValue0154, ToolsCallResponseValue0155, ToolsCallResponseValue0156, ToolsCallResponseValue0157, ToolsCallResponseValue0158, ToolsCallResponseValue0159, ToolsCallResponseValue0160, ToolsCallResponseValue0161, ToolsCallResponseValue0162, ToolsCallResponseValue0163, ToolsCallResponseValue0164, ToolsCallResponseValue0165, ToolsCallResponseValue0166, ToolsCallResponseValue0167, ToolsCallResponseValue0168, Union[Optional[ToolsCallResponseValue01690], ToolsCallResponseValue01691], ToolsCallResponseValue0170, ToolsCallResponseValue0171, ToolsCallResponseValue0172, ToolsCallResponseValue0173, ToolsCallResponseValue0174, ToolsCallResponseValue0175, Union[ToolsCallResponseValue01760, ToolsCallResponseValue01761], ToolsCallResponseValue0177, ToolsCallResponseValue0178, ToolsCallResponseValue0179, ToolsCallResponseValue0180, ToolsCallResponseValue0181, ToolsCallResponseValue0182, ToolsCallResponseValue0183, ToolsCallResponseValue0184, ToolsCallResponseValue0185, ToolsCallResponseValue0186], Union[ToolsCallResponseValue10, ToolsCallResponseValue11, ToolsCallResponseValue12, ToolsCallResponseValue13, ToolsCallResponseValue14, ToolsCallResponseValue15, ToolsCallResponseValue16, ToolsCallResponseValue17, ToolsCallResponseValue18, ToolsCallResponseValue19, ToolsCallResponseValue110, ToolsCallResponseValue111, ToolsCallResponseValue112, ToolsCallResponseValue113, ToolsCallResponseValue114, ToolsCallResponseValue115, ToolsCallResponseValue116, ToolsCallResponseValue117, ToolsCallResponseValue118, ToolsCallResponseValue119, ToolsCallResponseValue120, ToolsCallResponseValue121, ToolsCallResponseValue122, ToolsCallResponseValue123, ToolsCallResponseValue124, ToolsCallResponseValue125, ToolsCallResponseValue126, ToolsCallResponseValue127, ToolsCallResponseValue128, ToolsCallResponseValue129, ToolsCallResponseValue130, ToolsCallResponseValue131, ToolsCallResponseValue132, ToolsCallResponseValue133, ToolsCallResponseValue134, ToolsCallResponseValue135, ToolsCallResponseValue136, ToolsCallResponseValue137, ToolsCallResponseValue138, ToolsCallResponseValue139, ToolsCallResponseValue140, ToolsCallResponseValue141, ToolsCallResponseValue142, ToolsCallResponseValue143, ToolsCallResponseValue144, ToolsCallResponseValue145, ToolsCallResponseValue146, ToolsCallResponseValue147, ToolsCallResponseValue148, ToolsCallResponseValue149, ToolsCallResponseValue150, ToolsCallResponseValue151, ToolsCallResponseValue152, ToolsCallResponseValue153, ToolsCallResponseValue154, ToolsCallResponseValue155, ToolsCallResponseValue156, ToolsCallResponseValue157, ToolsCallResponseValue158, ToolsCallResponseValue159, ToolsCallResponseValue160, ToolsCallResponseValue161, ToolsCallResponseValue162, ToolsCallResponseValue163, ToolsCallResponseValue164, ToolsCallResponseValue165, ToolsCallResponseValue166, ToolsCallResponseValue167, ToolsCallResponseValue168, ToolsCallResponseValue169, ToolsCallResponseValue170, ToolsCallResponseValue171, ToolsCallResponseValue172, ToolsCallResponseValue173, ToolsCallResponseValue174, ToolsCallResponseValue175, ToolsCallResponseValue176, ToolsCallResponseValue177, ToolsCallResponseValue178, ToolsCallResponseValue179, ToolsCallResponseValue180, ToolsCallResponseValue181, ToolsCallResponseValue182, ToolsCallResponseValue183, ToolsCallResponseValue184, ToolsCallResponseValue185, ToolsCallResponseValue186, ToolsCallResponseValue187, ToolsCallResponseValue188, ToolsCallResponseValue189, ToolsCallResponseValue190, ToolsCallResponseValue191, ToolsCallResponseValue192, ToolsCallResponseValue193, ToolsCallResponseValue194, ToolsCallResponseValue195, ToolsCallResponseValue196, ToolsCallResponseValue197, ToolsCallResponseValue198, ToolsCallResponseValue199, ToolsCallResponseValue1100, ToolsCallResponseValue1101, ToolsCallResponseValue1102, ToolsCallResponseValue1103, Union[ToolsCallResponseValue11040, ToolsCallResponseValue11041, ToolsCallResponseValue11042, ToolsCallResponseValue11043], ToolsCallResponseValue1105, ToolsCallResponseValue1106, ToolsCallResponseValue1107, ToolsCallResponseValue1108, ToolsCallResponseValue1109, ToolsCallResponseValue1110, ToolsCallResponseValue1111, ToolsCallResponseValue1112, ToolsCallResponseValue1113, ToolsCallResponseValue1114, ToolsCallResponseValue1115, ToolsCallResponseValue1116, ToolsCallResponseValue1117, ToolsCallResponseValue1118, ToolsCallResponseValue1119, ToolsCallResponseValue1120, ToolsCallResponseValue1121, ToolsCallResponseValue1122, ToolsCallResponseValue1123, ToolsCallResponseValue1124, ToolsCallResponseValue1125, ToolsCallResponseValue1126, ToolsCallResponseValue1127, ToolsCallResponseValue1128, ToolsCallResponseValue1129, ToolsCallResponseValue1130, ToolsCallResponseValue1131, ToolsCallResponseValue1132, ToolsCallResponseValue1133, Union[ToolsCallResponseValue11340, ToolsCallResponseValue11341, ToolsCallResponseValue11342], ToolsCallResponseValue1135, ToolsCallResponseValue1136, ToolsCallResponseValue1137, ToolsCallResponseValue1138, Union[ToolsCallResponseValue11390, ToolsCallResponseValue11391], ToolsCallResponseValue1140, ToolsCallResponseValue1141, ToolsCallResponseValue1142, ToolsCallResponseValue1143, ToolsCallResponseValue1144, ToolsCallResponseValue1145, ToolsCallResponseValue1146, ToolsCallResponseValue1147, ToolsCallResponseValue1148, ToolsCallResponseValue1149, ToolsCallResponseValue1150, ToolsCallResponseValue1151, ToolsCallResponseValue1152, ToolsCallResponseValue1153, ToolsCallResponseValue1154, ToolsCallResponseValue1155, ToolsCallResponseValue1156, ToolsCallResponseValue1157, ToolsCallResponseValue1158, ToolsCallResponseValue1159, ToolsCallResponseValue1160, ToolsCallResponseValue1161, ToolsCallResponseValue1162, ToolsCallResponseValue1163, ToolsCallResponseValue1164, ToolsCallResponseValue1165, ToolsCallResponseValue1166, ToolsCallResponseValue1167, ToolsCallResponseValue1168, Union[Optional[ToolsCallResponseValue11690], ToolsCallResponseValue11691], ToolsCallResponseValue1170, ToolsCallResponseValue1171, ToolsCallResponseValue1172, ToolsCallResponseValue1173, ToolsCallResponseValue1174, ToolsCallResponseValue1175, Union[ToolsCallResponseValue11760, ToolsCallResponseValue11761], ToolsCallResponseValue1177, ToolsCallResponseValue1178, ToolsCallResponseValue1179, ToolsCallResponseValue1180, ToolsCallResponseValue1181, ToolsCallResponseValue1182, ToolsCallResponseValue1183, ToolsCallResponseValue1184, ToolsCallResponseValue1185, ToolsCallResponseValue1186], Union[ToolsCallResponseValue20, ToolsCallResponseValue21, ToolsCallResponseValue22, ToolsCallResponseValue23, ToolsCallResponseValue24, ToolsCallResponseValue25, ToolsCallResponseValue26, ToolsCallResponseValue27, ToolsCallResponseValue28, ToolsCallResponseValue29, ToolsCallResponseValue210, ToolsCallResponseValue211, ToolsCallResponseValue212, ToolsCallResponseValue213, ToolsCallResponseValue214, ToolsCallResponseValue215, ToolsCallResponseValue216, ToolsCallResponseValue217, ToolsCallResponseValue218, ToolsCallResponseValue219, ToolsCallResponseValue220, ToolsCallResponseValue221, ToolsCallResponseValue222, ToolsCallResponseValue223, ToolsCallResponseValue224, ToolsCallResponseValue225, ToolsCallResponseValue226, ToolsCallResponseValue227, ToolsCallResponseValue228, ToolsCallResponseValue229, ToolsCallResponseValue230, ToolsCallResponseValue231, ToolsCallResponseValue232, ToolsCallResponseValue233, ToolsCallResponseValue234, ToolsCallResponseValue235, ToolsCallResponseValue236, ToolsCallResponseValue237, ToolsCallResponseValue238, ToolsCallResponseValue239, ToolsCallResponseValue240, ToolsCallResponseValue241, ToolsCallResponseValue242, ToolsCallResponseValue243, ToolsCallResponseValue244, ToolsCallResponseValue245, ToolsCallResponseValue246, ToolsCallResponseValue247, ToolsCallResponseValue248, ToolsCallResponseValue249, ToolsCallResponseValue250, ToolsCallResponseValue251, ToolsCallResponseValue252, ToolsCallResponseValue253, ToolsCallResponseValue254, ToolsCallResponseValue255, ToolsCallResponseValue256, ToolsCallResponseValue257, ToolsCallResponseValue258, ToolsCallResponseValue259, ToolsCallResponseValue260, ToolsCallResponseValue261, ToolsCallResponseValue262, ToolsCallResponseValue263, ToolsCallResponseValue264, ToolsCallResponseValue265, ToolsCallResponseValue266, ToolsCallResponseValue267, ToolsCallResponseValue268, ToolsCallResponseValue269, ToolsCallResponseValue270, ToolsCallResponseValue271, ToolsCallResponseValue272, ToolsCallResponseValue273, ToolsCallResponseValue274, ToolsCallResponseValue275, ToolsCallResponseValue276, ToolsCallResponseValue277, ToolsCallResponseValue278, ToolsCallResponseValue279, ToolsCallResponseValue280, ToolsCallResponseValue281, ToolsCallResponseValue282, ToolsCallResponseValue283, ToolsCallResponseValue284, ToolsCallResponseValue285, ToolsCallResponseValue286, ToolsCallResponseValue287, ToolsCallResponseValue288, ToolsCallResponseValue289, ToolsCallResponseValue290, ToolsCallResponseValue291, ToolsCallResponseValue292, ToolsCallResponseValue293, ToolsCallResponseValue294, ToolsCallResponseValue295, ToolsCallResponseValue296, ToolsCallResponseValue297, ToolsCallResponseValue298, ToolsCallResponseValue299, ToolsCallResponseValue2100, ToolsCallResponseValue2101, ToolsCallResponseValue2102, ToolsCallResponseValue2103, Union[ToolsCallResponseValue21040, ToolsCallResponseValue21041, ToolsCallResponseValue21042, ToolsCallResponseValue21043], ToolsCallResponseValue2105, ToolsCallResponseValue2106, ToolsCallResponseValue2107, ToolsCallResponseValue2108, ToolsCallResponseValue2109, ToolsCallResponseValue2110, ToolsCallResponseValue2111, ToolsCallResponseValue2112, ToolsCallResponseValue2113, ToolsCallResponseValue2114, ToolsCallResponseValue2115, ToolsCallResponseValue2116, ToolsCallResponseValue2117, ToolsCallResponseValue2118, ToolsCallResponseValue2119, ToolsCallResponseValue2120, ToolsCallResponseValue2121, ToolsCallResponseValue2122, ToolsCallResponseValue2123, ToolsCallResponseValue2124, ToolsCallResponseValue2125, ToolsCallResponseValue2126, ToolsCallResponseValue2127, ToolsCallResponseValue2128, ToolsCallResponseValue2129, ToolsCallResponseValue2130, ToolsCallResponseValue2131, ToolsCallResponseValue2132, ToolsCallResponseValue2133, Union[ToolsCallResponseValue21340, ToolsCallResponseValue21341, ToolsCallResponseValue21342], ToolsCallResponseValue2135, ToolsCallResponseValue2136, ToolsCallResponseValue2137, ToolsCallResponseValue2138, Union[ToolsCallResponseValue21390, ToolsCallResponseValue21391], ToolsCallResponseValue2140, ToolsCallResponseValue2141, ToolsCallResponseValue2142, ToolsCallResponseValue2143, ToolsCallResponseValue2144, ToolsCallResponseValue2145, ToolsCallResponseValue2146, ToolsCallResponseValue2147, ToolsCallResponseValue2148, ToolsCallResponseValue2149, ToolsCallResponseValue2150, ToolsCallResponseValue2151, ToolsCallResponseValue2152, ToolsCallResponseValue2153, ToolsCallResponseValue2154, ToolsCallResponseValue2155, ToolsCallResponseValue2156, ToolsCallResponseValue2157, ToolsCallResponseValue2158, ToolsCallResponseValue2159, ToolsCallResponseValue2160, ToolsCallResponseValue2161, ToolsCallResponseValue2162, ToolsCallResponseValue2163, ToolsCallResponseValue2164, ToolsCallResponseValue2165, ToolsCallResponseValue2166, ToolsCallResponseValue2167, ToolsCallResponseValue2168, Union[Optional[ToolsCallResponseValue21690], ToolsCallResponseValue21691], ToolsCallResponseValue2170, ToolsCallResponseValue2171, ToolsCallResponseValue2172, ToolsCallResponseValue2173, ToolsCallResponseValue2174, ToolsCallResponseValue2175, Union[ToolsCallResponseValue21760, ToolsCallResponseValue21761], ToolsCallResponseValue2177, ToolsCallResponseValue2178, ToolsCallResponseValue2179, ToolsCallResponseValue2180, ToolsCallResponseValue2181, ToolsCallResponseValue2182, ToolsCallResponseValue2183, ToolsCallResponseValue2184, ToolsCallResponseValue2185, ToolsCallResponseValue2186]]
 
 ToolsListParamsQuery = TypedDict('ToolsListParamsQuery', {
     'names': NotRequired[str],
@@ -16606,9 +17441,217 @@ WebSessionResponse = TypedDict('WebSessionResponse', {
     'credits_used': Literal[1],
 })
 
+WorkspaceBillingAgentProfileParamsBodyBilling = TypedDict('WorkspaceBillingAgentProfileParamsBodyBilling', {
+    'kind': Literal['person', 'company'],
+    'name': str,
+    'email': str,
+    'country': str,
+    'line1': NotRequired[str],
+    'city': NotRequired[str],
+    'postal_code': NotRequired[str],
+    'state': NotRequired[str],
+    'tax_id': NotRequired[str],
+    'country_confirmed': NotRequired[bool],
+})
+
+WorkspaceBillingAgentProfileParamsBody = TypedDict('WorkspaceBillingAgentProfileParamsBody', {
+    'billing': WorkspaceBillingAgentProfileParamsBodyBilling,
+    'terms_version': Literal['2026-11-15'],
+    'consent': Literal[True],
+})
+
+WorkspaceBillingAgentProfileParams = TypedDict('WorkspaceBillingAgentProfileParams', {
+    'body': WorkspaceBillingAgentProfileParamsBody,
+})
+
+WorkspaceBillingAgentProfileResponse = TypedDict('WorkspaceBillingAgentProfileResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingAuthorizationActionParamsBody = TypedDict('WorkspaceBillingAuthorizationActionParamsBody', {
+    'request_id': str,
+    'version': int,
+    'action': Literal['pause', 'resume', 'cancel'],
+})
+
+WorkspaceBillingAuthorizationActionParams = TypedDict('WorkspaceBillingAuthorizationActionParams', {
+    'id': str,
+    'body': WorkspaceBillingAuthorizationActionParamsBody,
+})
+
+WorkspaceBillingAuthorizationActionResponse = TypedDict('WorkspaceBillingAuthorizationActionResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingAuthorizeParamsBodyBilling = TypedDict('WorkspaceBillingAuthorizeParamsBodyBilling', {
+    'kind': Literal['person', 'company'],
+    'name': str,
+    'email': str,
+    'country': str,
+    'line1': NotRequired[str],
+    'city': NotRequired[str],
+    'postal_code': NotRequired[str],
+    'state': NotRequired[str],
+    'tax_id': NotRequired[str],
+    'country_confirmed': NotRequired[bool],
+})
+
+WorkspaceBillingAuthorizeParamsBody = TypedDict('WorkspaceBillingAuthorizeParamsBody', {
+    'request_id': str,
+    'method': Literal['solana', 'card'],
+    'kind': Literal['auto_topup', 'subscription'],
+    'credits': NotRequired[int],
+    'plan_id': NotRequired[Literal['solo', 'pro', 'hacker']],
+    'interval': NotRequired[Literal['monthly', 'annual']],
+    'threshold_credits': NotRequired[int],
+    'max_charge_cents': int,
+    'allowance_cents': int,
+    'allowance_period_days': NotRequired[Literal[30]],
+    'expires_at': str,
+    'wallet': NotRequired[str],
+    'billing': WorkspaceBillingAuthorizeParamsBodyBilling,
+    'terms_version': Literal['2026-11-15'],
+    'consent_version': Literal['2026-12-10.1'],
+    'consent': Literal[True],
+})
+
+WorkspaceBillingAuthorizeParams = TypedDict('WorkspaceBillingAuthorizeParams', {
+    'body': WorkspaceBillingAuthorizeParamsBody,
+})
+
+WorkspaceBillingAuthorizeResponse = TypedDict('WorkspaceBillingAuthorizeResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
 WorkspaceBillingGetParams = Dict[str, Any]
 
 WorkspaceBillingGetResponse = TypedDict('WorkspaceBillingGetResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingHubParams = Dict[str, Any]
+
+WorkspaceBillingHubResponse = TypedDict('WorkspaceBillingHubResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingInvoicePayParams = TypedDict('WorkspaceBillingInvoicePayParams', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+WorkspaceBillingInvoicePayResponse = TypedDict('WorkspaceBillingInvoicePayResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingLimitsParamsBody = TypedDict('WorkspaceBillingLimitsParamsBody', {
+    'daily_cents': Optional[int],
+    'monthly_cents': Optional[int],
+    'solana_daily_cents': Optional[int],
+    'solana_monthly_cents': Optional[int],
+    'card_daily_cents': Optional[int],
+    'card_monthly_cents': Optional[int],
+    'low_credit_threshold': int,
+    'x402_enabled': bool,
+    'version': int,
+})
+
+WorkspaceBillingLimitsParams = TypedDict('WorkspaceBillingLimitsParams', {
+    'body': WorkspaceBillingLimitsParamsBody,
+})
+
+WorkspaceBillingLimitsResponse = TypedDict('WorkspaceBillingLimitsResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingRenewalPayParams = TypedDict('WorkspaceBillingRenewalPayParams', {
+    'body': Dict[str, Any],
+})
+
+WorkspaceBillingRenewalPayResponse = TypedDict('WorkspaceBillingRenewalPayResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingRevokeConfirmParams = TypedDict('WorkspaceBillingRevokeConfirmParams', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+WorkspaceBillingRevokeConfirmResponse = TypedDict('WorkspaceBillingRevokeConfirmResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingRevokePrepareParams = TypedDict('WorkspaceBillingRevokePrepareParams', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+WorkspaceBillingRevokePrepareResponse = TypedDict('WorkspaceBillingRevokePrepareResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingWalletConfirmParamsBody = TypedDict('WorkspaceBillingWalletConfirmParamsBody', {
+    'signature': str,
+    'version': int,
+})
+
+WorkspaceBillingWalletConfirmParams = TypedDict('WorkspaceBillingWalletConfirmParams', {
+    'id': str,
+    'body': WorkspaceBillingWalletConfirmParamsBody,
+})
+
+WorkspaceBillingWalletConfirmResponse = TypedDict('WorkspaceBillingWalletConfirmResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingWalletPrepareParams = TypedDict('WorkspaceBillingWalletPrepareParams', {
+    'id': str,
+    'body': Dict[str, Any],
+})
+
+WorkspaceBillingWalletPrepareResponse = TypedDict('WorkspaceBillingWalletPrepareResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingWalletSubmitParamsBody = TypedDict('WorkspaceBillingWalletSubmitParamsBody', {
+    'signed_transaction': str,
+    'version': int,
+    'revoke': NotRequired[bool],
+})
+
+WorkspaceBillingWalletSubmitParams = TypedDict('WorkspaceBillingWalletSubmitParams', {
+    'id': str,
+    'body': WorkspaceBillingWalletSubmitParamsBody,
+})
+
+WorkspaceBillingWalletSubmitResponse = TypedDict('WorkspaceBillingWalletSubmitResponse', {
+    'ok': Literal[True],
+    'data': Dict[str, Any],
+})
+
+WorkspaceBillingX402ParamsBody = TypedDict('WorkspaceBillingX402ParamsBody', {
+    'request_id': str,
+    'credits': int,
+    'payment_signature': NotRequired[str],
+})
+
+WorkspaceBillingX402Params = TypedDict('WorkspaceBillingX402Params', {
+    'body': WorkspaceBillingX402ParamsBody,
+})
+
+WorkspaceBillingX402Response = TypedDict('WorkspaceBillingX402Response', {
     'ok': Literal[True],
     'data': Dict[str, Any],
 })

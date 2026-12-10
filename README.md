@@ -5,7 +5,7 @@ Connect your application to PROXIMUS chat, agents, security reviews, Blackout, M
 ## Install
 
 ```sh
-npm install @proximuslabs/platform@0.1.0-alpha.7
+npm install @proximuslabs/platform@0.1.0-alpha.10
 ```
 
 [npm package](https://www.npmjs.com/package/@proximuslabs/platform) - [GitHub source](https://github.com/PROXIMUS-RESEARCH-LABS-FOUNDATION/proximus-platform-sdk)
@@ -32,6 +32,10 @@ The default API URL is `https://api.proximus.sh`. Your key selects the workspace
 Use a stable idempotency key when retrying the same operation with the same input. Requests do not retry automatically. Check the returned outcome before starting dependent work. A task may need input or fail even after it stops running.
 
 Use the request timeout and cancellation options for your runtime. Cancelling a request does not cancel a server task, call the task cancellation method when needed.
+
+## Billing
+
+The billing group exposes subscription status, spending limits, wallet authorizations, renewal recovery and x402 credit purchases. Production keys need `billing:write` for purchases. Preserve request IDs and signed transactions across retries. Read the [Billing guide](https://www.proximus.sh/documentation/billing) before enabling automated spending.
 
 ## Documentation
 

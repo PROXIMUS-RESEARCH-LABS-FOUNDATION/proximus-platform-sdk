@@ -22,6 +22,7 @@ impl ChatService<'_> {
     pub fn account(&self, params: &ChatAccountParams) -> Result<ChatAccountResponse, Error> { self.client.request("chat_account", params) }
     pub fn archive(&self, params: &ChatArchiveParams) -> Result<ChatArchiveResponse, Error> { self.client.request("chat_archive", params) }
     pub fn complete(&self, params: &ChatCompleteParams) -> Result<ChatCompleteResponse, Error> { self.client.request("chat_complete", params) }
+    pub fn completion_context(&self, params: &ChatCompletionContextParams) -> Result<ChatCompletionContextResponse, Error> { self.client.request("chat_completion_context", params) }
     pub fn completion_get(&self, params: &ChatCompletionGetParams) -> Result<ChatCompletionGetResponse, Error> { self.client.request("chat_completion_get", params) }
     pub fn context_get(&self, params: &ChatContextGetParams) -> Result<ChatContextGetResponse, Error> { self.client.request("chat_context_get", params) }
     pub fn context_search(&self, params: &ChatContextSearchParams) -> Result<ChatContextSearchResponse, Error> { self.client.request("chat_context_search", params) }
@@ -119,6 +120,7 @@ impl TasksService<'_> {
     pub fn cancel(&self, params: &ChatTaskCancelParams) -> Result<ChatTaskCancelResponse, Error> { self.client.request("chat_task_cancel", params) }
     pub fn events(&self, params: &ChatTaskEventsParams, receive: impl FnMut(crate::Event) -> Result<(), Error>) -> Result<(), Error> { self.client.events("chat_task_events", params, receive) }
     pub fn get(&self, params: &ChatTaskGetParams) -> Result<ChatTaskGetResponse, Error> { self.client.request("chat_task_get", params) }
+    pub fn resume(&self, params: &ChatTaskResumeParams) -> Result<ChatTaskResumeResponse, Error> { self.client.request("chat_task_resume", params) }
     pub fn start(&self, params: &ChatTaskStartParams) -> Result<ChatTaskStartResponse, Error> { self.client.request("chat_task_start", params) }
 }
 pub struct TestingService<'a> { client: &'a Client }
@@ -170,7 +172,20 @@ impl WebService<'_> {
 pub struct WorkspaceService<'a> { client: &'a Client }
 impl Client { pub fn workspace(&self) -> WorkspaceService<'_> { WorkspaceService { client: self } } }
 impl WorkspaceService<'_> {
+    pub fn billing_agent_profile(&self, params: &WorkspaceBillingAgentProfileParams) -> Result<WorkspaceBillingAgentProfileResponse, Error> { self.client.request("workspace_billing_agent_profile", params) }
+    pub fn billing_authorization_action(&self, params: &WorkspaceBillingAuthorizationActionParams) -> Result<WorkspaceBillingAuthorizationActionResponse, Error> { self.client.request("workspace_billing_authorization_action", params) }
+    pub fn billing_authorize(&self, params: &WorkspaceBillingAuthorizeParams) -> Result<WorkspaceBillingAuthorizeResponse, Error> { self.client.request("workspace_billing_authorize", params) }
     pub fn billing_get(&self, params: &WorkspaceBillingGetParams) -> Result<WorkspaceBillingGetResponse, Error> { self.client.request("workspace_billing_get", params) }
+    pub fn billing_hub(&self, params: &WorkspaceBillingHubParams) -> Result<WorkspaceBillingHubResponse, Error> { self.client.request("workspace_billing_hub", params) }
+    pub fn billing_invoice_pay(&self, params: &WorkspaceBillingInvoicePayParams) -> Result<WorkspaceBillingInvoicePayResponse, Error> { self.client.request("workspace_billing_invoice_pay", params) }
+    pub fn billing_limits(&self, params: &WorkspaceBillingLimitsParams) -> Result<WorkspaceBillingLimitsResponse, Error> { self.client.request("workspace_billing_limits", params) }
+    pub fn billing_renewal_pay(&self, params: &WorkspaceBillingRenewalPayParams) -> Result<WorkspaceBillingRenewalPayResponse, Error> { self.client.request("workspace_billing_renewal_pay", params) }
+    pub fn billing_revoke_confirm(&self, params: &WorkspaceBillingRevokeConfirmParams) -> Result<WorkspaceBillingRevokeConfirmResponse, Error> { self.client.request("workspace_billing_revoke_confirm", params) }
+    pub fn billing_revoke_prepare(&self, params: &WorkspaceBillingRevokePrepareParams) -> Result<WorkspaceBillingRevokePrepareResponse, Error> { self.client.request("workspace_billing_revoke_prepare", params) }
+    pub fn billing_wallet_confirm(&self, params: &WorkspaceBillingWalletConfirmParams) -> Result<WorkspaceBillingWalletConfirmResponse, Error> { self.client.request("workspace_billing_wallet_confirm", params) }
+    pub fn billing_wallet_prepare(&self, params: &WorkspaceBillingWalletPrepareParams) -> Result<WorkspaceBillingWalletPrepareResponse, Error> { self.client.request("workspace_billing_wallet_prepare", params) }
+    pub fn billing_wallet_submit(&self, params: &WorkspaceBillingWalletSubmitParams) -> Result<WorkspaceBillingWalletSubmitResponse, Error> { self.client.request("workspace_billing_wallet_submit", params) }
+    pub fn billing_x402(&self, params: &WorkspaceBillingX402Params) -> Result<WorkspaceBillingX402Response, Error> { self.client.request("workspace_billing_x402", params) }
     pub fn bridge_close(&self, params: &WorkspaceBridgeCloseParams) -> Result<WorkspaceBridgeCloseResponse, Error> { self.client.request("workspace_bridge_close", params) }
     pub fn bridge_continue(&self, params: &WorkspaceBridgeContinueParams) -> Result<WorkspaceBridgeContinueResponse, Error> { self.client.request("workspace_bridge_continue", params) }
     pub fn bridge_get(&self, params: &WorkspaceBridgeGetParams) -> Result<WorkspaceBridgeGetResponse, Error> { self.client.request("workspace_bridge_get", params) }

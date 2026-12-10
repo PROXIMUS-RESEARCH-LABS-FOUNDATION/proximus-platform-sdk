@@ -43,8 +43,11 @@ class ChatService:
         """Archive an integration conversation. Supply runtime when the same client ID exists in both local and server runtimes."""
         return self._client.request('chat_archive', params, **options)
     def complete(self, params: T.ChatCompleteParams, **options) -> T.ChatCompleteResponse:
-        """Generate a Proxy AI red teaming reply using OpenAI Chat Completions messages and optional client function tools."""
+        """Generate a Proxy AI red teaming reply using OpenAI Chat Completions messages and optional client function tools. Set body.store=false for ZDR. Account or API key settings can require ZDR."""
         return self._client.request('chat_complete', params, **options)
+    def completion_context(self, params: T.ChatCompletionContextParams, **options) -> T.ChatCompletionContextResponse:
+        """Read exact retained context after automatic compaction. Follow next_offset until null."""
+        return self._client.request('chat_completion_context', params, **options)
     def completion_get(self, params: T.ChatCompletionGetParams, **options) -> T.ChatCompletionGetResponse:
         """Retrieve a saved API completion. A running completion returns 409."""
         return self._client.request('chat_completion_get', params, **options)
@@ -237,8 +240,11 @@ class TasksService:
     def get(self, params: T.ChatTaskGetParams, **options) -> T.ChatTaskGetResponse:
         """Read a durable task, its saved reply and current state."""
         return self._client.request('chat_task_get', params, **options)
+    def resume(self, params: T.ChatTaskResumeParams, **options) -> T.ChatTaskResumeResponse:
+        """Resume a failed server task from its saved checkpoint. Keeps the public task ID and does not replay completed actions."""
+        return self._client.request('chat_task_resume', params, **options)
     def start(self, params: T.ChatTaskStartParams, **options) -> T.ChatTaskStartResponse:
-        """Start or continue a durable Proxy AI red teaming server task with workspace tools. Requires workspace:read and compute:run in addition to assistant:write."""
+        """Start or continue a durable Proxy AI red teaming server task with workspace tools. Requires cloud history and is unavailable when ZDR is required. Requires workspace:read and compute:run in addition to assistant:write."""
         return self._client.request('chat_task_start', params, **options)
 class TestingService:
     def __init__(self, client: "Client"):
@@ -354,9 +360,48 @@ class WebService:
 class WorkspaceService:
     def __init__(self, client: "Client"):
         self._client = client
+    def billing_agent_profile(self, params: T.WorkspaceBillingAgentProfileParams, **options) -> T.WorkspaceBillingAgentProfileResponse:
+        """Confirm billing details and terms for agent purchases. Location verification uses the calling connection."""
+        return self._client.request('workspace_billing_agent_profile', params, **options)
+    def billing_authorization_action(self, params: T.WorkspaceBillingAuthorizationActionParams, **options) -> T.WorkspaceBillingAuthorizationActionResponse:
+        """Pause, resume or cancel future collection without ending already-paid access."""
+        return self._client.request('workspace_billing_authorization_action', params, **options)
+    def billing_authorize(self, params: T.WorkspaceBillingAuthorizeParams, **options) -> T.WorkspaceBillingAuthorizeResponse:
+        """Create an explicit payment authorization. A wallet signature is required before collection starts."""
+        return self._client.request('workspace_billing_authorize', params, **options)
     def billing_get(self, params: T.WorkspaceBillingGetParams, **options) -> T.WorkspaceBillingGetResponse:
         """Read workspace-wide billing balances and recent purchases. Billing is shared across environments."""
         return self._client.request('workspace_billing_get', params, **options)
+    def billing_hub(self, params: T.WorkspaceBillingHubParams, **options) -> T.WorkspaceBillingHubResponse:
+        """Read subscriptions, payment authorizations, spending limits and payment status."""
+        return self._client.request('workspace_billing_hub', params, **options)
+    def billing_invoice_pay(self, params: T.WorkspaceBillingInvoicePayParams, **options) -> T.WorkspaceBillingInvoicePayResponse:
+        """Hand an unpaid subscription invoice to manual wallet checkout. Rejects any unresolved automatic transfer."""
+        return self._client.request('workspace_billing_invoice_pay', params, **options)
+    def billing_limits(self, params: T.WorkspaceBillingLimitsParams, **options) -> T.WorkspaceBillingLimitsResponse:
+        """Update workspace and payment-method spending limits using the current settings version."""
+        return self._client.request('workspace_billing_limits', params, **options)
+    def billing_renewal_pay(self, params: T.WorkspaceBillingRenewalPayParams, **options) -> T.WorkspaceBillingRenewalPayResponse:
+        """Open manual wallet checkout for an overdue renewal, including an expired or revoked automatic approval."""
+        return self._client.request('workspace_billing_renewal_pay', params, **options)
+    def billing_revoke_confirm(self, params: T.WorkspaceBillingRevokeConfirmParams, **options) -> T.WorkspaceBillingRevokeConfirmResponse:
+        """Verify on-chain revocation of a wallet authorization."""
+        return self._client.request('workspace_billing_revoke_confirm', params, **options)
+    def billing_revoke_prepare(self, params: T.WorkspaceBillingRevokePrepareParams, **options) -> T.WorkspaceBillingRevokePrepareResponse:
+        """Prepare an on-chain revocation after cancelling collection."""
+        return self._client.request('workspace_billing_revoke_prepare', params, **options)
+    def billing_wallet_confirm(self, params: T.WorkspaceBillingWalletConfirmParams, **options) -> T.WorkspaceBillingWalletConfirmResponse:
+        """Verify a finalized wallet approval and activate automatic collection."""
+        return self._client.request('workspace_billing_wallet_confirm', params, **options)
+    def billing_wallet_prepare(self, params: T.WorkspaceBillingWalletPrepareParams, **options) -> T.WorkspaceBillingWalletPrepareResponse:
+        """Prepare the wallet transaction approving a bounded USDC allowance."""
+        return self._client.request('workspace_billing_wallet_prepare', params, **options)
+    def billing_wallet_submit(self, params: T.WorkspaceBillingWalletSubmitParams, **options) -> T.WorkspaceBillingWalletSubmitResponse:
+        """Persist and relay the exact wallet-signed approval. Repeated submissions reuse the same signature."""
+        return self._client.request('workspace_billing_wallet_submit', params, **options)
+    def billing_x402(self, params: T.WorkspaceBillingX402Params, **options) -> T.WorkspaceBillingX402Response:
+        """Purchase credits with x402 v2. Returns 402 PAYMENT-REQUIRED, accepts PAYMENT-SIGNATURE, and returns 202 while finalized settlement is pending. Reuse request_id until completion."""
+        return self._client.request('workspace_billing_x402', params, **options)
     def bridge_close(self, params: T.WorkspaceBridgeCloseParams, **options) -> T.WorkspaceBridgeCloseResponse:
         """close a manual bridge using the existing approval state. Unsigned or unconfirmed bridges require owner approval."""
         return self._client.request('workspace_bridge_close', params, **options)
