@@ -7,6 +7,10 @@ fn transport() {
         return;
     };
     let c = Client::new("test-key", &base, Duration::from_secs(5)).unwrap();
+    let prefs=c.chat().settings_get(&ChatSettingsGetParams::new()).unwrap();
+    assert_eq!(prefs.version,7);
+    let changed=c.chat().settings_update(&serde_json::from_value(json!({"body":{"version":7,"settings":{"model":"proxy-1"}}})).unwrap()).unwrap();
+    assert_eq!(changed.settings.model,"proxy-1");
     let models = c.chat().models(&ChatModelsParams::new()).unwrap();
     assert_eq!(models.data.unwrap()[0].id, "proxy-1");
     let args = |content: &str| -> ChatCompleteParams {

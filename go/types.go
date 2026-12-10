@@ -491,6 +491,80 @@ type ChatResearchResponse struct {
     Id *string `json:"id,omitempty"`
 }
 
+type ChatSettingsGetParams = map[string]json.RawMessage
+
+type ChatSettingsGetResponseSettings struct {
+    Mode *string `json:"mode,omitempty"`
+    Runtime *string `json:"runtime,omitempty"`
+    Tone *string `json:"tone,omitempty"`
+    Workflow *string `json:"workflow,omitempty"`
+    LocalActions *string `json:"local_actions,omitempty"`
+    Effort *string `json:"effort,omitempty"`
+    FileCoverage *string `json:"file_coverage,omitempty"`
+    AutoApproveCommands []string `json:"auto_approve_commands"`
+    MaxTaskMinutes *int64 `json:"max_task_minutes,omitempty"`
+    MaxTaskSteps *int64 `json:"max_task_steps,omitempty"`
+    SendMessage *string `json:"send_message,omitempty"`
+    ShowContextUsage *bool `json:"show_context_usage,omitempty"`
+    Model string `json:"model"`
+    History string `json:"history"`
+}
+
+type ChatSettingsGetResponse struct {
+    Version int64 `json:"version"`
+    RequireZdr bool `json:"require_zdr"`
+    Settings ChatSettingsGetResponseSettings `json:"settings"`
+}
+
+type ChatSettingsUpdateParamsBodySettings struct {
+    Mode *string `json:"mode,omitempty"`
+    Runtime *string `json:"runtime,omitempty"`
+    Tone *string `json:"tone,omitempty"`
+    Workflow *string `json:"workflow,omitempty"`
+    LocalActions *string `json:"local_actions,omitempty"`
+    Effort *string `json:"effort,omitempty"`
+    FileCoverage *string `json:"file_coverage,omitempty"`
+    AutoApproveCommands []string `json:"auto_approve_commands,omitempty"`
+    MaxTaskMinutes *int64 `json:"max_task_minutes,omitempty"`
+    MaxTaskSteps *int64 `json:"max_task_steps,omitempty"`
+    SendMessage *string `json:"send_message,omitempty"`
+    ShowContextUsage *bool `json:"show_context_usage,omitempty"`
+    Model *string `json:"model,omitempty"`
+    History *string `json:"history,omitempty"`
+}
+
+type ChatSettingsUpdateParamsBody struct {
+    Version int64 `json:"version"`
+    Settings ChatSettingsUpdateParamsBodySettings `json:"settings"`
+}
+
+type ChatSettingsUpdateParams struct {
+    Body ChatSettingsUpdateParamsBody `json:"body"`
+}
+
+type ChatSettingsUpdateResponseSettings struct {
+    Mode *string `json:"mode,omitempty"`
+    Runtime *string `json:"runtime,omitempty"`
+    Tone *string `json:"tone,omitempty"`
+    Workflow *string `json:"workflow,omitempty"`
+    LocalActions *string `json:"local_actions,omitempty"`
+    Effort *string `json:"effort,omitempty"`
+    FileCoverage *string `json:"file_coverage,omitempty"`
+    AutoApproveCommands []string `json:"auto_approve_commands"`
+    MaxTaskMinutes *int64 `json:"max_task_minutes,omitempty"`
+    MaxTaskSteps *int64 `json:"max_task_steps,omitempty"`
+    SendMessage *string `json:"send_message,omitempty"`
+    ShowContextUsage *bool `json:"show_context_usage,omitempty"`
+    Model string `json:"model"`
+    History string `json:"history"`
+}
+
+type ChatSettingsUpdateResponse struct {
+    Version int64 `json:"version"`
+    RequireZdr bool `json:"require_zdr"`
+    Settings ChatSettingsUpdateResponseSettings `json:"settings"`
+}
+
 type ChatTaskActivityParamsQuery struct {
     Kind string `json:"kind"`
     Page *int64 `json:"page,omitempty"`

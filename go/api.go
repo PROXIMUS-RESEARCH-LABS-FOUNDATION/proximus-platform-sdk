@@ -25,6 +25,8 @@ func (s ChatService) ContextSearch(ctx context.Context, params ChatContextSearch
 func (s ChatService) Knowledge(ctx context.Context, params ChatKnowledgeParams) (ChatKnowledgeResponse, error) { var result ChatKnowledgeResponse; err := s.client.request(ctx, "chat_knowledge", params, &result); return result, err }
 func (s ChatService) Models(ctx context.Context, params ChatModelsParams) (ChatModelsResponse, error) { var result ChatModelsResponse; err := s.client.request(ctx, "chat_models", params, &result); return result, err }
 func (s ChatService) Research(ctx context.Context, params ChatResearchParams) (ChatResearchResponse, error) { var result ChatResearchResponse; err := s.client.request(ctx, "chat_research", params, &result); return result, err }
+func (s ChatService) SettingsGet(ctx context.Context, params ChatSettingsGetParams) (ChatSettingsGetResponse, error) { var result ChatSettingsGetResponse; err := s.client.request(ctx, "chat_settings_get", params, &result); return result, err }
+func (s ChatService) SettingsUpdate(ctx context.Context, params ChatSettingsUpdateParams) (ChatSettingsUpdateResponse, error) { var result ChatSettingsUpdateResponse; err := s.client.request(ctx, "chat_settings_update", params, &result); return result, err }
 type EvidenceService struct { client *Client }
 func (c *Client) Evidence() EvidenceService { return EvidenceService{c} }
 func (s EvidenceService) Commit(ctx context.Context, params EvidenceCommitParams) (EvidenceCommitResponse, error) { var result EvidenceCommitResponse; err := s.client.request(ctx, "evidence_commit", params, &result); return result, err }

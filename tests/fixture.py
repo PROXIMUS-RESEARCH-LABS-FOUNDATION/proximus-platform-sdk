@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 calls = []
+settings={'model':'dynamic','history':'cloud','mode':'coding','runtime':'local','tone':'auto','workflow':'run','local_actions':'review','effort':'auto','file_coverage':'read-files','auto_approve_commands':[],'max_task_minutes':120,'max_task_steps':0,'send_message':'enter','show_context_usage':True}
 class Fixture(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
     def reply(self,status,body,media='application/json',headers=None):
@@ -19,6 +20,7 @@ class Fixture(BaseHTTPRequestHandler):
         if self.headers.get('Authorization')!='Bearer test-key': return self.reply(401,{'error':'missing fixture key'})
         if self.path.startswith('/v1/workspace/instances?'):
             return self.reply(200,{'ok':True,'data':{'instances':[{'id':'instance-fixture'}],'has_more':False}})
+        if self.path=='/v1/assistant/settings': return self.reply(200,{'version':7,'settings':settings,'require_zdr':False})
         if self.path=='/v1/models': return self.reply(200,{'object':'list','data':[{'id':'proxy-1','object':'model','created':1,'owned_by':'proximus'}]})
         if self.path=='/v1/models/redirect': return self.reply(302,'','text/plain',{'Location':'/must-not-follow'})
         if self.path.startswith('/v1/tools?'):
@@ -35,6 +37,9 @@ class Fixture(BaseHTTPRequestHandler):
         return self.reply(200, {'ok':True,'data':{'id':'test-chat','title':'New title'}})
     def do_POST(self):
         calls.append(('POST',self.path));body=json.loads(self.rfile.read(int(self.headers.get('Content-Length',0))))
+        if self.path=='/v1/assistant/settings':
+            if body!={'version':7,'settings':{'model':'proxy-1'}}: return self.reply(409,{'error':'Settings version conflict'})
+            return self.reply(200,{'version':8,'settings':{**settings,'model':'proxy-1'},'require_zdr':False})
         if self.path=='/v1/mcp': return self.reply(202,'','text/plain')
         if self.path!='/v1/chat/completions':return self.reply(404,{'error':'unknown fixture'})
         if self.headers.get('Idempotency-Key')!='test-request':return self.reply(400,{'error':'missing idempotency key'})

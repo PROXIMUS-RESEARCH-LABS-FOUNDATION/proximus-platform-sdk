@@ -834,6 +834,138 @@ pub struct ChatResearchResponse {
     pub id: Option<String>,
 }
 
+pub type ChatSettingsGetParams = std::collections::BTreeMap<String, serde_json::Value>;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatSettingsGetResponseSettings {
+    #[serde(rename = "mode", default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+    #[serde(rename = "runtime", default, skip_serializing_if = "Option::is_none")]
+    pub runtime: Option<String>,
+    #[serde(rename = "tone", default, skip_serializing_if = "Option::is_none")]
+    pub tone: Option<String>,
+    #[serde(rename = "workflow", default, skip_serializing_if = "Option::is_none")]
+    pub workflow: Option<String>,
+    #[serde(rename = "local_actions", default, skip_serializing_if = "Option::is_none")]
+    pub local_actions: Option<String>,
+    #[serde(rename = "effort", default, skip_serializing_if = "Option::is_none")]
+    pub effort: Option<String>,
+    #[serde(rename = "file_coverage", default, skip_serializing_if = "Option::is_none")]
+    pub file_coverage: Option<String>,
+    #[serde(rename = "auto_approve_commands")]
+    pub auto_approve_commands: Vec<String>,
+    #[serde(rename = "max_task_minutes", default, skip_serializing_if = "Option::is_none")]
+    pub max_task_minutes: Option<i64>,
+    #[serde(rename = "max_task_steps", default, skip_serializing_if = "Option::is_none")]
+    pub max_task_steps: Option<i64>,
+    #[serde(rename = "send_message", default, skip_serializing_if = "Option::is_none")]
+    pub send_message: Option<String>,
+    #[serde(rename = "show_context_usage", default, skip_serializing_if = "Option::is_none")]
+    pub show_context_usage: Option<bool>,
+    #[serde(rename = "model")]
+    pub model: String,
+    #[serde(rename = "history")]
+    pub history: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatSettingsGetResponse {
+    #[serde(rename = "version")]
+    pub version: i64,
+    #[serde(rename = "require_zdr")]
+    pub require_zdr: bool,
+    #[serde(rename = "settings")]
+    pub settings: ChatSettingsGetResponseSettings,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatSettingsUpdateParamsBodySettings {
+    #[serde(rename = "mode", default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+    #[serde(rename = "runtime", default, skip_serializing_if = "Option::is_none")]
+    pub runtime: Option<String>,
+    #[serde(rename = "tone", default, skip_serializing_if = "Option::is_none")]
+    pub tone: Option<String>,
+    #[serde(rename = "workflow", default, skip_serializing_if = "Option::is_none")]
+    pub workflow: Option<String>,
+    #[serde(rename = "local_actions", default, skip_serializing_if = "Option::is_none")]
+    pub local_actions: Option<String>,
+    #[serde(rename = "effort", default, skip_serializing_if = "Option::is_none")]
+    pub effort: Option<String>,
+    #[serde(rename = "file_coverage", default, skip_serializing_if = "Option::is_none")]
+    pub file_coverage: Option<String>,
+    #[serde(rename = "auto_approve_commands", default, skip_serializing_if = "Option::is_none")]
+    pub auto_approve_commands: Option<Vec<String>>,
+    #[serde(rename = "max_task_minutes", default, skip_serializing_if = "Option::is_none")]
+    pub max_task_minutes: Option<i64>,
+    #[serde(rename = "max_task_steps", default, skip_serializing_if = "Option::is_none")]
+    pub max_task_steps: Option<i64>,
+    #[serde(rename = "send_message", default, skip_serializing_if = "Option::is_none")]
+    pub send_message: Option<String>,
+    #[serde(rename = "show_context_usage", default, skip_serializing_if = "Option::is_none")]
+    pub show_context_usage: Option<bool>,
+    #[serde(rename = "model", default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+    #[serde(rename = "history", default, skip_serializing_if = "Option::is_none")]
+    pub history: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatSettingsUpdateParamsBody {
+    #[serde(rename = "version")]
+    pub version: i64,
+    #[serde(rename = "settings")]
+    pub settings: ChatSettingsUpdateParamsBodySettings,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatSettingsUpdateParams {
+    #[serde(rename = "body")]
+    pub body: ChatSettingsUpdateParamsBody,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatSettingsUpdateResponseSettings {
+    #[serde(rename = "mode", default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+    #[serde(rename = "runtime", default, skip_serializing_if = "Option::is_none")]
+    pub runtime: Option<String>,
+    #[serde(rename = "tone", default, skip_serializing_if = "Option::is_none")]
+    pub tone: Option<String>,
+    #[serde(rename = "workflow", default, skip_serializing_if = "Option::is_none")]
+    pub workflow: Option<String>,
+    #[serde(rename = "local_actions", default, skip_serializing_if = "Option::is_none")]
+    pub local_actions: Option<String>,
+    #[serde(rename = "effort", default, skip_serializing_if = "Option::is_none")]
+    pub effort: Option<String>,
+    #[serde(rename = "file_coverage", default, skip_serializing_if = "Option::is_none")]
+    pub file_coverage: Option<String>,
+    #[serde(rename = "auto_approve_commands")]
+    pub auto_approve_commands: Vec<String>,
+    #[serde(rename = "max_task_minutes", default, skip_serializing_if = "Option::is_none")]
+    pub max_task_minutes: Option<i64>,
+    #[serde(rename = "max_task_steps", default, skip_serializing_if = "Option::is_none")]
+    pub max_task_steps: Option<i64>,
+    #[serde(rename = "send_message", default, skip_serializing_if = "Option::is_none")]
+    pub send_message: Option<String>,
+    #[serde(rename = "show_context_usage", default, skip_serializing_if = "Option::is_none")]
+    pub show_context_usage: Option<bool>,
+    #[serde(rename = "model")]
+    pub model: String,
+    #[serde(rename = "history")]
+    pub history: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatSettingsUpdateResponse {
+    #[serde(rename = "version")]
+    pub version: i64,
+    #[serde(rename = "require_zdr")]
+    pub require_zdr: bool,
+    #[serde(rename = "settings")]
+    pub settings: ChatSettingsUpdateResponseSettings,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatTaskActivityParamsQuery {
     #[serde(rename = "kind")]

@@ -44,6 +44,10 @@ export class Api {
     models: (params: T.ChatModelsParams = {}, options?: RequestOptions): Promise<T.ChatModelsResponse> => this.transport.request<T.ChatModelsResponse>("chat_models", params, options),
     /** Use the account's authorized research service. */
     research: (params: T.ChatResearchParams, options?: RequestOptions): Promise<T.ChatResearchResponse> => this.transport.request<T.ChatResearchResponse>("chat_research", params, options),
+    /** Read account chat defaults and revision. Device permissions remain locally enforced. */
+    settings_get: (params: T.ChatSettingsGetParams = {}, options?: RequestOptions): Promise<T.ChatSettingsGetResponse> => this.transport.request<T.ChatSettingsGetResponse>("chat_settings_get", params, options),
+    /** Update account chat defaults using the latest version. Local command approvals require confirmation on the device. Does not change existing tasks or harness instructions. */
+    settings_update: (params: T.ChatSettingsUpdateParams, options?: RequestOptions): Promise<T.ChatSettingsUpdateResponse> => this.transport.request<T.ChatSettingsUpdateResponse>("chat_settings_update", params, options),
   };
   readonly evidence = {
     /** Save an evidence commitment. */

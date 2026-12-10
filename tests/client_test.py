@@ -2,6 +2,8 @@ import os
 import threading
 from proximus_platform import Client, ApiError
 c=Client('test-key',os.environ['PROXIMUS_TEST_URL'])
+assert c.chat.settings_get({})['version']==7
+assert c.chat.settings_update({'body':{'version':7,'settings':{'model':'proxy-1'}}})['settings']['model']=='proxy-1'
 def args(content):return {'body':{'model':'proxy-1','messages':[{'role':'user','content':content}]},'idempotency_key':'test-request'}
 bad=args('normal');bad['body']['stream']=True
 try:c.chat.complete(bad);raise AssertionError('Expected preflight streaming error')

@@ -29,6 +29,8 @@ impl ChatService<'_> {
     pub fn knowledge(&self, params: &ChatKnowledgeParams) -> Result<ChatKnowledgeResponse, Error> { self.client.request("chat_knowledge", params) }
     pub fn models(&self, params: &ChatModelsParams) -> Result<ChatModelsResponse, Error> { self.client.request("chat_models", params) }
     pub fn research(&self, params: &ChatResearchParams) -> Result<ChatResearchResponse, Error> { self.client.request("chat_research", params) }
+    pub fn settings_get(&self, params: &ChatSettingsGetParams) -> Result<ChatSettingsGetResponse, Error> { self.client.request("chat_settings_get", params) }
+    pub fn settings_update(&self, params: &ChatSettingsUpdateParams) -> Result<ChatSettingsUpdateResponse, Error> { self.client.request("chat_settings_update", params) }
 }
 pub struct EvidenceService<'a> { client: &'a Client }
 impl Client { pub fn evidence(&self) -> EvidenceService<'_> { EvidenceService { client: self } } }

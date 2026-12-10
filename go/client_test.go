@@ -20,6 +20,12 @@ func TestTransport(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
+ prefs, err := c.Chat().SettingsGet(ctx, ChatSettingsGetParams{})
+ if err != nil || prefs.Version != 7 { t.Fatal(prefs,err) }
+ var update ChatSettingsUpdateParams
+ _ = json.Unmarshal([]byte(`{"body":{"version":7,"settings":{"model":"proxy-1"}}}`), &update)
+ changed, err := c.Chat().SettingsUpdate(ctx, update)
+ if err != nil || changed.Settings.Model != "proxy-1" { t.Fatal(changed,err) }
 	models, err := c.Chat().Models(ctx, ChatModelsParams{})
 	if err != nil || models.Data[0].Id != "proxy-1" {
 		t.Fatal(models, err)

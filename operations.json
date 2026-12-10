@@ -107,6 +107,18 @@
     "mode": "json",
     "idempotency_max": 120
   },
+  "chat_settings_get": {
+    "path": "/v1/assistant/settings",
+    "method": "GET",
+    "mode": "json",
+    "idempotency_max": 120
+  },
+  "chat_settings_update": {
+    "path": "/v1/assistant/settings",
+    "method": "POST",
+    "mode": "json",
+    "idempotency_max": 120
+  },
   "chat_task_activity": {
     "path": "/v1/assistant/runs/{id}/activity",
     "method": "GET",

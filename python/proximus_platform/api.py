@@ -66,6 +66,12 @@ class ChatService:
     def research(self, params: T.ChatResearchParams, **options) -> T.ChatResearchResponse:
         """Use the account's authorized research service."""
         return self._client.request('chat_research', params, **options)
+    def settings_get(self, params: T.ChatSettingsGetParams, **options) -> T.ChatSettingsGetResponse:
+        """Read account chat defaults and revision. Device permissions remain locally enforced."""
+        return self._client.request('chat_settings_get', params, **options)
+    def settings_update(self, params: T.ChatSettingsUpdateParams, **options) -> T.ChatSettingsUpdateResponse:
+        """Update account chat defaults using the latest version. Local command approvals require confirmation on the device. Does not change existing tasks or harness instructions."""
+        return self._client.request('chat_settings_update', params, **options)
 class EvidenceService:
     def __init__(self, client: "Client"):
         self._client = client

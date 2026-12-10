@@ -4,6 +4,8 @@ const { Proximus, ApiError } = await import(process.env.PROXIMUS_TS_PACKAGE || '
 const client = new Proximus({apiKey:'test-key',baseUrl:process.env.PROXIMUS_TEST_URL});
 const params = content => ({body:{model:'proxy-1',messages:[{role:'user',content}]},idempotency_key:'test-request'});
 test('TypeScript platform transport',async()=>{
+ assert.equal((await client.chat.settings_get()).version,7);
+ assert.equal((await client.chat.settings_update({body:{version:7,settings:{model:'proxy-1'}}})).settings.model,'proxy-1');
  await assert.rejects(()=>client.chat.complete({ ...params("normal"), body: {...params("normal").body,stream:true} }), /streamChat/);
  assert.equal((await client.chat.models()).data[0].id,'proxy-1');
  assert.equal((await client.chat.complete(params('normal'))).choices[0].message.content,'READY');
