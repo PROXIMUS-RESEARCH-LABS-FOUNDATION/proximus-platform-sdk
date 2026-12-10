@@ -230,6 +230,8 @@ pub type ChatAccountParams = std::collections::BTreeMap<String, serde_json::Valu
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatAccountResponseCapabilities {
+    #[serde(rename = "model_selection", default, skip_serializing_if = "Option::is_none")]
+    pub model_selection: Option<i64>,
     #[serde(rename = "images")]
     pub images: bool,
     #[serde(rename = "server_images")]
@@ -747,15 +749,49 @@ pub type ChatKnowledgeResponse = serde_json::Value;
 pub type ChatModelsParams = std::collections::BTreeMap<String, serde_json::Value>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatModelsResponseDataItemPricing {
+    #[serde(rename = "currency", default, skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    #[serde(rename = "unit", default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
+    #[serde(rename = "input", default, skip_serializing_if = "Option::is_none")]
+    pub input: Option<f64>,
+    #[serde(rename = "cached_input", default, skip_serializing_if = "Option::is_none")]
+    pub cached_input: Option<f64>,
+    #[serde(rename = "output", default, skip_serializing_if = "Option::is_none")]
+    pub output: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatModelsResponseDataItem {
     #[serde(rename = "id")]
     pub id: String,
+    #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     #[serde(rename = "object")]
     pub object: String,
     #[serde(rename = "created")]
     pub created: i64,
     #[serde(rename = "owned_by")]
     pub owned_by: String,
+    #[serde(rename = "context_tokens", default, skip_serializing_if = "Option::is_none")]
+    pub context_tokens: Option<i64>,
+    #[serde(rename = "output_tokens", default, skip_serializing_if = "Option::is_none")]
+    pub output_tokens: Option<i64>,
+    #[serde(rename = "supports_tools", default, skip_serializing_if = "Option::is_none")]
+    pub supports_tools: Option<bool>,
+    #[serde(rename = "supports_images", default, skip_serializing_if = "Option::is_none")]
+    pub supports_images: Option<bool>,
+    #[serde(rename = "supports_json", default, skip_serializing_if = "Option::is_none")]
+    pub supports_json: Option<bool>,
+    #[serde(rename = "zdr_eligible", default, skip_serializing_if = "Option::is_none")]
+    pub zdr_eligible: Option<bool>,
+    #[serde(rename = "roles", default, skip_serializing_if = "Option::is_none")]
+    pub roles: Option<Vec<String>>,
+    #[serde(rename = "pricing", default, skip_serializing_if = "Option::is_none")]
+    pub pricing: Option<ChatModelsResponseDataItemPricing>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1168,6 +1204,8 @@ pub struct ChatTaskStartParamsBody {
     pub knowledge_version: Option<f64>,
     #[serde(rename = "tone", default, skip_serializing_if = "Option::is_none")]
     pub tone: Option<String>,
+    #[serde(rename = "model", default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
     #[serde(rename = "runtime", default, skip_serializing_if = "Option::is_none")]
     pub runtime: Option<String>,
     #[serde(rename = "mode")]
@@ -1449,15 +1487,49 @@ pub struct ModelGetParams {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ModelGetResponsePricing {
+    #[serde(rename = "currency", default, skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    #[serde(rename = "unit", default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
+    #[serde(rename = "input", default, skip_serializing_if = "Option::is_none")]
+    pub input: Option<f64>,
+    #[serde(rename = "cached_input", default, skip_serializing_if = "Option::is_none")]
+    pub cached_input: Option<f64>,
+    #[serde(rename = "output", default, skip_serializing_if = "Option::is_none")]
+    pub output: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModelGetResponse {
     #[serde(rename = "id")]
     pub id: String,
+    #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     #[serde(rename = "object")]
     pub object: String,
     #[serde(rename = "created")]
     pub created: i64,
     #[serde(rename = "owned_by")]
     pub owned_by: String,
+    #[serde(rename = "context_tokens", default, skip_serializing_if = "Option::is_none")]
+    pub context_tokens: Option<i64>,
+    #[serde(rename = "output_tokens", default, skip_serializing_if = "Option::is_none")]
+    pub output_tokens: Option<i64>,
+    #[serde(rename = "supports_tools", default, skip_serializing_if = "Option::is_none")]
+    pub supports_tools: Option<bool>,
+    #[serde(rename = "supports_images", default, skip_serializing_if = "Option::is_none")]
+    pub supports_images: Option<bool>,
+    #[serde(rename = "supports_json", default, skip_serializing_if = "Option::is_none")]
+    pub supports_json: Option<bool>,
+    #[serde(rename = "zdr_eligible", default, skip_serializing_if = "Option::is_none")]
+    pub zdr_eligible: Option<bool>,
+    #[serde(rename = "roles", default, skip_serializing_if = "Option::is_none")]
+    pub roles: Option<Vec<String>>,
+    #[serde(rename = "pricing", default, skip_serializing_if = "Option::is_none")]
+    pub pricing: Option<ModelGetResponsePricing>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -60,7 +60,7 @@ export class Api {
     request: (params: T.McpRequestParams, options?: RequestOptions): Promise<T.McpRequestResponse> => this.transport.request<T.McpRequestResponse>("mcp_request", params, options),
   };
   readonly models = {
-    /** Read the proxy-1 model alias */
+    /** Read an available model */
     get: (params: T.ModelGetParams, options?: RequestOptions): Promise<T.ModelGetResponse> => this.transport.request<T.ModelGetResponse>("model_get", params, options),
   };
   readonly monitoring = {

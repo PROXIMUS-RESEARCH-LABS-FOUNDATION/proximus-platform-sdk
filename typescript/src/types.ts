@@ -514,6 +514,7 @@ export type ChatAccessRenewalResponse = {
 export type ChatAccountParams = Record<string, unknown>;
 
 export type ChatAccountResponseCapabilities = {
+  "model_selection"?: number;
   "images": boolean;
   "server_images": boolean;
   "events": number;
@@ -683,7 +684,7 @@ export type ChatCompleteParamsBodyResponseFormat2 = {
 };
 
 export type ChatCompleteParamsBody = {
-  "model": "proxy-1";
+  "model": string;
   "messages": Array<ChatCompleteParamsBodyMessagesItem>;
   "max_tokens"?: number;
   "max_completion_tokens"?: number;
@@ -739,7 +740,7 @@ export type ChatCompleteResponse = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ChatCompleteResponseUsage;
   "choices": Array<ChatCompleteResponseChoicesItem>;
 };
@@ -797,7 +798,7 @@ export type ChatCompletionGetResponse = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ChatCompletionGetResponseUsage;
   "choices": Array<ChatCompletionGetResponseChoicesItem>;
 };
@@ -963,11 +964,29 @@ export type ChatKnowledgeResponse = ChatKnowledgeResponseValue0 | ChatKnowledgeR
 
 export type ChatModelsParams = Record<string, unknown>;
 
+export type ChatModelsResponseDataItemPricing = {
+  "currency"?: "USD";
+  "unit"?: "per_million_tokens";
+  "type"?: "provider_estimate";
+  "input"?: number | null;
+  "cached_input"?: number | null;
+  "output"?: number | null;
+};
+
 export type ChatModelsResponseDataItem = {
-  "id": "proxy-1";
+  "id": string;
+  "name"?: string;
   "object": "model";
   "created": number;
   "owned_by": string;
+  "context_tokens"?: number;
+  "output_tokens"?: number;
+  "supports_tools"?: boolean;
+  "supports_images"?: boolean;
+  "supports_json"?: boolean;
+  "zdr_eligible"?: boolean;
+  "roles"?: Array<string>;
+  "pricing"?: ChatModelsResponseDataItemPricing;
 };
 
 export type ChatModelsResponse = {
@@ -1218,6 +1237,7 @@ export type ChatTaskStartParamsBody = {
   "questions_version"?: 1;
   "knowledge_version"?: 1;
   "tone"?: "aggressive" | "hacker" | "darkweb" | "balanced" | "concise" | "technical" | "friendly";
+  "model"?: string;
   "runtime"?: "local" | "server";
   "mode": "ask" | "code" | "security" | "coding" | "pentest" | "hacking";
   "message": string;
@@ -1378,14 +1398,32 @@ export type McpRequestResponseValue = {
 export type McpRequestResponse = McpRequestResponseValue | null;
 
 export type ModelGetParams = {
-  "id": "proxy-1";
+  "id": string;
+};
+
+export type ModelGetResponsePricing = {
+  "currency"?: "USD";
+  "unit"?: "per_million_tokens";
+  "type"?: "provider_estimate";
+  "input"?: number | null;
+  "cached_input"?: number | null;
+  "output"?: number | null;
 };
 
 export type ModelGetResponse = {
-  "id": "proxy-1";
+  "id": string;
+  "name"?: string;
   "object": "model";
   "created": number;
   "owned_by": string;
+  "context_tokens"?: number;
+  "output_tokens"?: number;
+  "supports_tools"?: boolean;
+  "supports_images"?: boolean;
+  "supports_json"?: boolean;
+  "zdr_eligible"?: boolean;
+  "roles"?: Array<string>;
+  "pricing"?: ModelGetResponsePricing;
 };
 
 export type MonitorConfigurationParams = {
@@ -5424,7 +5462,7 @@ export type ToolsCallParamsBody78ArgumentsBodyResponseFormat2 = {
 };
 
 export type ToolsCallParamsBody78ArgumentsBody = {
-  "model": "proxy-1";
+  "model": string;
   "messages": Array<ToolsCallParamsBody78ArgumentsBodyMessagesItem>;
   "max_tokens"?: number;
   "max_completion_tokens"?: number;
@@ -5540,6 +5578,7 @@ export type ToolsCallParamsBody85ArgumentsBody = {
   "conversation_id": string;
   "protocol": 2;
   "runtime": "server";
+  "model"?: string;
   "mode": "ask" | "coding" | "pentest" | "hacking";
   "message": string;
   "references"?: Array<Record<string, unknown>>;
@@ -8425,7 +8464,7 @@ export type ToolsCallResponseValue087 = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ToolsCallResponseValue087Usage;
   "choices": Array<ToolsCallResponseValue087ChoicesItem>;
 };
@@ -8469,16 +8508,34 @@ export type ToolsCallResponseValue089 = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ToolsCallResponseValue089Usage;
   "choices": Array<ToolsCallResponseValue089ChoicesItem>;
 };
 
+export type ToolsCallResponseValue090DataItemPricing = {
+  "currency"?: "USD";
+  "unit"?: "per_million_tokens";
+  "type"?: "provider_estimate";
+  "input"?: number | null;
+  "cached_input"?: number | null;
+  "output"?: number | null;
+};
+
 export type ToolsCallResponseValue090DataItem = {
-  "id": "proxy-1";
+  "id": string;
+  "name"?: string;
   "object": "model";
   "created": number;
   "owned_by": string;
+  "context_tokens"?: number;
+  "output_tokens"?: number;
+  "supports_tools"?: boolean;
+  "supports_images"?: boolean;
+  "supports_json"?: boolean;
+  "zdr_eligible"?: boolean;
+  "roles"?: Array<string>;
+  "pricing"?: ToolsCallResponseValue090DataItemPricing;
 };
 
 export type ToolsCallResponseValue090 = {
@@ -8487,6 +8544,7 @@ export type ToolsCallResponseValue090 = {
 };
 
 export type ToolsCallResponseValue091Capabilities = {
+  "model_selection"?: number;
   "images": boolean;
   "server_images": boolean;
   "events": number;
@@ -11640,7 +11698,7 @@ export type ToolsCallResponseValue187 = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ToolsCallResponseValue187Usage;
   "choices": Array<ToolsCallResponseValue187ChoicesItem>;
 };
@@ -11684,16 +11742,34 @@ export type ToolsCallResponseValue189 = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ToolsCallResponseValue189Usage;
   "choices": Array<ToolsCallResponseValue189ChoicesItem>;
 };
 
+export type ToolsCallResponseValue190DataItemPricing = {
+  "currency"?: "USD";
+  "unit"?: "per_million_tokens";
+  "type"?: "provider_estimate";
+  "input"?: number | null;
+  "cached_input"?: number | null;
+  "output"?: number | null;
+};
+
 export type ToolsCallResponseValue190DataItem = {
-  "id": "proxy-1";
+  "id": string;
+  "name"?: string;
   "object": "model";
   "created": number;
   "owned_by": string;
+  "context_tokens"?: number;
+  "output_tokens"?: number;
+  "supports_tools"?: boolean;
+  "supports_images"?: boolean;
+  "supports_json"?: boolean;
+  "zdr_eligible"?: boolean;
+  "roles"?: Array<string>;
+  "pricing"?: ToolsCallResponseValue190DataItemPricing;
 };
 
 export type ToolsCallResponseValue190 = {
@@ -11702,6 +11778,7 @@ export type ToolsCallResponseValue190 = {
 };
 
 export type ToolsCallResponseValue191Capabilities = {
+  "model_selection"?: number;
   "images": boolean;
   "server_images": boolean;
   "events": number;
@@ -14855,7 +14932,7 @@ export type ToolsCallResponseValue287 = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ToolsCallResponseValue287Usage;
   "choices": Array<ToolsCallResponseValue287ChoicesItem>;
 };
@@ -14899,16 +14976,34 @@ export type ToolsCallResponseValue289 = {
   "id": string;
   "object": "chat.completion";
   "created": number;
-  "model": "proxy-1";
+  "model": string;
   "usage": ToolsCallResponseValue289Usage;
   "choices": Array<ToolsCallResponseValue289ChoicesItem>;
 };
 
+export type ToolsCallResponseValue290DataItemPricing = {
+  "currency"?: "USD";
+  "unit"?: "per_million_tokens";
+  "type"?: "provider_estimate";
+  "input"?: number | null;
+  "cached_input"?: number | null;
+  "output"?: number | null;
+};
+
 export type ToolsCallResponseValue290DataItem = {
-  "id": "proxy-1";
+  "id": string;
+  "name"?: string;
   "object": "model";
   "created": number;
   "owned_by": string;
+  "context_tokens"?: number;
+  "output_tokens"?: number;
+  "supports_tools"?: boolean;
+  "supports_images"?: boolean;
+  "supports_json"?: boolean;
+  "zdr_eligible"?: boolean;
+  "roles"?: Array<string>;
+  "pricing"?: ToolsCallResponseValue290DataItemPricing;
 };
 
 export type ToolsCallResponseValue290 = {
@@ -14917,6 +15012,7 @@ export type ToolsCallResponseValue290 = {
 };
 
 export type ToolsCallResponseValue291Capabilities = {
+  "model_selection"?: number;
   "images": boolean;
   "server_images": boolean;
   "events": number;

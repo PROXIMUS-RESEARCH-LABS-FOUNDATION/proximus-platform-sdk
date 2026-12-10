@@ -515,6 +515,7 @@ ChatAccessRenewalResponse = TypedDict('ChatAccessRenewalResponse', {
 ChatAccountParams = Dict[str, Any]
 
 ChatAccountResponseCapabilities = TypedDict('ChatAccountResponseCapabilities', {
+    'model_selection': NotRequired[int],
     'images': bool,
     'server_images': bool,
     'events': int,
@@ -684,7 +685,7 @@ ChatCompleteParamsBodyResponseFormat2 = TypedDict('ChatCompleteParamsBodyRespons
 })
 
 ChatCompleteParamsBody = TypedDict('ChatCompleteParamsBody', {
-    'model': Literal['proxy-1'],
+    'model': str,
     'messages': List[ChatCompleteParamsBodyMessagesItem],
     'max_tokens': NotRequired[int],
     'max_completion_tokens': NotRequired[int],
@@ -740,7 +741,7 @@ ChatCompleteResponse = TypedDict('ChatCompleteResponse', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ChatCompleteResponseUsage,
     'choices': List[ChatCompleteResponseChoicesItem],
 })
@@ -798,7 +799,7 @@ ChatCompletionGetResponse = TypedDict('ChatCompletionGetResponse', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ChatCompletionGetResponseUsage,
     'choices': List[ChatCompletionGetResponseChoicesItem],
 })
@@ -964,11 +965,29 @@ ChatKnowledgeResponse = Union[ChatKnowledgeResponseValue0, ChatKnowledgeResponse
 
 ChatModelsParams = Dict[str, Any]
 
+ChatModelsResponseDataItemPricing = TypedDict('ChatModelsResponseDataItemPricing', {
+    'currency': NotRequired[Literal['USD']],
+    'unit': NotRequired[Literal['per_million_tokens']],
+    'type': NotRequired[Literal['provider_estimate']],
+    'input': NotRequired[Optional[float]],
+    'cached_input': NotRequired[Optional[float]],
+    'output': NotRequired[Optional[float]],
+})
+
 ChatModelsResponseDataItem = TypedDict('ChatModelsResponseDataItem', {
-    'id': Literal['proxy-1'],
+    'id': str,
+    'name': NotRequired[str],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
+    'context_tokens': NotRequired[int],
+    'output_tokens': NotRequired[int],
+    'supports_tools': NotRequired[bool],
+    'supports_images': NotRequired[bool],
+    'supports_json': NotRequired[bool],
+    'zdr_eligible': NotRequired[bool],
+    'roles': NotRequired[List[str]],
+    'pricing': NotRequired[ChatModelsResponseDataItemPricing],
 })
 
 ChatModelsResponse = TypedDict('ChatModelsResponse', {
@@ -1219,6 +1238,7 @@ ChatTaskStartParamsBody = TypedDict('ChatTaskStartParamsBody', {
     'questions_version': NotRequired[Literal[1]],
     'knowledge_version': NotRequired[Literal[1]],
     'tone': NotRequired[Literal['aggressive', 'hacker', 'darkweb', 'balanced', 'concise', 'technical', 'friendly']],
+    'model': NotRequired[str],
     'runtime': NotRequired[Literal['local', 'server']],
     'mode': Literal['ask', 'code', 'security', 'coding', 'pentest', 'hacking'],
     'message': str,
@@ -1379,14 +1399,32 @@ McpRequestResponseValue = TypedDict('McpRequestResponseValue', {
 McpRequestResponse = Optional[McpRequestResponseValue]
 
 ModelGetParams = TypedDict('ModelGetParams', {
-    'id': Literal['proxy-1'],
+    'id': str,
+})
+
+ModelGetResponsePricing = TypedDict('ModelGetResponsePricing', {
+    'currency': NotRequired[Literal['USD']],
+    'unit': NotRequired[Literal['per_million_tokens']],
+    'type': NotRequired[Literal['provider_estimate']],
+    'input': NotRequired[Optional[float]],
+    'cached_input': NotRequired[Optional[float]],
+    'output': NotRequired[Optional[float]],
 })
 
 ModelGetResponse = TypedDict('ModelGetResponse', {
-    'id': Literal['proxy-1'],
+    'id': str,
+    'name': NotRequired[str],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
+    'context_tokens': NotRequired[int],
+    'output_tokens': NotRequired[int],
+    'supports_tools': NotRequired[bool],
+    'supports_images': NotRequired[bool],
+    'supports_json': NotRequired[bool],
+    'zdr_eligible': NotRequired[bool],
+    'roles': NotRequired[List[str]],
+    'pricing': NotRequired[ModelGetResponsePricing],
 })
 
 MonitorConfigurationParams = TypedDict('MonitorConfigurationParams', {
@@ -5425,7 +5463,7 @@ ToolsCallParamsBody78ArgumentsBodyResponseFormat2 = TypedDict('ToolsCallParamsBo
 })
 
 ToolsCallParamsBody78ArgumentsBody = TypedDict('ToolsCallParamsBody78ArgumentsBody', {
-    'model': Literal['proxy-1'],
+    'model': str,
     'messages': List[ToolsCallParamsBody78ArgumentsBodyMessagesItem],
     'max_tokens': NotRequired[int],
     'max_completion_tokens': NotRequired[int],
@@ -5541,6 +5579,7 @@ ToolsCallParamsBody85ArgumentsBody = TypedDict('ToolsCallParamsBody85ArgumentsBo
     'conversation_id': str,
     'protocol': Literal[2],
     'runtime': Literal['server'],
+    'model': NotRequired[str],
     'mode': Literal['ask', 'coding', 'pentest', 'hacking'],
     'message': str,
     'references': NotRequired[List[Dict[str, Any]]],
@@ -8426,7 +8465,7 @@ ToolsCallResponseValue087 = TypedDict('ToolsCallResponseValue087', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ToolsCallResponseValue087Usage,
     'choices': List[ToolsCallResponseValue087ChoicesItem],
 })
@@ -8470,16 +8509,34 @@ ToolsCallResponseValue089 = TypedDict('ToolsCallResponseValue089', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ToolsCallResponseValue089Usage,
     'choices': List[ToolsCallResponseValue089ChoicesItem],
 })
 
+ToolsCallResponseValue090DataItemPricing = TypedDict('ToolsCallResponseValue090DataItemPricing', {
+    'currency': NotRequired[Literal['USD']],
+    'unit': NotRequired[Literal['per_million_tokens']],
+    'type': NotRequired[Literal['provider_estimate']],
+    'input': NotRequired[Optional[float]],
+    'cached_input': NotRequired[Optional[float]],
+    'output': NotRequired[Optional[float]],
+})
+
 ToolsCallResponseValue090DataItem = TypedDict('ToolsCallResponseValue090DataItem', {
-    'id': Literal['proxy-1'],
+    'id': str,
+    'name': NotRequired[str],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
+    'context_tokens': NotRequired[int],
+    'output_tokens': NotRequired[int],
+    'supports_tools': NotRequired[bool],
+    'supports_images': NotRequired[bool],
+    'supports_json': NotRequired[bool],
+    'zdr_eligible': NotRequired[bool],
+    'roles': NotRequired[List[str]],
+    'pricing': NotRequired[ToolsCallResponseValue090DataItemPricing],
 })
 
 ToolsCallResponseValue090 = TypedDict('ToolsCallResponseValue090', {
@@ -8488,6 +8545,7 @@ ToolsCallResponseValue090 = TypedDict('ToolsCallResponseValue090', {
 })
 
 ToolsCallResponseValue091Capabilities = TypedDict('ToolsCallResponseValue091Capabilities', {
+    'model_selection': NotRequired[int],
     'images': bool,
     'server_images': bool,
     'events': int,
@@ -11641,7 +11699,7 @@ ToolsCallResponseValue187 = TypedDict('ToolsCallResponseValue187', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ToolsCallResponseValue187Usage,
     'choices': List[ToolsCallResponseValue187ChoicesItem],
 })
@@ -11685,16 +11743,34 @@ ToolsCallResponseValue189 = TypedDict('ToolsCallResponseValue189', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ToolsCallResponseValue189Usage,
     'choices': List[ToolsCallResponseValue189ChoicesItem],
 })
 
+ToolsCallResponseValue190DataItemPricing = TypedDict('ToolsCallResponseValue190DataItemPricing', {
+    'currency': NotRequired[Literal['USD']],
+    'unit': NotRequired[Literal['per_million_tokens']],
+    'type': NotRequired[Literal['provider_estimate']],
+    'input': NotRequired[Optional[float]],
+    'cached_input': NotRequired[Optional[float]],
+    'output': NotRequired[Optional[float]],
+})
+
 ToolsCallResponseValue190DataItem = TypedDict('ToolsCallResponseValue190DataItem', {
-    'id': Literal['proxy-1'],
+    'id': str,
+    'name': NotRequired[str],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
+    'context_tokens': NotRequired[int],
+    'output_tokens': NotRequired[int],
+    'supports_tools': NotRequired[bool],
+    'supports_images': NotRequired[bool],
+    'supports_json': NotRequired[bool],
+    'zdr_eligible': NotRequired[bool],
+    'roles': NotRequired[List[str]],
+    'pricing': NotRequired[ToolsCallResponseValue190DataItemPricing],
 })
 
 ToolsCallResponseValue190 = TypedDict('ToolsCallResponseValue190', {
@@ -11703,6 +11779,7 @@ ToolsCallResponseValue190 = TypedDict('ToolsCallResponseValue190', {
 })
 
 ToolsCallResponseValue191Capabilities = TypedDict('ToolsCallResponseValue191Capabilities', {
+    'model_selection': NotRequired[int],
     'images': bool,
     'server_images': bool,
     'events': int,
@@ -14856,7 +14933,7 @@ ToolsCallResponseValue287 = TypedDict('ToolsCallResponseValue287', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ToolsCallResponseValue287Usage,
     'choices': List[ToolsCallResponseValue287ChoicesItem],
 })
@@ -14900,16 +14977,34 @@ ToolsCallResponseValue289 = TypedDict('ToolsCallResponseValue289', {
     'id': str,
     'object': Literal['chat.completion'],
     'created': int,
-    'model': Literal['proxy-1'],
+    'model': str,
     'usage': ToolsCallResponseValue289Usage,
     'choices': List[ToolsCallResponseValue289ChoicesItem],
 })
 
+ToolsCallResponseValue290DataItemPricing = TypedDict('ToolsCallResponseValue290DataItemPricing', {
+    'currency': NotRequired[Literal['USD']],
+    'unit': NotRequired[Literal['per_million_tokens']],
+    'type': NotRequired[Literal['provider_estimate']],
+    'input': NotRequired[Optional[float]],
+    'cached_input': NotRequired[Optional[float]],
+    'output': NotRequired[Optional[float]],
+})
+
 ToolsCallResponseValue290DataItem = TypedDict('ToolsCallResponseValue290DataItem', {
-    'id': Literal['proxy-1'],
+    'id': str,
+    'name': NotRequired[str],
     'object': Literal['model'],
     'created': int,
     'owned_by': str,
+    'context_tokens': NotRequired[int],
+    'output_tokens': NotRequired[int],
+    'supports_tools': NotRequired[bool],
+    'supports_images': NotRequired[bool],
+    'supports_json': NotRequired[bool],
+    'zdr_eligible': NotRequired[bool],
+    'roles': NotRequired[List[str]],
+    'pricing': NotRequired[ToolsCallResponseValue290DataItemPricing],
 })
 
 ToolsCallResponseValue290 = TypedDict('ToolsCallResponseValue290', {
@@ -14918,6 +15013,7 @@ ToolsCallResponseValue290 = TypedDict('ToolsCallResponseValue290', {
 })
 
 ToolsCallResponseValue291Capabilities = TypedDict('ToolsCallResponseValue291Capabilities', {
+    'model_selection': NotRequired[int],
     'images': bool,
     'server_images': bool,
     'events': int,

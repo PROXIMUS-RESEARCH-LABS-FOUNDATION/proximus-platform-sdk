@@ -142,6 +142,7 @@ type ChatAccessRenewalResponse struct {
 type ChatAccountParams = map[string]json.RawMessage
 
 type ChatAccountResponseCapabilities struct {
+    ModelSelection *int64 `json:"model_selection,omitempty"`
     Images bool `json:"images"`
     ServerImages bool `json:"server_images"`
     Events int64 `json:"events"`
@@ -441,11 +442,29 @@ type ChatKnowledgeResponse = json.RawMessage
 
 type ChatModelsParams = map[string]json.RawMessage
 
+type ChatModelsResponseDataItemPricing struct {
+    Currency *string `json:"currency,omitempty"`
+    Unit *string `json:"unit,omitempty"`
+    Type *string `json:"type,omitempty"`
+    Input *float64 `json:"input,omitempty"`
+    CachedInput *float64 `json:"cached_input,omitempty"`
+    Output *float64 `json:"output,omitempty"`
+}
+
 type ChatModelsResponseDataItem struct {
     Id string `json:"id"`
+    Name *string `json:"name,omitempty"`
     Object string `json:"object"`
     Created int64 `json:"created"`
     OwnedBy string `json:"owned_by"`
+    ContextTokens *int64 `json:"context_tokens,omitempty"`
+    OutputTokens *int64 `json:"output_tokens,omitempty"`
+    SupportsTools *bool `json:"supports_tools,omitempty"`
+    SupportsImages *bool `json:"supports_images,omitempty"`
+    SupportsJson *bool `json:"supports_json,omitempty"`
+    ZdrEligible *bool `json:"zdr_eligible,omitempty"`
+    Roles []string `json:"roles,omitempty"`
+    Pricing *ChatModelsResponseDataItemPricing `json:"pricing,omitempty"`
 }
 
 type ChatModelsResponse struct {
@@ -685,6 +704,7 @@ type ChatTaskStartParamsBody struct {
     QuestionsVersion *float64 `json:"questions_version,omitempty"`
     KnowledgeVersion *float64 `json:"knowledge_version,omitempty"`
     Tone *string `json:"tone,omitempty"`
+    Model *string `json:"model,omitempty"`
     Runtime *string `json:"runtime,omitempty"`
     Mode string `json:"mode"`
     Message string `json:"message"`
@@ -848,11 +868,29 @@ type ModelGetParams struct {
     Id string `json:"id"`
 }
 
+type ModelGetResponsePricing struct {
+    Currency *string `json:"currency,omitempty"`
+    Unit *string `json:"unit,omitempty"`
+    Type *string `json:"type,omitempty"`
+    Input *float64 `json:"input,omitempty"`
+    CachedInput *float64 `json:"cached_input,omitempty"`
+    Output *float64 `json:"output,omitempty"`
+}
+
 type ModelGetResponse struct {
     Id string `json:"id"`
+    Name *string `json:"name,omitempty"`
     Object string `json:"object"`
     Created int64 `json:"created"`
     OwnedBy string `json:"owned_by"`
+    ContextTokens *int64 `json:"context_tokens,omitempty"`
+    OutputTokens *int64 `json:"output_tokens,omitempty"`
+    SupportsTools *bool `json:"supports_tools,omitempty"`
+    SupportsImages *bool `json:"supports_images,omitempty"`
+    SupportsJson *bool `json:"supports_json,omitempty"`
+    ZdrEligible *bool `json:"zdr_eligible,omitempty"`
+    Roles []string `json:"roles,omitempty"`
+    Pricing *ModelGetResponsePricing `json:"pricing,omitempty"`
 }
 
 type MonitorConfigurationParams struct {

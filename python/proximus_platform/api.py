@@ -91,7 +91,7 @@ class ModelsService:
     def __init__(self, client: "Client"):
         self._client = client
     def get(self, params: T.ModelGetParams, **options) -> T.ModelGetResponse:
-        """Read the proxy-1 model alias"""
+        """Read an available model"""
         return self._client.request('model_get', params, **options)
 class MonitoringService:
     def __init__(self, client: "Client"):
