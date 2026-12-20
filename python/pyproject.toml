@@ -6,6 +6,7 @@ name = "proximus-platform"
 version = "0.1.0a12"
 description = "PROXIMUS platform API client for chat, agents and security testing"
 requires-python = ">=3.11"
-license = "Apache-2.0"
+license = "LicenseRef-PROXIMUS-Public-Code-1.0 AND Apache-2.0"
+license-files = ["LICENSE", "LICENSING.md", "LEGACY-LICENSE"]
 [tool.setuptools.package-data]
 proximus_platform = ["operations.json", "py.typed"]

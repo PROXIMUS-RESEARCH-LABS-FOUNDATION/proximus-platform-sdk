@@ -31,4 +31,8 @@ Examples, documentation improvements and bug reports are welcome. Include the cl
 
 ## License
 
-Apache-2.0. Copyright PROXIMUS Research Labs Foundation.
+Copyright PROXIMUS Research Labs Foundation. Eligible new contributions use the Public Code License 1.0 in LICENSE. Earlier Apache-2.0 grants remain effective as described in LICENSING.md.
+
+## Licensing scope
+
+See [LICENSING.md](LICENSING.md) for the effective boundary, the Anthropic group exclusion and restrictions on commercial AI-data use. Existing grants and third-party rights remain effective. Covered Material is source-available.
